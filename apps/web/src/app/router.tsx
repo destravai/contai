@@ -7,6 +7,10 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { HomePage } from '../features/home/HomePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
+import { SnapshotPage } from '../features/snapshot/SnapshotPage';
+import { PlanningPage } from '../features/planning/PlanningPage';
+import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -24,11 +28,15 @@ export const routes = [
   {
     element: <RequireAuth />,
     children: [
+      { path: '/configurar', element: <OnboardingPage /> },
       {
         element: <AppLayout />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'fotografia', element: <SnapshotPage /> },
+          { path: 'planejamento', element: <PlanningPage /> },
           { path: 'configuracoes', element: <SettingsPage /> },
+          { path: 'privacidade', element: <PrivacyPage /> },
         ],
       },
     ],

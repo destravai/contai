@@ -1,0 +1,31 @@
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--c-brand-500);
+  transition: width var(--dur-2) var(--ease);
+}
+.ok .fill {
+  background: var(--c-positive);
+}
+.warning .fill {
+  background: var(--c-warning);
+}
+.danger .fill,
+.over .fill {
+  background: var(--c-negative);
+}
+.marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--c-text-2);
+  border-radius: 1px;
+}

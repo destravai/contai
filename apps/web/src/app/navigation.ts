@@ -1,4 +1,4 @@
-import { Home, Settings, type LucideIcon } from 'lucide-react';
+import { Home, PiggyBank, Settings, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -12,5 +12,6 @@ export interface NavItem {
  */
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Início', icon: Home },
+  { to: '/planejamento', label: 'Planejamento', icon: PiggyBank },
   { to: '/configuracoes', label: 'Ajustes', icon: Settings },
 ];

@@ -1,0 +1,29 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  font-size: var(--fs-small);
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background var(--dur-1),
+    border-color var(--dur-1);
+}
+.chip[aria-pressed='true'] {
+  background: var(--c-brand-100);
+  border-color: var(--c-brand-500);
+  color: var(--c-brand-700);
+}
+[data-theme='dark'] .chip[aria-pressed='true'] {
+  color: var(--c-brand-500);
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

@@ -64,3 +64,19 @@
 .segment input:focus-visible + span {
   outline: 2px solid var(--c-brand-500);
 }
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  text-decoration: none;
+  font-weight: 560;
+}
+.linkRow span {
+  flex: 1;
+}

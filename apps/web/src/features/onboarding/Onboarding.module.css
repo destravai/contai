@@ -1,0 +1,239 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: max(var(--sp-4), env(safe-area-inset-top)) var(--sp-4) 0;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.progress {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+.progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c-border);
+}
+.progress span[data-done='true'] {
+  background: var(--c-brand-500);
+}
+.stepLabel {
+  font-size: var(--fs-micro);
+  color: var(--c-text-3);
+  white-space: nowrap;
+}
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-6);
+}
+.bubble {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+.bubble > svg {
+  flex: none;
+}
+.bubbleText {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 4px var(--r-lg) var(--r-lg) var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  box-shadow: var(--shadow-1);
+}
+.bubbleText strong {
+  color: var(--c-brand-700);
+}
+[data-theme='dark'] .bubbleText strong {
+  color: var(--c-brand-500);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--sp-3);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+.stepperControls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.stepperControls button {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.stepperControls output {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 650;
+  font-size: 1.125rem;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+.itemHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+.iconButton {
+  border: none;
+  background: transparent;
+  color: var(--c-text-3);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.iconButton:hover {
+  background: var(--c-surface-2);
+  color: var(--c-negative);
+}
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-brand-100);
+  color: var(--c-brand-900);
+  font-weight: 600;
+}
+[data-theme='dark'] .total {
+  color: var(--c-text);
+}
+.total strong {
+  font-size: 1.25rem;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-weight: 620;
+}
+.budgetRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--c-border);
+}
+.budgetRow:last-child {
+  border-bottom: none;
+}
+.budgetRow input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--c-brand-500);
+}
+.budgetName {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.budgetName > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.budgetName small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--fs-micro);
+}
+.summaryList {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.summaryList div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.summaryList dt {
+  color: var(--c-text-2);
+}
+.summaryList dd {
+  margin: 0;
+  font-weight: 600;
+}
+.summaryList .strong dt,
+.summaryList .strong dd {
+  color: var(--c-text);
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0 max(var(--sp-4), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--c-bg) 75%, transparent);
+}
+.footer > :last-child {
+  flex: 1;
+}
+.compactAmount label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

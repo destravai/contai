@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Download, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { ChevronRight, Download, Lock, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { Link } from 'react-router';
 import { Banner, Button, Card, TextField } from '../../design-system';
 import { useAuth } from '../auth/AuthProvider';
 import { applyTheme, storedTheme, type ThemePreference } from '../../lib/theme';
@@ -123,6 +124,12 @@ export function SettingsPage() {
         )}
         <p className={styles.muted}>Versão {__APP_VERSION__}</p>
       </Card>
+
+      <Link to="/privacidade" className={styles.linkRow}>
+        <Lock size={18} aria-hidden="true" />
+        <span>Privacidade e permissões</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
 
       <Button variant="danger" block icon={<LogOut size={18} />} onClick={() => void signOut()}>
         Sair da conta

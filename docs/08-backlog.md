@@ -5,7 +5,7 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 
 ## Fase A — MVP PWA (sem Android)
 
-### Etapa 1 — Fundação
+### Etapa 1 — Fundação ✅
 
 - Monorepo (npm workspaces), TS estrito, ESLint/Prettier, Vitest, GitHub Actions (lint, typecheck, test, build).
 - `packages/shared`: `Money` (centavos, parse/format pt-BR), datas no fuso America/Sao_Paulo, competência, Zod base.
@@ -17,12 +17,14 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 - Telas: Splash, Login/Cadastro (Supabase Auth), Configurações (perfil, tema claro/escuro, sair).
 - **Aceite:** instalar o PWA no celular, criar conta, entrar/sair, abrir offline mostrando o shell; `npm test` cobre o finance-engine.
 
-### Etapa 2 — Onboarding e planejamento
+### Etapa 2 — Onboarding e planejamento ✅
 
 - Onboarding conversacional (dados pessoais → pessoas → receitas → fixas por segmento → orçamento variável com
   sugestão editável → revisão).
 - Telas Receitas, Despesas fixas, Orçamentos por categoria (CRUD completo), `ensure_month`.
 - Fotografia financeira inicial (finance-engine). Política de privacidade (rascunho) e tela Privacidade.
+- Entregue também: `settle_planned_item` (marcar fixa como paga / receita como recebida já gera o lançamento
+  com `source = 'planned'`), insights do planejamento (`planning-insights`) e 30 testes pgTAP das funções.
 
 ### Etapa 3 — Transações e categorização
 
