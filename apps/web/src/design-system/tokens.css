@@ -1,0 +1,91 @@
+:root {
+  /* Marca */
+  --c-brand-900: #0b3b3c;
+  --c-brand-700: #0f5c5d;
+  --c-brand-500: #168a8b;
+  --c-brand-100: #ddf1ef;
+  --c-accent: #e8b04a;
+  --c-on-brand: #f6f5f1;
+
+  /* Superfícies */
+  --c-bg: #f6f5f1;
+  --c-surface: #ffffff;
+  --c-surface-2: #efede7;
+  --c-border: #e2dfd6;
+  --c-text: #1b1f1e;
+  --c-text-2: #5c6360;
+  --c-text-3: #737a76;
+
+  /* Semânticas */
+  --c-positive: #1e8a5a;
+  --c-warning: #a8710a;
+  --c-negative: #c8463d;
+  --c-info: #2f6fb3;
+  --c-positive-bg: #e3f3ea;
+  --c-warning-bg: #fbf0d9;
+  --c-negative-bg: #f9e4e2;
+  --c-info-bg: #e2ecf7;
+
+  /* Tipografia */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-display: clamp(2rem, 7vw, 2.75rem);
+  --fs-h1: 1.5rem;
+  --fs-h2: 1.125rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-micro: 0.75rem;
+
+  /* Espaço, raio, sombra */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(11 59 60 / 0.06), 0 2px 8px rgb(11 59 60 / 0.05);
+  --shadow-2: 0 8px 28px rgb(11 59 60 / 0.12);
+
+  /* Movimento */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+
+  /* Layout */
+  --bottom-nav-h: 64px;
+  --side-nav-w: 248px;
+  --content-max: 1120px;
+}
+
+[data-theme='dark'] {
+  --c-bg: #0e1413;
+  --c-surface: #151d1c;
+  --c-surface-2: #1c2625;
+  --c-border: #263230;
+  --c-text: #eef2f0;
+  --c-text-2: #a6b0ac;
+  --c-text-3: #8a948f;
+  --c-brand-500: #3fb6b3;
+  --c-brand-100: #123536;
+  --c-positive: #4cc28a;
+  --c-warning: #e0a83a;
+  --c-negative: #ef7a70;
+  --c-info: #6fa3dd;
+  --c-positive-bg: #12301f;
+  --c-warning-bg: #33280f;
+  --c-negative-bg: #3a1a17;
+  --c-info-bg: #132538;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 28px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+  }
+}

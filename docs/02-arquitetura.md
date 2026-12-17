@@ -34,18 +34,18 @@
 
 ### Separação de responsabilidades
 
-| Camada | Onde vive | Responsabilidade |
-|---|---|---|
-| Frontend PWA | `apps/web` | UI, estado de tela, cache, fila offline |
-| Backend | `supabase/functions` | Ingestão, importação, orquestração de IA, jobs |
-| Banco de dados | `supabase/migrations` | Esquema, RLS, funções de agregação |
-| Motor de cálculos | `packages/finance-engine` | Fórmulas puras, sem I/O; roda no cliente **e** nas Edge Functions |
-| Motor de categorização | `packages/categorization` | Normalização de estabelecimento, regras, pontuação de confiança |
-| Deduplicação | `packages/dedup` | Fingerprints e detecção de candidatas a duplicidade |
-| Agente de IA | `supabase/functions/agent-chat`, `insights` | Prompt, tools, limites; nunca calcula |
-| Módulo Android | `apps/mobile/android` + `packages/capacitor-notification-capture` | Captura, filtro por allowlist, parsing local, fila |
-| Sincronização | `apps/web/src/sync` + `ingest-captures` | Fila offline, idempotência, reconciliação |
-| Segurança e consentimento | `consents`, `connected_apps`, RLS, `packages/shared/privacy` | Registro de consentimento, revogação, minimização |
+| Camada                    | Onde vive                                                         | Responsabilidade                                                  |
+| ------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Frontend PWA              | `apps/web`                                                        | UI, estado de tela, cache, fila offline                           |
+| Backend                   | `supabase/functions`                                              | Ingestão, importação, orquestração de IA, jobs                    |
+| Banco de dados            | `supabase/migrations`                                             | Esquema, RLS, funções de agregação                                |
+| Motor de cálculos         | `packages/finance-engine`                                         | Fórmulas puras, sem I/O; roda no cliente **e** nas Edge Functions |
+| Motor de categorização    | `packages/categorization`                                         | Normalização de estabelecimento, regras, pontuação de confiança   |
+| Deduplicação              | `packages/dedup`                                                  | Fingerprints e detecção de candidatas a duplicidade               |
+| Agente de IA              | `supabase/functions/agent-chat`, `insights`                       | Prompt, tools, limites; nunca calcula                             |
+| Módulo Android            | `apps/mobile/android` + `packages/capacitor-notification-capture` | Captura, filtro por allowlist, parsing local, fila                |
+| Sincronização             | `apps/web/src/sync` + `ingest-captures`                           | Fila offline, idempotência, reconciliação                         |
+| Segurança e consentimento | `consents`, `connected_apps`, RLS, `packages/shared/privacy`      | Registro de consentimento, revogação, minimização                 |
 
 Os pacotes `finance-engine`, `categorization` e `dedup` são TypeScript puro, sem dependências de
 React/Supabase, para serem importados tanto pelo PWA (Vite) quanto pelas Edge Functions (Deno, via
@@ -53,25 +53,25 @@ React/Supabase, para serem importados tanto pelo PWA (Vite) quanto pelas Edge Fu
 
 ## 2.2 Stack
 
-| Item | Escolha | Motivo |
-|---|---|---|
-| Linguagem | TypeScript estrito | Tipos para dinheiro/datas |
-| Build | Vite | Pedido no briefing; rápido |
-| UI | React 19 + React Router | SPA com rotas aninhadas |
-| Estado de servidor | TanStack Query (+ persistência em IndexedDB) | Cache, revalidação, offline |
-| Estado local | Zustand (mínimo) | Preferências, UI efêmera |
-| Formulários / validação | React Hook Form + Zod | Schemas compartilhados com Edge Functions |
-| Estilo | CSS Modules + tokens em CSS custom properties | CSS3 nativo, tema claro/escuro por variável |
-| Gráficos | Recharts | React, responsivo, SVG acessível |
-| Datas | date-fns + @date-fns/tz | Fuso America/Sao_Paulo explícito |
-| PWA | vite-plugin-pwa (Workbox, `injectManifest`) | Controle do SW e do cache |
-| Offline | IndexedDB via Dexie | Fila de mutações e cache de leitura |
-| Backend | Supabase (Auth, Postgres, RLS, Realtime, Edge Functions, Cron) | Pedido no briefing |
-| IA | Claude API (Messages + tool use), chamada só de Edge Functions | Chave nunca no cliente |
-| Android | Capacitor 7 + plugin Kotlin próprio | Reaproveita o bundle web; ver doc 06 |
-| Testes | Vitest (unit), Testing Library (componentes), Playwright (e2e), JUnit (Kotlin parser) | |
-| CI | GitHub Actions: lint, typecheck, testes, build | |
-| Monorepo | npm workspaces | Sem ferramenta extra |
+| Item                    | Escolha                                                                               | Motivo                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Linguagem               | TypeScript 6 estrito                                                                  | Tipos para dinheiro/datas (TS 7 ainda incompatível com typescript-eslint) |
+| Build                   | Vite                                                                                  | Pedido no briefing; rápido                                                |
+| UI                      | React 19 + React Router                                                               | SPA com rotas aninhadas                                                   |
+| Estado de servidor      | TanStack Query (+ persistência em IndexedDB)                                          | Cache, revalidação, offline                                               |
+| Estado local            | Zustand (mínimo)                                                                      | Preferências, UI efêmera                                                  |
+| Formulários / validação | React Hook Form + Zod                                                                 | Schemas compartilhados com Edge Functions                                 |
+| Estilo                  | CSS Modules + tokens em CSS custom properties                                         | CSS3 nativo, tema claro/escuro por variável                               |
+| Gráficos                | Recharts                                                                              | React, responsivo, SVG acessível                                          |
+| Datas                   | date-fns + @date-fns/tz                                                               | Fuso America/Sao_Paulo explícito                                          |
+| PWA                     | vite-plugin-pwa (Workbox, `injectManifest`)                                           | Controle do SW e do cache                                                 |
+| Offline                 | IndexedDB via Dexie                                                                   | Fila de mutações e cache de leitura                                       |
+| Backend                 | Supabase (Auth, Postgres, RLS, Realtime, Edge Functions, Cron)                        | Pedido no briefing                                                        |
+| IA                      | Claude API (Messages + tool use), chamada só de Edge Functions                        | Chave nunca no cliente                                                    |
+| Android                 | Capacitor 7 + plugin Kotlin próprio                                                   | Reaproveita o bundle web; ver doc 06                                      |
+| Testes                  | Vitest (unit), Testing Library (componentes), Playwright (e2e), JUnit (Kotlin parser) |                                                                           |
+| CI                      | GitHub Actions: lint, typecheck, testes, build                                        |                                                                           |
+| Monorepo                | npm workspaces                                                                        | Sem ferramenta extra                                                      |
 
 Modelos de IA (ajustáveis por variável de ambiente): conversa e fechamento mensal com
 `claude-sonnet-5-5`; desempate de categorização com `claude-haiku-5-5` (barato, baixa latência).
@@ -138,7 +138,7 @@ contai/
 - **Manifest** (`manifest.webmanifest`): `name: ContAI`, `display: standalone`, `start_url: /`,
   `lang: pt-BR`, `theme_color`, ícones 192/512 + maskable, `shortcuts` ("Lançar gasto", "Quanto posso gastar hoje?").
 - **Service Worker** (Workbox, estratégia `injectManifest`):
-  - *precache* do app shell (HTML, JS, CSS, fontes, ícones) → abre offline;
+  - _precache_ do app shell (HTML, JS, CSS, fontes, ícones) → abre offline;
   - `NetworkOnly` para Auth e Edge Functions (nunca cachear respostas com dados de IA/tokens);
   - dados do usuário **não** ficam no Cache Storage; ficam em IndexedDB pela camada de query.
 - **Atualização sem loja:** SW com `registerType: 'prompt'` — ao detectar nova versão, mostra
@@ -151,7 +151,7 @@ contai/
   - Escrita: lançamentos manuais, edição de categoria e marcação "paga" entram numa **fila de mutações**
     (Dexie) com `client_id` UUID gerado no cliente. Ao reconectar (`online` event + Background Sync onde
     existir), a fila é enviada em ordem; o servidor faz upsert por `(user_id, client_id)` — idempotente.
-  - Conflito: *last-write-wins* por campo com `updated_at`; exclusão vence edição. Conflitos raros são
+  - Conflito: _last-write-wins_ por campo com `updated_at`; exclusão vence edição. Conflitos raros são
     listados na Central de sincronização.
   - Exigem conexão: login, chat com agente, insights por IA, importação, captura Android → envio.
 - **Instalação:** prompt customizado (`beforeinstallprompt`) no Android/desktop; no iOS, instrução
@@ -176,7 +176,7 @@ origem (manual | importação | captura)
 - **O que vai para a IA:** agregados e campos estruturados mínimos (categoria, valor, data, estabelecimento
   normalizado, orçamento, resultados do finance-engine). **Nunca:** texto bruto de notificação, nome completo,
   CPF, número de conta/cartão, e-mail.
-- **Agente de conversa** usa *tool use*: ferramentas como `get_month_summary`, `get_category_spend`,
+- **Agente de conversa** usa _tool use_: ferramentas como `get_month_summary`, `get_category_spend`,
   `list_upcoming_bills`, `simulate_purchase(amount)`, `list_transactions(filters)`. Todas executam SQL/
   finance-engine e devolvem números prontos; o modelo só redige. Prompt de sistema obriga: "se a ferramenta
   não retornou o dado, diga que não há informação".

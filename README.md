@@ -4,20 +4,52 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **fase de planejamento**. Nenhum código de produto foi escrito ainda.
+> Estado atual: **Etapa 1 — Fundação** concluída (monorepo, motor financeiro, banco com RLS, PWA com login).
+> Próxima: Etapa 2 — Onboarding e planejamento. Ver [backlog](docs/08-backlog.md).
+
+## Desenvolvimento
+
+Pré-requisitos: Node 22+ e npm.
+
+```bash
+npm install
+cp apps/web/.env.example apps/web/.env.local   # URL e chave publicável do Supabase
+npm run dev        # PWA em http://localhost:5173
+npm test           # testes (shared, finance-engine, web)
+npm run lint && npm run typecheck
+npm run build      # build de produção + service worker
+```
+
+Banco de dados: as migrações ficam em `supabase/migrations` e os testes de RLS em `supabase/tests` (pgTAP).
+Para rodá-los num PostgreSQL local com pgTAP:
+
+```bash
+PGHOST=/tmp PGPORT=5432 PGUSER=postgres scripts/db/test-local.sh
+```
+
+### Estrutura
+
+```
+apps/web                  PWA (React + Vite + Supabase)
+packages/shared           dinheiro (centavos), datas no fuso de São Paulo, tipos de domínio
+packages/finance-engine   fórmulas financeiras determinísticas + testes
+supabase/migrations       esquema, RLS e catálogos
+supabase/tests            testes de isolamento entre usuários
+docs/                     produto, arquitetura, regras, backlog
+```
 
 ## Documentação
 
-| # | Documento | Conteúdo |
-|---|-----------|----------|
-| 1 | [Produto e navegação](docs/01-produto-e-navegacao.md) | Visão, personas, escopo PWA × Android, mapa de telas |
-| 2 | [Arquitetura técnica](docs/02-arquitetura.md) | Camadas, stack, estrutura de pastas, PWA/offline, IA |
-| 3 | [Banco de dados](docs/03-banco-de-dados.md) | Modelo relacional, RLS, índices, retenção |
-| 4 | [Regras de negócio](docs/04-regras-de-negocio.md) | Fórmulas determinísticas, saldos, deduplicação, categorização, alertas |
-| 5 | [Design system](docs/05-design-system.md) | Tokens, tipografia, componentes, padrões de layout |
-| 6 | [Integração Android](docs/06-integracao-android.md) | Capacitor, NotificationListenerService, parsing, sincronização |
-| 7 | [Privacidade, consentimento e riscos](docs/07-privacidade-seguranca-riscos.md) | LGPD, consentimento, ameaças, limitações |
-| 8 | [Backlog por etapas](docs/08-backlog.md) | Fases do MVP e critérios de aceite |
+| #   | Documento                                                                      | Conteúdo                                                               |
+| --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| 1   | [Produto e navegação](docs/01-produto-e-navegacao.md)                          | Visão, personas, escopo PWA × Android, mapa de telas                   |
+| 2   | [Arquitetura técnica](docs/02-arquitetura.md)                                  | Camadas, stack, estrutura de pastas, PWA/offline, IA                   |
+| 3   | [Banco de dados](docs/03-banco-de-dados.md)                                    | Modelo relacional, RLS, índices, retenção                              |
+| 4   | [Regras de negócio](docs/04-regras-de-negocio.md)                              | Fórmulas determinísticas, saldos, deduplicação, categorização, alertas |
+| 5   | [Design system](docs/05-design-system.md)                                      | Tokens, tipografia, componentes, padrões de layout                     |
+| 6   | [Integração Android](docs/06-integracao-android.md)                            | Capacitor, NotificationListenerService, parsing, sincronização         |
+| 7   | [Privacidade, consentimento e riscos](docs/07-privacidade-seguranca-riscos.md) | LGPD, consentimento, ameaças, limitações                               |
+| 8   | [Backlog por etapas](docs/08-backlog.md)                                       | Fases do MVP e critérios de aceite                                     |
 
 ## Convenções
 

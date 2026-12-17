@@ -77,7 +77,10 @@ describe('timeContext', () => {
   });
 
   it('último dia do mês', () => {
-    expect(timeContext('2026-12', '2026-12-31')).toMatchObject({ daysElapsed: 31, daysRemaining: 1 });
+    expect(timeContext('2026-12', '2026-12-31')).toMatchObject({
+      daysElapsed: 31,
+      daysRemaining: 1,
+    });
   });
 
   it('mês passado', () => {

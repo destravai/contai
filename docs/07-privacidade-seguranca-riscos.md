@@ -28,36 +28,36 @@ Sem ele, o produto funciona com regras determinísticas e textos-modelo.
 
 ## 7.3 Controles de segurança
 
-| Controle | Implementação |
-|---|---|
-| Autenticação | Supabase Auth (e-mail + senha forte e/ou link mágico; MFA TOTP opcional); sessão curta + refresh |
-| Isolamento | RLS em todas as tabelas; testes pgTAP; `service_role` só nas Edge Functions, nunca no cliente |
-| Trânsito | HTTPS/TLS 1.2+; HSTS no domínio do PWA |
-| Repouso | Criptografia de disco do Supabase (AES-256); no Android, Room com SQLCipher + Keystore |
-| Campos sensíveis | `notes` e `description` livres podem ser cifrados com pgsodium/Vault numa etapa posterior; números de conta não são armazenados |
-| Segredos | Chave da Claude API e service role em secrets do Supabase; `.env` fora do git; varredura de segredos no CI |
-| Logs | Sem valores, estabelecimentos ou textos de notificação; apenas ids, contagens e códigos de erro |
-| IA | Envio só de dados estruturados mínimos; sem identificação pessoal; sem retenção para treino (API) |
-| Android | Plugin só exportado para a WebView do próprio app; serviço com `android:permission="BIND_NOTIFICATION_LISTENER_SERVICE"`; sem `exported` desnecessário; ofuscação R8 |
-| Dispositivos | Cada APK registrado em `devices`; revogar dispositivo invalida ingestão dele |
-| Abuso | Rate limit nas Edge Functions; validação Zod de todo payload; tamanho máximo |
-| CSP | Content-Security-Policy restritiva no PWA (sem `unsafe-eval`, `connect-src` só Supabase) |
+| Controle         | Implementação                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autenticação     | Supabase Auth (e-mail + senha forte e/ou link mágico; MFA TOTP opcional); sessão curta + refresh                                                                     |
+| Isolamento       | RLS em todas as tabelas; testes pgTAP; `service_role` só nas Edge Functions, nunca no cliente                                                                        |
+| Trânsito         | HTTPS/TLS 1.2+; HSTS no domínio do PWA                                                                                                                               |
+| Repouso          | Criptografia de disco do Supabase (AES-256); no Android, Room com SQLCipher + Keystore                                                                               |
+| Campos sensíveis | `notes` e `description` livres podem ser cifrados com pgsodium/Vault numa etapa posterior; números de conta não são armazenados                                      |
+| Segredos         | Chave da Claude API e service role em secrets do Supabase; `.env` fora do git; varredura de segredos no CI                                                           |
+| Logs             | Sem valores, estabelecimentos ou textos de notificação; apenas ids, contagens e códigos de erro                                                                      |
+| IA               | Envio só de dados estruturados mínimos; sem identificação pessoal; sem retenção para treino (API)                                                                    |
+| Android          | Plugin só exportado para a WebView do próprio app; serviço com `android:permission="BIND_NOTIFICATION_LISTENER_SERVICE"`; sem `exported` desnecessário; ofuscação R8 |
+| Dispositivos     | Cada APK registrado em `devices`; revogar dispositivo invalida ingestão dele                                                                                         |
+| Abuso            | Rate limit nas Edge Functions; validação Zod de todo payload; tamanho máximo                                                                                         |
+| CSP              | Content-Security-Policy restritiva no PWA (sem `unsafe-eval`, `connect-src` só Supabase)                                                                             |
 
 ## 7.4 Riscos e mitigação
 
-| Risco | Impacto | Mitigação |
-|---|---|---|
-| Vazamento entre usuários por RLS mal escrita | Crítico | Política padrão única via função; teste pgTAP por tabela no CI; advisors do Supabase |
-| Captura de apps não autorizados | Crítico | Filtro antes de ler extras + filtro no servidor + catálogo fechado (doc 06 §6.4) |
-| Texto bruto de notificação vazar | Alto | Parse local; nunca enviado; TTL local 72 h cifrado |
-| Dados financeiros enviados à IA além do necessário | Alto | Tools retornam agregados; revisão de prompts; consentimento separado |
-| IA "alucinar" números | Alto | Números vêm de tools/finance-engine; resposta sem dado → "não tenho essa informação"; testes de regressão do agente |
-| Dupla contagem (captura + manual, fatura + compras) | Alto | Doc 04 §4.1 e §4.4; testes |
-| Token do Android roubado | Médio | Keystore; device revogável; escopo do JWT = mesmo usuário (RLS) |
-| Parser quebra após atualização do banco | Médio | Regras como dados atualizáveis; métrica de `unparsed`; alerta ao usuário |
-| Fila offline duplicar lançamentos | Médio | `client_id` idempotente |
-| Rejeição na Play Store | Médio | Divulgação em destaque, política de privacidade, distribuição inicial por teste fechado |
-| Custos de IA | Baixo | Haiku para categorização, cache de insights por dia, limites por usuário |
+| Risco                                               | Impacto | Mitigação                                                                                                           |
+| --------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Vazamento entre usuários por RLS mal escrita        | Crítico | Política padrão única via função; teste pgTAP por tabela no CI; advisors do Supabase                                |
+| Captura de apps não autorizados                     | Crítico | Filtro antes de ler extras + filtro no servidor + catálogo fechado (doc 06 §6.4)                                    |
+| Texto bruto de notificação vazar                    | Alto    | Parse local; nunca enviado; TTL local 72 h cifrado                                                                  |
+| Dados financeiros enviados à IA além do necessário  | Alto    | Tools retornam agregados; revisão de prompts; consentimento separado                                                |
+| IA "alucinar" números                               | Alto    | Números vêm de tools/finance-engine; resposta sem dado → "não tenho essa informação"; testes de regressão do agente |
+| Dupla contagem (captura + manual, fatura + compras) | Alto    | Doc 04 §4.1 e §4.4; testes                                                                                          |
+| Token do Android roubado                            | Médio   | Keystore; device revogável; escopo do JWT = mesmo usuário (RLS)                                                     |
+| Parser quebra após atualização do banco             | Médio   | Regras como dados atualizáveis; métrica de `unparsed`; alerta ao usuário                                            |
+| Fila offline duplicar lançamentos                   | Médio   | `client_id` idempotente                                                                                             |
+| Rejeição na Play Store                              | Médio   | Divulgação em destaque, política de privacidade, distribuição inicial por teste fechado                             |
+| Custos de IA                                        | Baixo   | Haiku para categorização, cache de insights por dia, limites por usuário                                            |
 
 ## 7.5 Política de privacidade
 

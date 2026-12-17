@@ -28,7 +28,10 @@ export function budgetStatus(spent: Cents, limit: Cents): BudgetStatus {
 }
 
 /** Transação que conta como realizada: confirmada, não excluída, com valor, no mês. */
-function isCountable(t: EngineTransaction, month: string): t is EngineTransaction & { amountCents: Cents } {
+function isCountable(
+  t: EngineTransaction,
+  month: string,
+): t is EngineTransaction & { amountCents: Cents } {
   return (
     t.confirmationStatus === 'confirmed' &&
     !t.deleted &&
@@ -61,10 +64,13 @@ export function computeMonthSummary(input: EngineInput): MonthSummary {
   // --- Previsto × realizado (vínculo entre planned_items e transactions) ---
   const settledBy = new Map<string, Cents>();
   for (const t of countable) {
-    if (t.plannedItemId) settledBy.set(t.plannedItemId, (settledBy.get(t.plannedItemId) ?? 0) + t.amountCents);
+    if (t.plannedItemId)
+      settledBy.set(t.plannedItemId, (settledBy.get(t.plannedItemId) ?? 0) + t.amountCents);
   }
 
-  const activePlanned = input.planned.filter((p) => p.status !== 'skipped' && monthOf(p.dueDate) === month);
+  const activePlanned = input.planned.filter(
+    (p) => p.status !== 'skipped' && monthOf(p.dueDate) === month,
+  );
   const isSettled = (p: EnginePlannedItem) =>
     settledBy.has(p.id) || p.status === 'paid' || p.status === 'received';
   /** Itens marcados como liquidados sem transação vinculada contam pelo valor previsto. */
@@ -87,12 +93,17 @@ export function computeMonthSummary(input: EngineInput): MonthSummary {
   const fixedPlanned = sum(plannedFixed.map((p) => p.amountCents));
   const fixedPaidWithoutTx = sum(plannedFixed.filter(settledWithoutTx).map((p) => p.amountCents));
   const fixedPaid =
-    sum(expenseTx.filter((t) => t.plannedItemId && fixedIds.has(t.plannedItemId)).map((t) => t.amountCents)) +
-    fixedPaidWithoutTx;
+    sum(
+      expenseTx
+        .filter((t) => t.plannedItemId && fixedIds.has(t.plannedItemId))
+        .map((t) => t.amountCents),
+    ) + fixedPaidWithoutTx;
   const fixedPending = sum(plannedFixed.filter((p) => !isSettled(p)).map((p) => p.amountCents));
 
   const expensesRealized = sum(expenseTx.map((t) => t.amountCents)) + fixedPaidWithoutTx;
-  const uncategorized = sum(expenseTx.filter((t) => t.categoryId === null).map((t) => t.amountCents));
+  const uncategorized = sum(
+    expenseTx.filter((t) => t.categoryId === null).map((t) => t.amountCents),
+  );
 
   // --- Orçamento variável por categoria ---
   const variableIds = new Set<string>();
@@ -121,7 +132,8 @@ export function computeMonthSummary(input: EngineInput): MonthSummary {
     historyBy.set(h.categoryId, list);
   }
 
-  const early = time.phase === 'future' || (time.phase === 'current' && time.daysElapsed <= EARLY_MONTH_DAYS);
+  const early =
+    time.phase === 'future' || (time.phase === 'current' && time.daysElapsed <= EARLY_MONTH_DAYS);
   let usedHistory = false;
 
   const categories: CategorySummary[] = [...variableIds].map((categoryId) => {
@@ -192,7 +204,8 @@ export function computeMonthSummary(input: EngineInput): MonthSummary {
       committedCents: committed,
       availableCents: cash - committed,
     },
-    dailyLimitCents: time.daysRemaining > 0 ? Math.floor(variableRemainingPositive / time.daysRemaining) : 0,
+    dailyLimitCents:
+      time.daysRemaining > 0 ? Math.floor(variableRemainingPositive / time.daysRemaining) : 0,
     projection: {
       method,
       incomeCents: projectedIncome,

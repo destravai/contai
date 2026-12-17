@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx prettier --check .
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://idbnwmoyvtfkvtugolfr.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_LB8YrIZ22M7KV4lhhdcOWQ_kRd-Z62v
+
+  database:
+    name: Migrações e RLS (pgTAP)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar pgTAP
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-client libtap-parser-sourcehandler-pgtap-perl
+          docker exec ${{ job.services.postgres.id }} bash -c "apt-get update -q && apt-get install -y -q postgresql-17-pgtap"
+      - run: scripts/db/test-local.sh

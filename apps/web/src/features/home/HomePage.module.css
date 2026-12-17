@@ -1,0 +1,45 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.eyebrow {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.eyebrow::first-letter {
+  text-transform: uppercase;
+}
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  background: var(--c-brand-900);
+  color: var(--c-on-brand);
+  border-color: transparent;
+}
+.next p {
+  color: color-mix(in srgb, var(--c-on-brand) 80%, transparent);
+}
+.steps {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.steps li {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  color: color-mix(in srgb, var(--c-on-brand) 90%, transparent);
+}
+.steps svg {
+  color: var(--c-accent);
+  flex: none;
+}

@@ -14,12 +14,35 @@ const categories: EngineCategory[] = [
 const planned: EnginePlannedItem[] = [
   { id: 'inc1', kind: 'income', amountCents: 800_000, dueDate: '2026-12-05', status: 'received' },
   { id: 'inc2', kind: 'income', amountCents: 300_000, dueDate: '2026-12-20', status: 'pending' },
-  { id: 'fx1', kind: 'fixed_expense', amountCents: 200_000, dueDate: '2026-12-10', status: 'paid', categoryId: 'moradia' },
-  { id: 'fx2', kind: 'fixed_expense', amountCents: 100_000, dueDate: '2026-12-25', status: 'pending', categoryId: 'educacao' },
-  { id: 'fx3', kind: 'fixed_expense', amountCents: 10_000, dueDate: '2026-12-12', status: 'skipped', categoryId: 'moradia' },
+  {
+    id: 'fx1',
+    kind: 'fixed_expense',
+    amountCents: 200_000,
+    dueDate: '2026-12-10',
+    status: 'paid',
+    categoryId: 'moradia',
+  },
+  {
+    id: 'fx2',
+    kind: 'fixed_expense',
+    amountCents: 100_000,
+    dueDate: '2026-12-25',
+    status: 'pending',
+    categoryId: 'educacao',
+  },
+  {
+    id: 'fx3',
+    kind: 'fixed_expense',
+    amountCents: 10_000,
+    dueDate: '2026-12-12',
+    status: 'skipped',
+    categoryId: 'moradia',
+  },
 ];
 
-function tx(partial: Partial<EngineTransaction> & Pick<EngineTransaction, 'id'>): EngineTransaction {
+function tx(
+  partial: Partial<EngineTransaction> & Pick<EngineTransaction, 'id'>,
+): EngineTransaction {
   return {
     type: 'expense',
     amountCents: 0,
@@ -33,19 +56,47 @@ function tx(partial: Partial<EngineTransaction> & Pick<EngineTransaction, 'id'>)
 }
 
 const transactions: EngineTransaction[] = [
-  tx({ id: 't_inc1', type: 'income', amountCents: 800_000, categoryId: 'salario', occurredOn: '2026-12-05', plannedItemId: 'inc1' }),
-  tx({ id: 't_fx1', amountCents: 200_000, categoryId: 'moradia', occurredOn: '2026-12-10', plannedItemId: 'fx1' }),
+  tx({
+    id: 't_inc1',
+    type: 'income',
+    amountCents: 800_000,
+    categoryId: 'salario',
+    occurredOn: '2026-12-05',
+    plannedItemId: 'inc1',
+  }),
+  tx({
+    id: 't_fx1',
+    amountCents: 200_000,
+    categoryId: 'moradia',
+    occurredOn: '2026-12-10',
+    plannedItemId: 'fx1',
+  }),
   tx({ id: 't_m1', amountCents: 60_000, categoryId: 'mercado' }),
   tx({ id: 't_m2', amountCents: 52_500, categoryId: 'mercado' }),
   tx({ id: 't_l1', amountCents: 10_000, categoryId: 'lazer' }),
   tx({ id: 't_unc', amountCents: 3_000, categoryId: null }),
   // Não entram nos cálculos:
-  tx({ id: 't_pending', amountCents: 99_999, categoryId: 'mercado', confirmationStatus: 'pending_review' }),
-  tx({ id: 't_ignored', amountCents: 88_888, categoryId: 'mercado', confirmationStatus: 'ignored' }),
+  tx({
+    id: 't_pending',
+    amountCents: 99_999,
+    categoryId: 'mercado',
+    confirmationStatus: 'pending_review',
+  }),
+  tx({
+    id: 't_ignored',
+    amountCents: 88_888,
+    categoryId: 'mercado',
+    confirmationStatus: 'ignored',
+  }),
   tx({ id: 't_del', amountCents: 5_000, categoryId: 'lazer', deleted: true }),
   tx({ id: 't_tr', type: 'transfer', amountCents: 50_000 }),
   tx({ id: 't_nov', amountCents: 7_000, categoryId: 'mercado', occurredOn: '2026-11-30' }),
-  tx({ id: 't_null', amountCents: null, categoryId: 'mercado', confirmationStatus: 'pending_review' }),
+  tx({
+    id: 't_null',
+    amountCents: null,
+    categoryId: 'mercado',
+    confirmationStatus: 'pending_review',
+  }),
 ];
 
 const base: EngineInput = {
@@ -173,7 +224,15 @@ describe('vínculo entre previsto e realizado (sem dupla contagem)', () => {
   it('item marcado como pago sem transação vinculada conta pelo valor previsto', () => {
     const s = computeMonthSummary({
       ...base,
-      planned: [{ id: 'fx', kind: 'fixed_expense', amountCents: 40_000, dueDate: '2026-12-10', status: 'paid' }],
+      planned: [
+        {
+          id: 'fx',
+          kind: 'fixed_expense',
+          amountCents: 40_000,
+          dueDate: '2026-12-10',
+          status: 'paid',
+        },
+      ],
       transactions: [],
       budgets: [],
     });
@@ -185,8 +244,18 @@ describe('vínculo entre previsto e realizado (sem dupla contagem)', () => {
   it('item pendente com transação confirmada vinculada é tratado como liquidado (valor da transação)', () => {
     const s = computeMonthSummary({
       ...base,
-      planned: [{ id: 'fx', kind: 'fixed_expense', amountCents: 40_000, dueDate: '2026-12-10', status: 'pending' }],
-      transactions: [tx({ id: 'p', amountCents: 41_250, plannedItemId: 'fx', categoryId: 'moradia' })],
+      planned: [
+        {
+          id: 'fx',
+          kind: 'fixed_expense',
+          amountCents: 40_000,
+          dueDate: '2026-12-10',
+          status: 'pending',
+        },
+      ],
+      transactions: [
+        tx({ id: 'p', amountCents: 41_250, plannedItemId: 'fx', categoryId: 'moradia' }),
+      ],
       budgets: [],
     });
     expect(s.fixed.paidCents).toBe(41_250);
@@ -198,9 +267,22 @@ describe('vínculo entre previsto e realizado (sem dupla contagem)', () => {
   it('transação de revisão pendente vinculada não liquida o item', () => {
     const s = computeMonthSummary({
       ...base,
-      planned: [{ id: 'fx', kind: 'fixed_expense', amountCents: 40_000, dueDate: '2026-12-10', status: 'pending' }],
+      planned: [
+        {
+          id: 'fx',
+          kind: 'fixed_expense',
+          amountCents: 40_000,
+          dueDate: '2026-12-10',
+          status: 'pending',
+        },
+      ],
       transactions: [
-        tx({ id: 'p', amountCents: 40_000, plannedItemId: 'fx', confirmationStatus: 'pending_review' }),
+        tx({
+          id: 'p',
+          amountCents: 40_000,
+          plannedItemId: 'fx',
+          confirmationStatus: 'pending_review',
+        }),
       ],
       budgets: [],
     });
@@ -211,7 +293,15 @@ describe('vínculo entre previsto e realizado (sem dupla contagem)', () => {
   it('receita recebida sem transação conta pelo valor previsto', () => {
     const s = computeMonthSummary({
       ...base,
-      planned: [{ id: 'i', kind: 'income', amountCents: 500_000, dueDate: '2026-12-05', status: 'received' }],
+      planned: [
+        {
+          id: 'i',
+          kind: 'income',
+          amountCents: 500_000,
+          dueDate: '2026-12-05',
+          status: 'received',
+        },
+      ],
       transactions: [],
       budgets: [],
     });
@@ -276,7 +366,13 @@ describe('meses passados e futuros', () => {
   });
 
   it('mês futuro: nada realizado, projeção pelo orçamento', () => {
-    const s = computeMonthSummary({ ...base, month: '2027-01', today: '2026-12-19', transactions: [], planned: [] });
+    const s = computeMonthSummary({
+      ...base,
+      month: '2027-01',
+      today: '2026-12-19',
+      transactions: [],
+      planned: [],
+    });
     expect(s.time.phase).toBe('future');
     expect(s.expenses.realizedCents).toBe(0);
     expect(s.projection.variableCents).toBe(200_000);

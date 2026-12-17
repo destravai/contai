@@ -1,0 +1,100 @@
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--c-brand-900);
+}
+.splashMark {
+  animation: breathe 1.6s var(--ease) infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      color-mix(in srgb, var(--c-brand-500) 28%, transparent),
+      transparent 60%
+    ),
+    var(--c-brand-900);
+  color: var(--c-on-brand);
+  padding: max(var(--sp-6), env(safe-area-inset-top)) var(--sp-5)
+    max(var(--sp-5), env(safe-area-inset-bottom));
+}
+.hero {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-5);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.brand em {
+  font-style: normal;
+  color: #3fb6b3;
+}
+.headline {
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.lead {
+  font-size: 1.0625rem;
+  color: color-mix(in srgb, var(--c-on-brand) 78%, transparent);
+  max-width: 32ch;
+}
+.points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+.points li {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  color: color-mix(in srgb, var(--c-on-brand) 88%, transparent);
+}
+.points svg {
+  flex: none;
+  color: var(--c-accent);
+  margin-top: 2px;
+}
+.actions {
+  max-width: 560px;
+  width: 100%;
+  margin: var(--sp-6) auto 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+.ctaPrimary {
+  background: var(--c-on-brand);
+  color: var(--c-brand-900);
+}
+.ctaPrimary:hover {
+  background: #ffffff;
+}
+.ctaSecondary {
+  background: transparent;
+  color: var(--c-on-brand);
+  border-color: color-mix(in srgb, var(--c-on-brand) 35%, transparent);
+}

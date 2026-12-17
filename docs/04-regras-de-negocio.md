@@ -13,23 +13,26 @@ Todas as regras deste documento são implementadas como funções puras em `pack
 
 ## 4.2 Fórmulas (mês M)
 
-| Indicador | Fórmula |
-|---|---|
-| Renda total prevista | Σ `planned_items` de receita em M |
-| Receita realizada | Σ `transactions` `income` confirmadas em M |
-| Despesas fixas previstas | Σ `planned_items` de despesa fixa em M (exceto `skipped`) |
-| Despesas fixas pagas | Σ `planned_items` `paid` em M |
-| Orçamento variável | Σ `budgets.limit_cents` das categorias `variable` em M |
-| Saldo planejado | renda prevista − fixas previstas − orçamento variável |
-| Gasto realizado por categoria | Σ `transactions` `expense` **confirmadas**, não excluídas, da categoria em M |
-| Orçamento restante (categoria) | limite − gasto realizado (pode ser negativo) |
-| % consumido | gasto realizado / limite (limite 0 → "sem orçamento", não divide) |
-| Saldo de caixa estimado (contábil) | receitas efetivamente recebidas − despesas efetivamente pagas em M |
-| Saldo comprometido | fixas pendentes com vencimento ≥ hoje + orçamento variável restante (só a parte positiva) |
-| Saldo disponível | saldo de caixa − saldo comprometido |
-| Renda comprometida (%) | fixas previstas / renda prevista |
-| Limite diário recomendado | max(0, Σ orçamento variável restante positivo) / dias_restantes |
-| Projeção de fechamento | receitas previstas + despesas fixas previstas + projeção variável (abaixo) → saldo |
+| Indicador                          | Fórmula                                                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Renda total prevista               | Σ `planned_items` de receita em M                                                                                 |
+| Receita realizada                  | Σ `transactions` `income` confirmadas em M                                                                        |
+| Despesas fixas previstas           | Σ `planned_items` de despesa fixa em M (exceto `skipped`)                                                         |
+| Despesas fixas pagas               | Σ `planned_items` `paid` em M                                                                                     |
+| Orçamento variável                 | Σ `budgets.limit_cents` das categorias `variable` em M                                                            |
+| Saldo planejado                    | renda prevista − fixas previstas − orçamento variável                                                             |
+| Gasto realizado por categoria      | Σ `transactions` `expense` **confirmadas**, não excluídas, da categoria em M                                      |
+| Orçamento restante (categoria)     | limite − gasto realizado (pode ser negativo)                                                                      |
+| % consumido                        | gasto realizado / limite (limite 0 → "sem orçamento", não divide)                                                 |
+| Saldo de caixa estimado (contábil) | receitas efetivamente recebidas − despesas efetivamente pagas em M                                                |
+| Saldo comprometido                 | fixas pendentes do mês (inclusive vencidas e ainda não pagas) + orçamento variável restante (só a parte positiva) |
+| Saldo disponível                   | saldo de caixa − saldo comprometido                                                                               |
+| Renda comprometida (%)             | fixas previstas / renda prevista                                                                                  |
+| Limite diário recomendado          | max(0, Σ orçamento variável restante positivo) / dias_restantes                                                   |
+| Projeção de fechamento             | receitas previstas + despesas fixas previstas + projeção variável (abaixo) → saldo                                |
+
+Item previsto marcado como pago/recebido sem transação vinculada conta pelo valor previsto; com transação
+confirmada vinculada, conta pelo valor da transação (mesmo que difira do previsto).
 
 **Projeção variável** de cada categoria = gasto realizado + max(restante esperado pelo ritmo, compromissos conhecidos),
 onde ritmo = gasto realizado / dias decorridos. Até o 5º dia do mês, usa-se a média dos 3 meses anteriores
@@ -67,19 +70,20 @@ função de agregação; o dashboard nunca usa números calculados por outro cam
 
 Ordem de decisão (para na primeira que atinge confiança):
 
-| Passo | Fonte | Confiança |
-|---|---|---|
-| 1 | Regra do usuário `merchant_exact` (+ `source_app`, se houver) | 0,99 |
-| 2 | Regra do usuário `merchant_contains` / `description_contains` | 0,90 |
-| 3 | Histórico: mesmo estabelecimento normalizado já confirmado ≥ 2 vezes na mesma categoria, sem conflito | 0,85 (0,70 se houve conflito) |
-| 4 | Dicionário de padrões do sistema (ex.: "IFOOD" → Alimentação fora, "UBER" → Transporte, MCC quando houver) | 0,60–0,75 |
-| 5 | Claude (opcional, se habilitado): só estabelecimento normalizado + descrição curta + lista de categorias | máx. 0,70 |
-| — | Nenhuma | `uncategorized` |
+| Passo | Fonte                                                                                                      | Confiança                     |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1     | Regra do usuário `merchant_exact` (+ `source_app`, se houver)                                              | 0,99                          |
+| 2     | Regra do usuário `merchant_contains` / `description_contains`                                              | 0,90                          |
+| 3     | Histórico: mesmo estabelecimento normalizado já confirmado ≥ 2 vezes na mesma categoria, sem conflito      | 0,85 (0,70 se houve conflito) |
+| 4     | Dicionário de padrões do sistema (ex.: "IFOOD" → Alimentação fora, "UBER" → Transporte, MCC quando houver) | 0,60–0,75                     |
+| 5     | Claude (opcional, se habilitado): só estabelecimento normalizado + descrição curta + lista de categorias   | máx. 0,70                     |
+| —     | Nenhuma                                                                                                    | `uncategorized`               |
 
 **Normalização do estabelecimento:** maiúsculas, sem acentos, remove prefixos de adquirentes
 (`PAG*`, `MP*`, `MERCADOPAGO*`, `PIX `, `EC *`, `IFD*`), números de loja/CNPJ, sufixos de cidade/UF.
 
 **Política de confirmação** (configurável por origem):
+
 - padrão: auto-confirmar se confiança ≥ 0,85; sugerir (fila de revisão) entre 0,50 e 0,85; abaixo disso perguntar sem sugestão;
 - usuário pode exigir confirmação para tudo, ou para valores acima de R$ X.
 
@@ -92,19 +96,19 @@ aceitar, às transações `pending_review` semelhantes. Regras são editáveis/e
 
 Cada alerta tem `dedupe_key` (ex.: `budget:75:<categoria>:2026-12`) — o mesmo alerta não se repete no mês.
 
-| Alerta | Gatilho padrão (configurável) |
-|---|---|
-| Orçamento 50/75/90/100% | % consumido cruza o limiar |
-| Ritmo acima do necessário | % consumido > % do mês decorrido + 15 p.p. (a partir do 5º dia) |
-| Fechamento negativo | projeção de fechamento < 0 |
-| Vencimento próximo | fixa pendente com vencimento em ≤ 3 dias |
-| Receita não recebida | receita prevista com data passada há ≥ 2 dias sem liquidação |
-| Gasto fora do padrão | transação > 3× a mediana da categoria (mín. 5 amostras) |
-| Aumento de categoria | gasto do mês até hoje > 1,2× o mesmo período do mês anterior e diferença ≥ R$ 50 |
-| Risco de caixa | saldo disponível projetado < 0 antes da próxima receita prevista |
-| Falha de sincronização / app desconectado | último sync com erro, ou sem heartbeat do dispositivo há 24 h |
-| Aguardando categorização | ≥ 1 transação em `pending_review` há ≥ 24 h (resumo, não uma por transação) |
-| Possível duplicidade | candidata detectada (§4.4) |
+| Alerta                                    | Gatilho padrão (configurável)                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| Orçamento 50/75/90/100%                   | % consumido cruza o limiar                                                       |
+| Ritmo acima do necessário                 | % consumido > % do mês decorrido + 15 p.p. (a partir do 5º dia)                  |
+| Fechamento negativo                       | projeção de fechamento < 0                                                       |
+| Vencimento próximo                        | fixa pendente com vencimento em ≤ 3 dias                                         |
+| Receita não recebida                      | receita prevista com data passada há ≥ 2 dias sem liquidação                     |
+| Gasto fora do padrão                      | transação > 3× a mediana da categoria (mín. 5 amostras)                          |
+| Aumento de categoria                      | gasto do mês até hoje > 1,2× o mesmo período do mês anterior e diferença ≥ R$ 50 |
+| Risco de caixa                            | saldo disponível projetado < 0 antes da próxima receita prevista                 |
+| Falha de sincronização / app desconectado | último sync com erro, ou sem heartbeat do dispositivo há 24 h                    |
+| Aguardando categorização                  | ≥ 1 transação em `pending_review` há ≥ 24 h (resumo, não uma por transação)      |
+| Possível duplicidade                      | candidata detectada (§4.4)                                                       |
 
 Limites de relevância: no máximo 3 insights no dashboard, ordenados por severidade × impacto em R$; alertas
 de orçamento de categorias com limite < R$ 50 ficam silenciosos por padrão.

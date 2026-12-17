@@ -1,0 +1,66 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: 640px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.sectionTitle {
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.muted {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  border: none;
+  margin: 0;
+}
+.segment {
+  position: relative;
+}
+.segment input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+.segment span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 560;
+  color: var(--c-text-2);
+  cursor: pointer;
+}
+.segment input:checked + span {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--shadow-1);
+}
+.segment input:focus-visible + span {
+  outline: 2px solid var(--c-brand-500);
+}

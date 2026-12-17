@@ -27,15 +27,15 @@ domicílio) fica para depois; o modelo de dados já tem `household_id` para não
 
 ## 1.3 O que funciona onde
 
-| Funcionalidade | PWA (qualquer navegador) | Android com módulo nativo |
-|---|---|---|
-| Login, onboarding, orçamento, receitas, despesas fixas | ✅ | ✅ (mesma UI) |
-| Lançamento manual, importação CSV/OFX | ✅ | ✅ |
-| Dashboard, gráficos, alertas, fechamento, chat | ✅ | ✅ |
-| Funcionamento offline parcial | ✅ (Service Worker + IndexedDB) | ✅ |
-| Notificações push do ContAI | ✅ Android/desktop; iOS ≥ 16.4 só com PWA instalado | ✅ |
-| **Captura de notificações de outros apps** | ❌ impossível no navegador | ✅ NotificationListenerService |
-| Aplicativos conectados / histórico de capturas | 👁 visualização e revogação | ✅ completo |
+| Funcionalidade                                         | PWA (qualquer navegador)                            | Android com módulo nativo      |
+| ------------------------------------------------------ | --------------------------------------------------- | ------------------------------ |
+| Login, onboarding, orçamento, receitas, despesas fixas | ✅                                                  | ✅ (mesma UI)                  |
+| Lançamento manual, importação CSV/OFX                  | ✅                                                  | ✅                             |
+| Dashboard, gráficos, alertas, fechamento, chat         | ✅                                                  | ✅                             |
+| Funcionamento offline parcial                          | ✅ (Service Worker + IndexedDB)                     | ✅                             |
+| Notificações push do ContAI                            | ✅ Android/desktop; iOS ≥ 16.4 só com PWA instalado | ✅                             |
+| **Captura de notificações de outros apps**             | ❌ impossível no navegador                          | ✅ NotificationListenerService |
+| Aplicativos conectados / histórico de capturas         | 👁 visualização e revogação                          | ✅ completo                    |
 
 No iOS, desktop e navegadores sem o módulo nativo, a área "Aplicativos conectados" explica a limitação e
 direciona para lançamento manual e importação.
@@ -81,25 +81,25 @@ Splash
 
 ## 1.5 Telas (20) e dependências
 
-| # | Tela | Etapa | Depende de Android? |
-|---|------|-------|---|
-| 1 | Splash / apresentação | 1 | não |
-| 2 | Login e cadastro | 1 | não |
-| 3 | Onboarding financeiro | 2 | não |
-| 4 | Fotografia financeira | 2 | não |
-| 5 | Dashboard | 4 | não |
-| 6 | Transações | 3 | não |
-| 7 | Categorização | 3 | não |
-| 8 | Orçamentos por categoria | 2 | não |
-| 9 | Receitas | 2 | não |
-| 10 | Despesas fixas | 2 | não |
-| 11 | Conversa com agente | 8 | não |
-| 12 | Alertas | 5 | não |
-| 13 | Fechamento mensal | 5 | não |
-| 14 | Projeções | 5 / 9 | não |
-| 15 | Configurações | 1+ | não |
-| 16 | Privacidade e permissões | 2 / 7 | parcial |
-| 17 | Aplicativos conectados | 7 | sim (leitura no PWA) |
-| 18 | Central de sincronização | 6 / 7 | parcial |
-| 19 | Histórico de capturas | 7 | sim |
-| 20 | Revisão de transações identificadas | 3 / 7 | não (fila serve também para importação) |
+| #   | Tela                                | Etapa | Depende de Android?                     |
+| --- | ----------------------------------- | ----- | --------------------------------------- |
+| 1   | Splash / apresentação               | 1     | não                                     |
+| 2   | Login e cadastro                    | 1     | não                                     |
+| 3   | Onboarding financeiro               | 2     | não                                     |
+| 4   | Fotografia financeira               | 2     | não                                     |
+| 5   | Dashboard                           | 4     | não                                     |
+| 6   | Transações                          | 3     | não                                     |
+| 7   | Categorização                       | 3     | não                                     |
+| 8   | Orçamentos por categoria            | 2     | não                                     |
+| 9   | Receitas                            | 2     | não                                     |
+| 10  | Despesas fixas                      | 2     | não                                     |
+| 11  | Conversa com agente                 | 8     | não                                     |
+| 12  | Alertas                             | 5     | não                                     |
+| 13  | Fechamento mensal                   | 5     | não                                     |
+| 14  | Projeções                           | 5 / 9 | não                                     |
+| 15  | Configurações                       | 1+    | não                                     |
+| 16  | Privacidade e permissões            | 2 / 7 | parcial                                 |
+| 17  | Aplicativos conectados              | 7     | sim (leitura no PWA)                    |
+| 18  | Central de sincronização            | 6 / 7 | parcial                                 |
+| 19  | Histórico de capturas               | 7     | sim                                     |
+| 20  | Revisão de transações identificadas | 3 / 7 | não (fila serve também para importação) |

@@ -4,18 +4,18 @@
 
 Nenhum navegador expõe notificações de outros aplicativos. A única via legítima no Android é
 `NotificationListenerService`, que exige um app nativo instalado e a concessão manual do usuário em
-*Configurações → Notificações → Acesso a notificações*. Não há equivalente no iOS (o sistema não permite
+_Configurações → Notificações → Acesso a notificações_. Não há equivalente no iOS (o sistema não permite
 que apps leiam notificações de terceiros) — no iOS a captura **não existe**.
 
 ## 6.2 Opções avaliadas
 
-| Opção | Prós | Contras |
-|---|---|---|
-| **A. Capacitor shell + plugin Kotlin** (recomendada) | Mesmo bundle React do PWA, zero duplicação de UI; consentimento e "Aplicativos conectados" são telas do próprio PWA chamando o plugin; uma única sessão de login | Exige APK; WebView do sistema |
-| B. App auxiliar mínimo separado | PWA puro intocado; app nativo minúsculo | Precisa de UI nativa própria (consentimento, pareamento), segundo login ou pareamento por QR, duas instalações, duas fontes de verdade para a allowlist |
-| C. TWA (Trusted Web Activity) + serviço nativo | PWA real dentro do APK | Ponte JS↔nativo em TWA é limitada (sem plugin direto); complexidade alta |
+| Opção                                                | Prós                                                                                                                                                             | Contras                                                                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Capacitor shell + plugin Kotlin** (recomendada) | Mesmo bundle React do PWA, zero duplicação de UI; consentimento e "Aplicativos conectados" são telas do próprio PWA chamando o plugin; uma única sessão de login | Exige APK; WebView do sistema                                                                                                                           |
+| B. App auxiliar mínimo separado                      | PWA puro intocado; app nativo minúsculo                                                                                                                          | Precisa de UI nativa própria (consentimento, pareamento), segundo login ou pareamento por QR, duas instalações, duas fontes de verdade para a allowlist |
+| C. TWA (Trusted Web Activity) + serviço nativo       | PWA real dentro do APK                                                                                                                                           | Ponte JS↔nativo em TWA é limitada (sem plugin direto); complexidade alta                                                                                |
 
-**Decisão:** opção A. O APK é um *shell* Capacitor que contém o mesmo build do PWA mais **um** plugin
+**Decisão:** opção A. O APK é um _shell_ Capacitor que contém o mesmo build do PWA mais **um** plugin
 (`@contai/capacitor-notification-capture`). Tudo o que não é captura continua sendo código web.
 
 Atualização de UI sem nova publicação: o shell carrega o bundle embarcado e verifica a versão web publicada;
@@ -78,11 +78,19 @@ Mercado Pago `com.mercadopago.wallet`, Carteira Google `com.google.android.apps.
 - Feito **no dispositivo**, para que o texto bruto não precise sair do aparelho.
 - Regras por app em JSON versionado (`parser_rules`), baixado do backend e assinado; fallback embarcado no APK:
   ```json
-  { "package": "com.mercadopago.wallet", "version": 3,
+  {
+    "package": "com.mercadopago.wallet",
+    "version": 3,
     "patterns": [
-      { "id": "pix_sent", "type": "expense", "paymentMethod": "pix",
-        "regex": "Você (?:fez um )?Pix de R\\$ ?(?<amount>[\\d.]+,\\d{2}) para (?<merchant>.+?)\\.?$" } ],
-    "financialKeywords": ["R$", "Pix", "compra", "pagamento", "transferência"] }
+      {
+        "id": "pix_sent",
+        "type": "expense",
+        "paymentMethod": "pix",
+        "regex": "Você (?:fez um )?Pix de R\\$ ?(?<amount>[\\d.]+,\\d{2}) para (?<merchant>.+?)\\.?$"
+      }
+    ],
+    "financialKeywords": ["R$", "Pix", "compra", "pagamento", "transferência"]
+  }
   ```
 - Sem padrão reconhecido mas com palavra-chave financeira → `unparsed`: fica na fila **local** para o usuário
   revisar no app ("Identificamos uma notificação do Bradesco que parece financeira"); só os campos que o usuário
@@ -111,7 +119,7 @@ Mercado Pago `com.mercadopago.wallet`, Carteira Google `com.google.android.apps.
   cria transação com padrão explícito; "negada/recusada" é descartada; estorno vira receita/ajuste.
 - **Usuário desliga notificações do banco** → nada é capturado (avisar via heartbeat sem capturas por X dias).
 - **Android 13+ "configurações restritas":** em APK instalado fora da Play Store, o sistema bloqueia a concessão
-  de acesso a notificações até o usuário liberar em *Informações do app → Permitir configurações restritas*.
+  de acesso a notificações até o usuário liberar em _Informações do app → Permitir configurações restritas_.
   O onboarding precisa guiar esse passo.
 - **Android 15+:** o sistema pode ocultar conteúdo sensível (ex.: códigos de verificação) de listeners não
   confiáveis — bom para privacidade; não afeta valores de compra na maioria dos casos, mas deve ser testado.

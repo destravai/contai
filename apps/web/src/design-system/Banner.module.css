@@ -1,0 +1,31 @@
+.banner {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-small);
+}
+.banner svg {
+  flex: none;
+  margin-top: 2px;
+}
+.info {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+.positive {
+  background: var(--c-positive-bg);
+  color: var(--c-positive);
+}
+.warning {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+.negative {
+  background: var(--c-negative-bg);
+  color: var(--c-negative);
+}
+.body {
+  color: var(--c-text);
+}

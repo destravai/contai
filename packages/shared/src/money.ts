@@ -59,7 +59,10 @@ export function formatBRL(cents: Cents, opts: FormatBRLOptions = {}): string {
  * Retorna `null` para entradas ambíguas ou inválidas — nunca adivinha.
  */
 export function parseBRL(input: string): Cents | null {
-  let s = input.trim().replace(/^R\$\s*/i, '').replace(/\s+/g, '');
+  let s = input
+    .trim()
+    .replace(/^R\$\s*/i, '')
+    .replace(/\s+/g, '');
   if (s === '') return null;
 
   let negative = false;
@@ -69,7 +72,7 @@ export function parseBRL(input: string): Cents | null {
   }
 
   let intPart: string;
-  let fracPart = '';
+  let fracPart: string;
 
   if (/^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(s) || /^\d+(,\d{1,2})?$/.test(s)) {
     // Formato brasileiro: ponto como milhar, vírgula como decimal.

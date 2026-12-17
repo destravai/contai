@@ -99,8 +99,10 @@ export interface TimeContext {
 export function timeContext(month: Month, todayDate: LocalDate): TimeContext {
   const total = daysInMonth(month);
   const current = monthOf(todayDate);
-  if (current > month) return { phase: 'past', daysInMonth: total, daysElapsed: total, daysRemaining: 0 };
-  if (current < month) return { phase: 'future', daysInMonth: total, daysElapsed: 0, daysRemaining: total };
+  if (current > month)
+    return { phase: 'past', daysInMonth: total, daysElapsed: total, daysRemaining: 0 };
+  if (current < month)
+    return { phase: 'future', daysInMonth: total, daysElapsed: 0, daysRemaining: total };
   const day = dayOfMonth(todayDate);
   return { phase: 'current', daysInMonth: total, daysElapsed: day, daysRemaining: total - day + 1 };
 }
