@@ -2,8 +2,13 @@
   "name": "contai",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run dev -w @contai/web",
     "build": "npm run build -w @contai/web",
@@ -12,5 +17,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   }
 }
