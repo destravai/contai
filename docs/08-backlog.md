@@ -1,0 +1,71 @@
+# 8. Backlog por etapas
+
+Cada etapa termina com: testes passando no CI, build do PWA, migrações aplicadas, documentação atualizada e
+nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas antes da hora.
+
+## Fase A — MVP PWA (sem Android)
+
+### Etapa 1 — Fundação
+- Monorepo (npm workspaces), TS estrito, ESLint/Prettier, Vitest, GitHub Actions (lint, typecheck, test, build).
+- `packages/shared`: `Money` (centavos, parse/format pt-BR), datas no fuso America/Sao_Paulo, competência, Zod base.
+- `packages/finance-engine`: fórmulas do doc 04 §4.2 com testes (limite diário, projeção, saldos, %), sem I/O.
+- `apps/web`: Vite + React + Router, design tokens, componentes base, layout adaptativo (bottom nav / side nav),
+  manifest + Service Worker (app shell offline, prompt de atualização, instalação).
+- Supabase: projeto dedicado, migrações de identidade/domicílio/categorias/planejamento/transações com RLS,
+  testes pgTAP de isolamento, seed de categorias padrão.
+- Telas: Splash, Login/Cadastro (Supabase Auth), Configurações (perfil, tema claro/escuro, sair).
+- **Aceite:** instalar o PWA no celular, criar conta, entrar/sair, abrir offline mostrando o shell; `npm test` cobre o finance-engine.
+
+### Etapa 2 — Onboarding e planejamento
+- Onboarding conversacional (dados pessoais → pessoas → receitas → fixas por segmento → orçamento variável com
+  sugestão editável → revisão).
+- Telas Receitas, Despesas fixas, Orçamentos por categoria (CRUD completo), `ensure_month`.
+- Fotografia financeira inicial (finance-engine). Política de privacidade (rascunho) e tela Privacidade.
+
+### Etapa 3 — Transações e categorização
+- Lançamento manual rápido (`AmountInput`), edição, exclusão (com desfazer), busca e filtros.
+- Marcar despesa fixa como paga / receita como recebida (vínculo `planned_item`).
+- `packages/categorization` (normalização, regras, histórico, padrões) e `packages/dedup` com testes.
+- Fila de revisão + interface de categorização ("Identifiquei uma despesa de R$ … em …"), aprendizado de regras,
+  configuração de auto-confirmação.
+- Importação CSV/OFX (Edge Function `import-statement`) com deduplicação.
+
+### Etapa 4 — Dashboard e gráficos
+- KPIs e os 8 gráficos da seção 5 do briefing (fórmulas no doc 04), todos a partir de dados reais; filtros; Realtime atualizando.
+
+### Etapa 5 — Alertas, fechamento e projeção
+- Motor de alertas determinístico + configurações de limites; tela Alertas; notificações push do PWA (opt-in).
+- Fechamento mensal (cron + sob demanda), projeção do próximo mês com confirmação de orçamento.
+
+### Etapa 6 — Offline e sincronização
+- Persistência de queries em IndexedDB, fila de mutações idempotente, Central de sincronização (estado web).
+
+## Fase B — Android
+
+### Etapa 7 — Captura de notificações
+- Projeto Capacitor + plugin Kotlin (listener, allowlist, parser por regras JSON, fila Room cifrada, WorkManager).
+- Edge Function `ingest-captures` (allowlist no servidor, idempotência, dedup, categorização).
+- Telas: jornada de consentimento, Aplicativos conectados, Histórico de capturas, Central de sincronização (dispositivo).
+- Calibração com notificações reais de Bradesco, Mercado Pago e Carteira Google; testes JUnit.
+- Live update do bundle web; distribuição por teste fechado.
+
+## Fase C — Inteligência
+
+### Etapa 8 — Agente
+- `insights` (fatos determinísticos → texto), `agent-chat` com tool use ("Converse com seu dinheiro"),
+  categorização por IA como último recurso, consentimento de IA, testes de regressão (respostas sem dados inventados).
+
+### Etapa 9 — Projeções avançadas e evolução
+- Recorrências detectadas automaticamente, metas de economia, simulação de compra, comparação multi-mês,
+  multiusuário no mesmo domicílio, cifragem de campos livres.
+
+## Dependências externas a resolver
+
+| Item | Quem | Quando |
+|---|---|---|
+| Projeto Supabase dedicado (região sa-east-1 recomendada) | usuário aprova criação | Etapa 1 |
+| Domínio/hosting do PWA (ex.: Netlify) | usuário | Etapa 1–2 |
+| Chave da Claude API em secret do Supabase | usuário | Etapa 8 |
+| Celular Android físico com os 3 apps para calibração | usuário | Etapa 7 |
+| Conta Google Play Console (opcional) | usuário | Etapa 7 |
+| Revisão jurídica da política de privacidade | usuário | antes de usuários externos |

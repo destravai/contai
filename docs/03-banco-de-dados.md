@@ -1,0 +1,111 @@
+# 3. Banco de dados (PostgreSQL / Supabase)
+
+## 3.1 Convenções
+
+- Chaves `uuid` (`gen_random_uuid()`), `created_at`/`updated_at` `timestamptz` (gatilho de atualização).
+- Dinheiro em `bigint` **centavos** com `check (amount_cents >= 0)`; o sentido vem de `type`.
+- Mês de competência em `date` sempre no dia 1 (`competence_month`), calculado no fuso America/Sao_Paulo.
+- Toda tabela de usuário tem `household_id` e RLS habilitado. Política padrão:
+  `household_id in (select household_id from household_members where user_id = auth.uid())`
+  (função `security definer` `current_household_ids()` para evitar recursão e custo).
+- Enums como `text` + `check` (mais fáceis de evoluir que `create type`).
+- Sem `delete cascade` para dados financeiros fora da exclusão de conta (LGPD), que é feita por função dedicada.
+
+## 3.2 Tabelas
+
+### Identidade e domicílio
+| Tabela | Campos principais |
+|---|---|
+| `profiles` | `id` (= auth.users.id), `display_name`, `birth_year`, `theme`, `timezone` default `America/Sao_Paulo`, `onboarding_completed_at` |
+| `households` | `id`, `name`, `members_count`, `earners_count` |
+| `household_members` | `household_id`, `user_id`, `role` (`owner`) |
+| `people` | `id`, `household_id`, `name`, `is_earner` — "Pessoa 1/2" responsáveis por receitas e gastos (não precisam de login) |
+
+### Catálogos
+| Tabela | Campos principais |
+|---|---|
+| `categories` | `id`, `household_id` (null = padrão do sistema), `name`, `kind` (`income`/`fixed`/`variable`), `segment` (habitação, educação…), `icon`, `color`, `archived_at` |
+| `subcategories` | `id`, `category_id`, `name` |
+| `institutions` | `id`, `code`, `name` (Bradesco, Mercado Pago, Google…) — catálogo global |
+| `accounts` | `id`, `household_id`, `institution_id`, `nickname`, `kind` (`checking`/`credit_card`/`wallet`/`cash`), `person_id` — **sem** número de conta/cartão (no máximo 4 últimos dígitos, opcional) |
+
+### Planejamento
+| Tabela | Campos principais |
+|---|---|
+| `income_sources` | `id`, `household_id`, `person_id`, `name`, `origin`, `amount_cents`, `recurrence` (`monthly`/`none`), `expected_day`, `starts_on`, `ends_on`, `active` |
+| `fixed_expenses` | `id`, `household_id`, `category_id`, `name`, `amount_cents`, `due_day`, `recurrence` (`monthly`/`yearly`/`installments`), `installments_total`, `payment_method`, `account_id`, `starts_on`, `ends_on`, `active` |
+| `planned_items` | ocorrências mensais materializadas de receitas e despesas fixas: `id`, `household_id`, `source_type` (`income`/`fixed_expense`), `source_id`, `competence_month`, `due_date`, `amount_cents`, `status` (`pending`/`paid`/`received`/`skipped`), `settled_transaction_id` |
+| `budgets` | `id`, `household_id`, `category_id`, `competence_month`, `limit_cents`, `suggested_cents`, `confirmed_at` — único por (household, categoria, mês) |
+
+`planned_items` é gerado por `ensure_month(household, month)` (idempotente) a partir dos modelos recorrentes.
+Isso separa o **previsto** (planned_items) do **realizado** (transactions) e permite marcar "paga" vinculando
+a transação que liquidou a conta — evitando contar a mesma despesa duas vezes.
+
+### Movimentações
+`transactions`
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | uuid | |
+| `household_id`, `created_by` | uuid | |
+| `client_id` | uuid null | idempotência da fila offline; único por household |
+| `occurred_at` | timestamptz | data/hora real (ou da captura, se a notificação não trouxer) |
+| `occurred_at_precision` | text | `exact` / `date_only` / `capture_time` — nunca inventar hora |
+| `competence_month` | date | |
+| `type` | text | `income` / `expense` / `transfer` |
+| `amount_cents` | bigint null | null permitido só em `pending_review` quando a notificação não tinha valor |
+| `merchant_raw`, `merchant_normalized` | text | |
+| `description` | text | |
+| `category_id`, `subcategory_id` | uuid null | |
+| `payment_method` | text | `pix`/`debit`/`credit`/`boleto`/`ted`/`cash`/`other`/null |
+| `account_id`, `institution_id`, `person_id` | uuid null | |
+| `source` | text | `manual` / `import` / `capture` / `planned` |
+| `source_app` | text null | package Android (ex. `com.bradesco`) |
+| `external_id` | text null | id do extrato/OFX ou fingerprint da captura; único por (household, source, external_id) |
+| `fingerprint` | text | hash de deduplicação (doc 04 §4) |
+| `categorization_status` | text | `uncategorized` / `auto` / `suggested` / `user_confirmed` |
+| `categorization_confidence` | numeric(4,3) | |
+| `categorization_rule_id` | uuid null | regra que classificou |
+| `confirmation_status` | text | `pending_review` / `confirmed` / `ignored` |
+| `possible_duplicate_of` | uuid null | |
+| `is_recurring` | bool | |
+| `planned_item_id` | uuid null | liquida um item previsto |
+| `notes` | text | |
+| `deleted_at` | timestamptz null | exclusão lógica (permite desfazer e sincronização) |
+
+Índices: `(household_id, competence_month)`, `(household_id, occurred_at desc)`, `(household_id, category_id, competence_month)`,
+`(household_id, fingerprint)`, trigram em `merchant_normalized` para busca.
+
+### Aprendizado
+`category_rules`: `id`, `household_id`, `match_type` (`merchant_exact`/`merchant_contains`/`description_contains`),
+`pattern`, `source_app` null, `category_id`, `subcategory_id`, `hits`, `created_from_transaction_id`, `active`.
+
+### Captura Android e consentimento
+| Tabela | Campos principais |
+|---|---|
+| `devices` | `id`, `household_id`, `user_id`, `platform`, `model`, `app_version`, `registered_at`, `last_seen_at`, `revoked_at` |
+| `supported_apps` | catálogo global: `package_name`, `display_name`, `institution_id`, `parser_version`, `enabled` |
+| `connected_apps` | allowlist: `household_id`, `device_id`, `package_name`, `enabled`, `consented_at`, `revoked_at`, `last_capture_at`, `last_sync_status` |
+| `captures` | registro **minimizado** da captura: `id`, `household_id`, `device_id`, `package_name`, `posted_at`, `parse_status` (`parsed`/`partial`/`not_financial`/`unparsed`), `parser_version`, `transaction_id`, `fingerprint`. **Sem texto bruto.** |
+| `consents` | trilha de auditoria imutável: `user_id`, `scope` (`notification_capture:<package>`, `ai_processing`, `terms`), `action` (`granted`/`revoked`), `version`, `at`, `device_id` |
+| `sync_runs` | `device_id`, `started_at`, `finished_at`, `received`, `created`, `duplicates`, `rejected`, `error_code` |
+
+### Inteligência
+| Tabela | Campos principais |
+|---|---|
+| `alert_settings` | `household_id`, thresholds (`50/75/90/100`), `upcoming_days`, `anomaly_factor`, canais |
+| `alerts` | `id`, `household_id`, `kind`, `dedupe_key`, `severity`, `payload jsonb`, `message`, `created_at`, `read_at`, `dismissed_at` — único por `(household_id, dedupe_key)` para não repetir |
+| `monthly_closings` | `household_id`, `competence_month`, `snapshot jsonb` (resultado do finance-engine), `narrative`, `next_month_proposal jsonb`, `confirmed_at` |
+| `agent_conversations` / `agent_messages` | histórico do chat (retenção configurável, padrão 90 dias) |
+
+## 3.3 Retenção e exclusão
+
+- `captures`: metadados por 180 dias; texto bruto **nunca** chega ao servidor (fica no dispositivo, cifrado, por no máximo 72 h para reprocessamento — doc 06).
+- "Excluir dados de uma origem": função `purge_source(household, package_name)` remove `captures` e as
+  transações com `source='capture' and source_app=...` (com confirmação e opção de manter as já confirmadas).
+- "Excluir minha conta": função `delete_my_account()` apaga todos os dados do domicílio e o usuário do Auth.
+
+## 3.4 Testes do banco
+
+`supabase/tests/*.sql` com pgTAP: para cada tabela, um usuário A não lê/escreve linhas do usuário B;
+`connected_apps` revogado impede ingestão; `ensure_month` é idempotente.
