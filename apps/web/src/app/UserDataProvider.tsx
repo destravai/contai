@@ -4,6 +4,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useAuth } from '../features/auth/AuthProvider';
 import { SyncProvider } from '../sync/SyncProvider';
 import { CACHE_MAX_AGE_MS, userPersister } from '../sync/persist';
+import { NATIVE_KEY } from '../features/capture/api';
 
 export function makeQueryClient() {
   return new QueryClient({
@@ -43,7 +44,8 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         maxAge: CACHE_MAX_AGE_MS,
         buster: __APP_VERSION__,
         dehydrateOptions: {
-          shouldDehydrateQuery: (q) => q.state.status === 'success',
+          // Consultas ao plugin Android (texto de notificações) nunca vão para a cópia local.
+          shouldDehydrateQuery: (q) => q.state.status === 'success' && q.queryKey[0] !== NATIVE_KEY,
           shouldDehydrateMutation: () => false,
         },
       }}

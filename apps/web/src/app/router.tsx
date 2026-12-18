@@ -12,6 +12,8 @@ import { SnapshotPage } from '../features/snapshot/SnapshotPage';
 import { PlanningPage } from '../features/planning/PlanningPage';
 import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import { SyncCenterPage } from '../features/sync/SyncCenterPage';
+import { ConnectedAppsPage } from '../features/capture/ConnectedAppsPage';
+import { CaptureReviewPage } from '../features/capture/CaptureReviewPage';
 import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReviewPage } from '../features/transactions/ReviewPage';
 import { ImportPage } from '../features/transactions/ImportPage';
@@ -53,6 +55,8 @@ export const routes = [
           { path: 'configuracoes', element: <SettingsPage /> },
           { path: 'privacidade', element: <PrivacyPage /> },
           { path: 'sincronizacao', element: <SyncCenterPage /> },
+          { path: 'captura', element: <ConnectedAppsPage /> },
+          { path: 'capturas', element: <CaptureReviewPage /> },
         ],
       },
     ],

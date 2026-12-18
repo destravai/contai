@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  BellRing,
   ChevronRight,
   Download,
   Lock,
@@ -152,6 +153,12 @@ export function SettingsPage() {
       <Link to="/privacidade" className={styles.linkRow}>
         <Lock size={18} aria-hidden="true" />
         <span>Privacidade e permissões</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+
+      <Link to="/captura" className={styles.linkRow}>
+        <BellRing size={18} aria-hidden="true" />
+        <span>Captura de notificações (Android)</span>
         <ChevronRight size={18} aria-hidden="true" />
       </Link>
 

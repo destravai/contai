@@ -5,6 +5,7 @@ import { CloudOff, RefreshCw, Smartphone, TriangleAlert } from 'lucide-react';
 import { formatBRL } from '@contai/shared';
 import { Banner, Button, Card, useToast } from '../../design-system';
 import { useOnline } from '../../lib/useOnline';
+import { isCaptureAvailable } from '../../native/notificationCapture';
 import { syncEngine, useSyncState } from '../../sync/SyncProvider';
 import type { OutboxEntry } from '../../sync/outbox';
 import { useDataUpdatedAt } from './hooks';
@@ -189,14 +190,26 @@ export function SyncCenterPage() {
         <h2 className={styles.cardTitle}>
           <Smartphone size={18} aria-hidden="true" /> Captura de notificações (Android)
         </h2>
-        <Banner tone="warning">
-          Integração pendente. O módulo Android que lê notificações dos apps de banco ainda não foi
-          entregue (Etapa 7). Nenhuma captura é feita nem simulada nesta versão.
-        </Banner>
-        <p className={styles.muted}>
-          Enquanto isso, lance manualmente ou importe o extrato em{' '}
-          <Link to="/importar">Importar extrato</Link>.
-        </p>
+        {isCaptureAvailable() ? (
+          <p className={styles.muted}>
+            As notificações dos apps autorizados ficam cifradas neste aparelho até você revisar.{' '}
+            <Link to="/capturas">Revisar capturas</Link> ·{' '}
+            <Link to="/captura">Apps conectados</Link>
+          </p>
+        ) : (
+          <>
+            <Banner tone="warning">
+              Integração pendente neste navegador. A leitura de notificações só existe no app
+              Android do ContAI, ainda não disponível para instalação. Nenhuma captura é feita nem
+              simulada aqui.
+            </Banner>
+            <p className={styles.muted}>
+              Enquanto isso, lance manualmente ou importe o extrato em{' '}
+              <Link to="/importar">Importar extrato</Link>. Apps previstos e aparelhos em{' '}
+              <Link to="/captura">Captura de notificações</Link>.
+            </p>
+          </>
+        )}
       </Card>
 
       <Card className={styles.section}>
