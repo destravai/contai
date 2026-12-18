@@ -24,7 +24,7 @@ npm run lint && npm run typecheck
 npm run build      # build de produção + service worker
 ```
 
-App Android (captura de notificações): requer JDK 21 e Android SDK (platform 37, build-tools 36) com
+App Android (captura de notificações): requer Node 24+ (CLI do Capacitor 9), JDK 21 e Android SDK (platform 37, build-tools 36) com
 `sdk.dir` em `apps/mobile/android/local.properties`.
 
 ```bash
