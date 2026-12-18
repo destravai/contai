@@ -2,6 +2,8 @@
   min-height: 100dvh;
 }
 .main {
+  /* Espaço que cabeçalhos de página reservam para o sino fixo no celular. */
+  --bell-clear: 52px;
   padding: max(var(--sp-4), env(safe-area-inset-top)) var(--sp-4)
     calc(var(--bottom-nav-h) + var(--sp-6) + env(safe-area-inset-bottom));
   max-width: var(--content-max);
@@ -174,5 +176,8 @@
 @media (min-width: 768px) {
   .bell {
     display: none;
+  }
+  .main {
+    --bell-clear: 0px;
   }
 }

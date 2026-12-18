@@ -6,6 +6,7 @@
 }
 
 .header {
+  padding-inline-end: var(--bell-clear, 0px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -168,6 +169,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-3);
+}
+
+.insightsHeader a {
+  white-space: nowrap;
 }
 
 .insightsHeader h2 {

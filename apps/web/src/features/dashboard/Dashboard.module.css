@@ -7,6 +7,7 @@
 
 /* Filtros numa linha acima de tudo que eles recortam */
 .toolbar {
+  padding-inline-end: var(--bell-clear, 0px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

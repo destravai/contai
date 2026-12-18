@@ -174,6 +174,7 @@ function ProposalEditor({
   useEffect(() => setEdits(initialEdits(proposal)), [proposal]);
   const totals = proposalTotals(proposal, edits);
   const next = addMonths(month, 1);
+  const monthShort = formatMonthBR(month).split(' de ')[0];
 
   return (
     <Card className={styles.section}>
@@ -207,7 +208,7 @@ function ProposalEditor({
               label={name(l.categoryId)}
               value={edits[l.categoryId] ?? l.proposedCents}
               onChange={(v) => setEdits((e) => ({ ...e, [l.categoryId]: v }))}
-              hint={`Média ${formatBRL(l.basisCents)} · atual ${formatBRL(l.currentLimitCents)}`}
+              hint={`Média ${formatBRL(l.basisCents)} · orçamento de ${monthShort} ${formatBRL(l.currentLimitCents)}`}
             />
           ))}
         </div>
