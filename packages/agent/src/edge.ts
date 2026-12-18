@@ -1,0 +1,187 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseStore } from '@contai/jobs';
+import { today as todayIn, type CategoryKind, type Month } from '@contai/shared';
+import { MAX_HISTORY_TURNS, MAX_QUESTION_CHARS, runChat, type ChatTurn, type Client } from './chat';
+import { MAX_CATEGORIZE_ITEMS, suggestCategories } from './categorize';
+import type { AgentData } from './facts';
+
+// ---------------------------------------------------------------------------
+// Corpo da Edge Function `agent`. Empacotado em supabase/functions/agent/bundle.js; o index.ts
+// (Deno) cria os clientes. Todas as consultas usam o JWT do próprio usuário: o RLS decide o
+// que pode ser lido. Nada da pergunta, da resposta ou dos dados vai para logs.
+// ---------------------------------------------------------------------------
+
+export interface AgentEdgeDeps {
+  createClient: (url: string, key: string, opts: object) => SupabaseClient;
+  env: Record<string, string | undefined>;
+  /** null quando a chave da IA não foi configurada nos segredos da função. */
+  anthropic: Client | null;
+  now?: () => Date;
+}
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function must<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
+  const { data, error } = await p;
+  if (error) throw error;
+  return data as T;
+}
+
+/** Erros do Postgres que viram respostas para o app. */
+function quotaError(e: unknown): Response | null {
+  const msg = (e as { message?: string })?.message ?? '';
+  if (msg.includes('ai_consent_required')) return json(403, { error: 'consent_required' });
+  if (msg.includes('ai_quota_exceeded')) return json(429, { error: 'quota_exceeded' });
+  return null;
+}
+
+export function parseHistory(raw: unknown): ChatTurn[] | null {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_HISTORY_TURNS * 2) return null;
+  const out: ChatTurn[] = [];
+  for (const t of raw as { role?: unknown; text?: unknown }[]) {
+    if ((t?.role !== 'user' && t?.role !== 'assistant') || typeof t.text !== 'string') return null;
+    out.push({ role: t.role, text: t.text.slice(0, 4000) });
+  }
+  return out;
+}
+
+export async function handleAgent(req: Request, deps: AgentEdgeDeps): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+
+  const url = deps.env.SUPABASE_URL;
+  const anon = deps.env.SUPABASE_ANON_KEY ?? req.headers.get('apikey') ?? undefined;
+  const auth = req.headers.get('Authorization') ?? '';
+  if (!url || !anon) return json(500, { error: 'missing_env' });
+  if (!auth.startsWith('Bearer ')) return json(401, { error: 'unauthorized' });
+
+  const db = deps.createClient(url, anon, {
+    global: { headers: { Authorization: auth } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: userData, error: userError } = await db.auth.getUser(auth.slice(7));
+  if (userError || !userData?.user) return json(401, { error: 'unauthorized' });
+
+  let body: { action?: unknown; question?: unknown; history?: unknown; ids?: unknown };
+  try {
+    body = (await req.json()) as typeof body;
+  } catch {
+    return json(400, { error: 'invalid_body' });
+  }
+
+  if (body.action === 'status') {
+    return json(200, { configured: deps.anthropic !== null });
+  }
+  if (body.action !== 'chat' && body.action !== 'categorize') {
+    return json(400, { error: 'invalid_action' });
+  }
+  if (!deps.anthropic) return json(503, { error: 'not_configured' });
+
+  // Validação antes de gastar cota.
+  let question = '';
+  let history: ChatTurn[] = [];
+  let ids: string[] = [];
+  if (body.action === 'chat') {
+    const parsed = parseHistory(body.history);
+    if (typeof body.question !== 'string' || !body.question.trim() || !parsed) {
+      return json(400, { error: 'invalid_body' });
+    }
+    if (body.question.length > MAX_QUESTION_CHARS) return json(400, { error: 'question_too_long' });
+    question = body.question;
+    history = parsed;
+  } else {
+    if (
+      !Array.isArray(body.ids) ||
+      body.ids.length === 0 ||
+      body.ids.length > MAX_CATEGORIZE_ITEMS ||
+      !body.ids.every((id) => typeof id === 'string' && UUID.test(id))
+    ) {
+      return json(400, { error: 'invalid_body' });
+    }
+    ids = [...new Set(body.ids as string[])];
+  }
+
+  let remaining: number;
+  try {
+    remaining = await must<number>(db.rpc('consume_ai_quota'));
+  } catch (e) {
+    return quotaError(e) ?? json(500, { error: 'quota_check_failed' });
+  }
+
+  const now = deps.now?.() ?? new Date();
+  const record = (u: { input: number; output: number }) =>
+    db.rpc('record_ai_tokens', { p_input: u.input, p_output: u.output }).then(
+      () => undefined,
+      () => undefined,
+    );
+
+  try {
+    if (body.action === 'chat') {
+      const members = await must<{ household_id: string }[]>(
+        db.from('household_members').select('household_id').limit(1),
+      );
+      const household = members[0]?.household_id;
+      if (!household) return json(409, { error: 'no_household' });
+      const store = supabaseStore(db);
+      const cache = new Map<string, ReturnType<AgentData['load']>>();
+      const data: AgentData = {
+        today: todayIn(now),
+        load: (from: Month, to: Month) => {
+          const key = `${from}:${to}`;
+          if (!cache.has(key)) cache.set(key, store.loadHousehold(household, from, to));
+          return cache.get(key)!;
+        },
+      };
+      const result = await runChat({ client: deps.anthropic, data, question, history });
+      await record(result.usage);
+      return json(200, {
+        status: result.status,
+        answer: result.answer,
+        sources: result.sources,
+        remaining,
+      });
+    }
+
+    const [rows, categories] = await Promise.all([
+      must<{ id: string; type: string; merchant_normalized: string | null }[]>(
+        db
+          .from('transactions')
+          .select('id, type, merchant_normalized')
+          .in('id', ids)
+          .is('category_id', null)
+          .is('deleted_at', null),
+      ),
+      must<{ id: string; name: string; kind: CategoryKind }[]>(
+        db.from('categories').select('id, name, kind').is('archived_at', null),
+      ),
+    ]);
+    const items = rows
+      .filter((r) => r.merchant_normalized && (r.type === 'expense' || r.type === 'income'))
+      .map((r) => ({
+        id: r.id,
+        merchant: r.merchant_normalized!,
+        type: r.type as 'expense' | 'income',
+      }));
+    const result = await suggestCategories({ client: deps.anthropic, items, categories });
+    await record(result.usage);
+    return json(200, { suggestions: result.suggestions, remaining });
+  } catch (e) {
+    // Só o código do erro vai para o log: nunca o conteúdo da conversa.
+    const status = (e as { status?: number })?.status;
+    console.error('agent_error', typeof status === 'number' ? status : 'internal');
+    return json(502, { error: 'ai_unavailable' });
+  }
+}

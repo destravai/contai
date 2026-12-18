@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { handleAgent, type AgentEdgeDeps } from './edge';
+import type { Client } from './chat';
+
+const ID = '11111111-1111-4111-8111-111111111111';
+
+function fakeDb(
+  opts: { user?: boolean; quota?: { data?: number; error?: { message: string } } } = {},
+) {
+  const rpc = vi.fn(async (name: string) =>
+    name === 'consume_ai_quota'
+      ? { data: opts.quota?.data ?? 49, error: opts.quota?.error ?? null }
+      : { data: null, error: null },
+  );
+  const tables: Record<string, unknown[]> = {
+    transactions: [{ id: ID, type: 'expense', merchant_normalized: 'PADARIA DO ZE' }],
+    categories: [{ id: 'cat-pad', name: 'Padaria', kind: 'variable' }],
+  };
+  const from = (t: string) => {
+    const q: Record<string, unknown> = {
+      then: (ok: (v: unknown) => unknown) =>
+        Promise.resolve({ data: tables[t] ?? [], error: null }).then(ok),
+    };
+    for (const m of ['select', 'in', 'is', 'eq', 'limit']) q[m] = () => q;
+    return q;
+  };
+  const db = {
+    auth: {
+      getUser: async () =>
+        opts.user === false
+          ? { data: { user: null }, error: { message: 'bad' } }
+          : { data: { user: { id: 'u1' } }, error: null },
+    },
+    rpc,
+    from,
+  } as unknown as SupabaseClient;
+  return { db, rpc };
+}
+
+function deps(db: SupabaseClient, anthropic: Client | null): AgentEdgeDeps {
+  return {
+    createClient: () => db,
+    env: { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon' },
+    anthropic,
+  };
+}
+
+const req = (body: unknown, auth = 'Bearer token') =>
+  new Request('https://x/functions/v1/agent', {
+    method: 'POST',
+    headers: { Authorization: auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+const ai = (text: string) =>
+  ({
+    beta: {
+      messages: {
+        create: vi.fn(async () => ({
+          stop_reason: 'end_turn',
+          content: [{ type: 'text', text }],
+          usage: { input_tokens: 50, output_tokens: 10 },
+        })),
+      },
+    },
+  }) as unknown as Client;
+
+describe('Edge Function agent', () => {
+  it('responde ao preflight do navegador e exige login', async () => {
+    const { db } = fakeDb();
+    const pre = await handleAgent(new Request('https://x', { method: 'OPTIONS' }), deps(db, null));
+    expect(pre.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect((await handleAgent(req({ action: 'status' }, ''), deps(db, null))).status).toBe(401);
+    const bad = fakeDb({ user: false });
+    expect((await handleAgent(req({ action: 'status' }), deps(bad.db, null))).status).toBe(401);
+  });
+
+  it('sem chave da IA: diz que não está configurada e não gasta cota', async () => {
+    const { db, rpc } = fakeDb();
+    const status = await handleAgent(req({ action: 'status' }), deps(db, null));
+    expect(await status.json()).toEqual({ configured: false });
+    const chat = await handleAgent(req({ action: 'chat', question: 'oi' }), deps(db, null));
+    expect(chat.status).toBe(503);
+    expect(await chat.json()).toEqual({ error: 'not_configured' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('pedido inválido é recusado antes de consumir cota', async () => {
+    const { db, rpc } = fakeDb();
+    const d = deps(db, ai('{}'));
+    expect((await handleAgent(req({ action: 'chat', question: ' ' }), d)).status).toBe(400);
+    expect((await handleAgent(req({ action: 'chat', question: 'x'.repeat(1001) }), d)).status).toBe(
+      400,
+    );
+    expect((await handleAgent(req({ action: 'categorize', ids: ['1 or 1=1'] }), d)).status).toBe(
+      400,
+    );
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('sem consentimento ou acima do limite diário', async () => {
+    const noConsent = fakeDb({ quota: { error: { message: 'ai_consent_required' } } });
+    const r1 = await handleAgent(
+      req({ action: 'chat', question: 'oi' }),
+      deps(noConsent.db, ai('')),
+    );
+    expect([r1.status, await r1.json()]).toEqual([403, { error: 'consent_required' }]);
+    const over = fakeDb({ quota: { error: { message: 'ai_quota_exceeded' } } });
+    const r2 = await handleAgent(req({ action: 'chat', question: 'oi' }), deps(over.db, ai('')));
+    expect([r2.status, await r2.json()]).toEqual([429, { error: 'quota_exceeded' }]);
+  });
+
+  it('sugere categorias e registra só a contagem de tokens', async () => {
+    const { db, rpc } = fakeDb();
+    const client = ai(JSON.stringify({ sugestoes: [{ item: 'i0', categoria: 'cat-pad' }] }));
+    const r = await handleAgent(req({ action: 'categorize', ids: [ID] }), deps(db, client));
+    expect(await r.json()).toEqual({
+      suggestions: [{ id: ID, categoryId: 'cat-pad' }],
+      remaining: 49,
+    });
+    expect(rpc).toHaveBeenCalledWith('record_ai_tokens', { p_input: 50, p_output: 10 });
+  });
+
+  it('falha da IA vira 502 sem detalhes', async () => {
+    const { db } = fakeDb();
+    const client = {
+      beta: {
+        messages: {
+          create: vi.fn(async () => Promise.reject(Object.assign(new Error('x'), { status: 529 }))),
+        },
+      },
+    } as unknown as Client;
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const r = await handleAgent(req({ action: 'categorize', ids: [ID] }), deps(db, client));
+    expect([r.status, await r.json()]).toEqual([502, { error: 'ai_unavailable' }]);
+    expect(spy).toHaveBeenCalledWith('agent_error', 529);
+    spy.mockRestore();
+  });
+});
