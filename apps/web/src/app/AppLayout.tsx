@@ -1,9 +1,9 @@
 import { NavLink, Outlet } from 'react-router';
-import { Bell, WifiOff } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { LogoMark } from '../design-system';
-import { useOnline } from '../lib/useOnline';
 import { useRealtimeSync } from '../lib/realtime';
 import { useAlertsState } from '../features/alerts/api';
+import { SyncStatusBar } from '../features/sync/SyncStatusBar';
 import { NAV_ITEMS } from './navigation';
 import styles from './AppLayout.module.css';
 
@@ -24,7 +24,6 @@ const alertsLabel = (n: number) =>
   n > 0 ? `Alertas: ${n} ${n === 1 ? 'novo' : 'novos'}` : 'Alertas';
 
 export function AppLayout() {
-  const online = useOnline();
   useRealtimeSync();
   // Avalia os alertas em todo o app: o selo aparece e o que foi visto fica registrado.
   const { unread } = useAlertsState();
@@ -58,16 +57,7 @@ export function AppLayout() {
       </NavLink>
 
       <div>
-        {!online ? (
-          <div className={styles.offline} role="status">
-            <WifiOff
-              size={14}
-              aria-hidden="true"
-              style={{ verticalAlign: '-2px', marginRight: 6 }}
-            />
-            Você está offline. Algumas informações podem estar desatualizadas.
-          </div>
-        ) : null}
+        <SyncStatusBar />
         <main className={styles.main}>
           <Outlet />
         </main>

@@ -1,5 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ChevronRight, Download, Lock, LogOut, Monitor, Moon, Sun, Wand2 } from 'lucide-react';
+import {
+  ChevronRight,
+  Download,
+  Lock,
+  LogOut,
+  Monitor,
+  Moon,
+  RefreshCw,
+  Sun,
+  Wand2,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { Banner, Button, Card, TextField } from '../../design-system';
 import { useAuth } from '../auth/AuthProvider';
@@ -7,6 +17,8 @@ import { applyTheme, storedTheme, type ThemePreference } from '../../lib/theme';
 import { promptInstall, useInstallState } from '../../pwa/install';
 import { AlertSettingsCard, PushCard } from '../alerts/AlertSettings';
 import { useProfile, useUpdateProfile } from './profile';
+import { useSyncState } from '../../sync/SyncProvider';
+import { plural } from '../sync/model';
 import styles from './SettingsPage.module.css';
 
 const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
@@ -17,6 +29,8 @@ const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 
 export function SettingsPage() {
   const { user, signOut } = useAuth();
+  const unsent = useSyncState().entries.length;
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const { data: profile } = useProfile();
   const update = useUpdateProfile();
   const install = useInstallState();
@@ -141,8 +155,33 @@ export function SettingsPage() {
         <ChevronRight size={18} aria-hidden="true" />
       </Link>
 
-      <Button variant="danger" block icon={<LogOut size={18} />} onClick={() => void signOut()}>
-        Sair da conta
+      <Link to="/sincronizacao" className={styles.linkRow}>
+        <RefreshCw size={18} aria-hidden="true" />
+        <span>Central de sincronização</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+
+      {confirmingSignOut ? (
+        <Banner tone="warning">
+          {plural(
+            unsent,
+            'alteração feita sem conexão ainda não foi enviada',
+            'alterações feitas sem conexão ainda não foram enviadas',
+          )}{' '}
+          e {unsent === 1 ? 'será perdida' : 'serão perdidas'} ao sair.{' '}
+          <Link to="/sincronizacao">Ver pendências</Link>
+        </Banner>
+      ) : null}
+      <Button
+        variant="danger"
+        block
+        icon={<LogOut size={18} />}
+        onClick={() => {
+          if (unsent > 0 && !confirmingSignOut) setConfirmingSignOut(true);
+          else void signOut();
+        }}
+      >
+        {confirmingSignOut ? 'Sair e descartar' : 'Sair da conta'}
       </Button>
     </div>
   );

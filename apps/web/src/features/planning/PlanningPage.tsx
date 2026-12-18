@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { Check, Plus } from 'lucide-react';
+import { Check, CloudOff, Plus } from 'lucide-react';
 import type { CategorySummary } from '@contai/finance-engine';
 import {
   formatBRL,
@@ -46,6 +46,7 @@ import {
   type FixedInput,
   type IncomeInput,
 } from './api';
+import { usePendingFor } from '../../sync/SyncProvider';
 import styles from './Planning.module.css';
 
 const TABS = [
@@ -122,8 +123,12 @@ export function StatusToggle({
   kind: 'income' | 'expense';
 }) {
   const settle = useSettlePlanned();
+  const queued = usePendingFor('planned', item?.id ?? '');
   if (!item) return <small style={{ color: 'var(--c-text-3)' }}>Fora deste mês</small>;
-  const done = item.status === 'paid' || item.status === 'received';
+  // Feito sem conexão: mostra o estado escolhido até o envio.
+  const queuedOp =
+    queued?.status === 'pending' && queued.op.kind === 'planned.settle' ? queued.op : null;
+  const done = queuedOp ? queuedOp.settled : item.status === 'paid' || item.status === 'received';
   const doneLabel = kind === 'income' ? 'Recebida' : 'Paga';
   const pendingLabel = kind === 'income' ? 'A receber' : 'Pendente';
   return (
@@ -139,9 +144,23 @@ export function StatusToggle({
             ? 'Marcar como recebida'
             : 'Marcar como paga'
       }
-      onClick={() => settle.mutate({ id: item.id, settled: !done })}
+      onClick={() =>
+        settle.mutate({
+          id: item.id,
+          settled: !done,
+          summary: {
+            title: kind === 'income' ? 'Receita prevista' : 'Conta prevista',
+            detail: `${!done ? (kind === 'income' ? 'Marcada como recebida' : 'Marcada como paga') : 'Voltou a pendente'} · vence ${formatDateBR(item.due_date)}`,
+            amountCents: kind === 'income' ? item.amount_cents : -item.amount_cents,
+          },
+        })
+      }
     >
-      {done ? <Check size={14} aria-hidden="true" /> : null}
+      {queuedOp ? (
+        <CloudOff size={14} aria-label="aguardando envio" />
+      ) : done ? (
+        <Check size={14} aria-hidden="true" />
+      ) : null}
       {done ? doneLabel : pendingLabel}
     </button>
   );

@@ -112,6 +112,8 @@ export interface TransactionRow extends TransactionLiteRow {
   notes: string | null;
   import_batch_id: string | null;
   created_at: string;
+  /** Versão vista pelo usuário (para avisar edição concorrente ao sincronizar). */
+  updated_at?: string;
 }
 
 export const TRANSACTION_COLUMNS =
@@ -119,7 +121,7 @@ export const TRANSACTION_COLUMNS =
   'deleted_at, planned_item_id, merchant_raw, merchant_normalized, description, payment_method, person_id, ' +
   'institution_id, ' +
   'source, source_app, categorization_status, categorization_confidence, possible_duplicate_of, notes, ' +
-  'import_batch_id, created_at';
+  'import_batch_id, created_at, updated_at';
 
 export interface CategoryRuleRow {
   id: string;

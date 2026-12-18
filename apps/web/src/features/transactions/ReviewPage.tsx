@@ -20,6 +20,7 @@ import { reviewSentence, sortForPicking, transactionTitle } from './model';
 import { TransactionItem } from './TransactionsPage';
 import { TransactionSheet } from './TransactionSheet';
 import styles from './Transactions.module.css';
+import { QUEUED_MESSAGE, usePendingFor } from '../../sync/SyncProvider';
 
 /** Fila de revisão: duplicidades primeiro, depois categorização. Nada entra nos totais sem passar por aqui. */
 export function ReviewPage() {
@@ -190,6 +191,7 @@ function ReviewCard({
   const ignore = useIgnoreTransaction();
   const [categoryId, setCategoryId] = useState<string | null>(t.category_id);
   const [learn, setLearn] = useState(Boolean(t.merchant_normalized));
+  const queued = usePendingFor('tx', t.id);
 
   const usable = sortForPicking(categories.filter((c) => kindMatchesType(c.kind, t.type)));
   const suggested = t.category_id ? categories.find((c) => c.id === t.category_id) : undefined;
@@ -207,8 +209,21 @@ function ReviewCard({
   const name = t.merchant_normalized ?? transactionTitle(t);
 
   async function onConfirm() {
-    const result = await confirm.mutateAsync({ id: t.id, categoryId, learn });
-    if (result.similar_pending > 0 && categoryId) {
+    const category = categories.find((c) => c.id === categoryId);
+    const result = await confirm.mutateAsync({
+      id: t.id,
+      categoryId,
+      learn,
+      summary: {
+        title: name,
+        detail: `Confirmação${category ? ` como ${category.name}` : ''} · ${formatDateBR(t.occurred_on)}`,
+        amountCents:
+          t.amount_cents === null ? null : t.type === 'expense' ? -t.amount_cents : t.amount_cents,
+      },
+    });
+    if (!result) {
+      toast({ message: QUEUED_MESSAGE });
+    } else if (result.similar_pending > 0 && categoryId) {
       onSimilar({ txId: t.id, count: result.similar_pending, categoryId, name });
     } else {
       toast({ message: 'Lançamento confirmado.' });
@@ -270,9 +285,21 @@ function ReviewCard({
         {confirm.isError ? (
           <Banner tone="negative">Não foi possível confirmar. Tente de novo.</Banner>
         ) : null}
+        {queued ? (
+          <Banner tone="info">
+            {queued.status === 'failed'
+              ? 'Uma alteração feita sem conexão não foi aceita. Veja na Central de sincronização.'
+              : 'Alteração feita sem conexão: aguardando envio.'}{' '}
+            <Link to="/sincronizacao">Ver pendências</Link>
+          </Banner>
+        ) : null}
 
         <div className={styles.actions}>
-          <Button onClick={onConfirm} disabled={!canConfirm} loading={confirm.isPending}>
+          <Button
+            onClick={onConfirm}
+            disabled={!canConfirm || Boolean(queued)}
+            loading={confirm.isPending}
+          >
             {t.type === 'transfer' ? 'Confirmar transferência' : 'Confirmar'}
           </Button>
           <Button variant="secondary" onClick={onEdit}>

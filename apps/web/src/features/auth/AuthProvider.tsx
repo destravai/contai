@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
+import { forgetUserCache } from '../../sync/persist';
+import { syncEngine } from '../../sync/SyncProvider';
 
 interface AuthState {
   /** `undefined` enquanto a sessão salva ainda está sendo lida. */
@@ -30,8 +32,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       user: session?.user ?? null,
+      // Sair apaga o que ficou neste aparelho: cópia local dos dados e alterações não enviadas.
       signOut: async () => {
-        await supabase.auth.signOut();
+        const userId = session?.user.id;
+        if (userId) {
+          await forgetUserCache(userId);
+          await syncEngine.discardAll().catch(() => undefined);
+        }
+        const { error } = await supabase.auth.signOut();
+        // Sem conexão o servidor não responde: encerra pelo menos a sessão deste aparelho.
+        if (error) await supabase.auth.signOut({ scope: 'local' });
       },
     }),
     [session],

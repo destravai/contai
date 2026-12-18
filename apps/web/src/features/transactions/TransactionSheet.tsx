@@ -33,6 +33,7 @@ import {
   usePeople,
 } from '../planning/api';
 import { useCategorizer, useSaveTransaction, useSetDeleted } from './api';
+import { QUEUED_MESSAGE } from '../../sync/SyncProvider';
 import { sortForPicking } from './model';
 import styles from './Transactions.module.css';
 
@@ -180,7 +181,8 @@ function TransactionForm({
     setSubmitted(true);
     if (amount <= 0 || !validDate) return;
     try {
-      const saved = await save.mutateAsync({
+      const result = await save.mutateAsync({
+        base: transaction,
         id: transaction?.id,
         clientId,
         type,
@@ -199,7 +201,10 @@ function TransactionForm({
           !transaction!.possible_duplicate_of &&
           (type === 'transfer' || Boolean(categoryId)),
       });
-      if (saved?.possible_duplicate_of) {
+      const saved = result.row;
+      if (result.queued) {
+        toast({ message: QUEUED_MESSAGE });
+      } else if (saved?.possible_duplicate_of) {
         toast({ message: 'Salvo. Parece repetido com outro lançamento — confira em Revisão.' });
       } else if (saved?.confirmation_status === 'pending_review') {
         toast({ message: 'Salvo sem categoria. Ele aparece em Revisão.' });
@@ -214,13 +219,18 @@ function TransactionForm({
 
   async function onDelete() {
     if (!transaction) return;
-    await setDeleted.mutateAsync({ id: transaction.id, deleted: true });
+    const summary = {
+      title: transaction.merchant_normalized ?? transaction.merchant_raw ?? 'Lançamento',
+      detail: `Exclusão · ${formatDateBR(transaction.occurred_on)}`,
+      amountCents: transaction.amount_cents,
+    };
+    const r = await setDeleted.mutateAsync({ id: transaction.id, deleted: true, summary });
     onDone();
     toast({
-      message: 'Lançamento excluído.',
+      message: r.queued ? `Excluído neste aparelho. ${QUEUED_MESSAGE}` : 'Lançamento excluído.',
       action: {
         label: 'Desfazer',
-        onClick: () => setDeleted.mutate({ id: transaction.id, deleted: false }),
+        onClick: () => setDeleted.mutate({ id: transaction.id, deleted: false, summary }),
       },
     });
   }

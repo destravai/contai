@@ -9,6 +9,8 @@ import {
 import { toEngineInput } from '@contai/jobs';
 import { addMonths, today, type Month } from '@contai/shared';
 import { supabase } from '../../lib/supabase';
+import type { OutboxSummary } from '../../sync/outbox';
+import { runOrQueue } from '../../sync/SyncProvider';
 import { useAuth } from '../auth/AuthProvider';
 import type {
   BudgetRow,
@@ -384,13 +386,30 @@ export function useCreateCategory() {
 export function useSettlePlanned() {
   const invalidate = useInvalidatePlanning();
   return useMutation({
-    mutationFn: async ({ id, settled }: { id: string; settled: boolean }) => {
-      const { error } = await supabase.rpc('settle_planned_item', {
-        p_item: id,
-        p_settled: settled,
-      });
-      if (error) throw error;
+    mutationFn: async ({
+      id,
+      settled,
+      summary,
+    }: {
+      id: string;
+      settled: boolean;
+      summary?: OutboxSummary;
+    }) => {
+      const r = await runOrQueue(
+        { kind: 'planned.settle', id, settled },
+        summary ?? { title: settled ? 'Conta marcada como paga' : 'Conta voltou a pendente' },
+        async () => {
+          const { error } = await supabase.rpc('settle_planned_item', {
+            p_item: id,
+            p_settled: settled,
+          });
+          if (error) throw error;
+        },
+      );
+      return { queued: r.queued };
     },
-    onSuccess: invalidate,
+    onSuccess: (r) => {
+      if (!r.queued) return invalidate();
+    },
   });
 }

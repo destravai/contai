@@ -1,25 +1,14 @@
 .shell {
+  /* Espaço que cabeçalhos e a faixa de estado reservam para o sino fixo no celular. */
+  --bell-clear: 52px;
   min-height: 100dvh;
 }
 .main {
-  /* Espaço que cabeçalhos de página reservam para o sino fixo no celular. */
-  --bell-clear: 52px;
   padding: max(var(--sp-4), env(safe-area-inset-top)) var(--sp-4)
     calc(var(--bottom-nav-h) + var(--sp-6) + env(safe-area-inset-bottom));
   max-width: var(--content-max);
   margin: 0 auto;
 }
-.offline {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  padding: var(--sp-2) var(--sp-4);
-  background: var(--c-warning-bg);
-  color: var(--c-warning);
-  font-size: var(--fs-small);
-  text-align: center;
-}
-
 /* Mobile: navegação inferior */
 .bottomNav {
   position: fixed;
@@ -177,7 +166,7 @@
   .bell {
     display: none;
   }
-  .main {
+  .shell {
     --bell-clear: 0px;
   }
 }

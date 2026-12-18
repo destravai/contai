@@ -208,6 +208,44 @@ describe('lançamentos', () => {
     expect(typeof insert.client_id).toBe('string');
   });
 
+  it('sem conexão guarda o lançamento no aparelho e envia ao reconectar', async () => {
+    const { syncEngine, QUEUED_MESSAGE } = await import('../../sync/SyncProvider');
+    await syncEngine.setUser('u1');
+    await syncEngine.discardAll();
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      const user = userEvent.setup();
+      renderAt('/lancamentos');
+      await user.click(await screen.findByRole('button', { name: 'Novo lançamento' }));
+      await user.type(screen.getByLabelText('Valor'), '1250');
+      await user.type(screen.getByLabelText('Onde / o quê'), 'Padaria');
+      await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+      expect(await screen.findByText(QUEUED_MESSAGE)).toBeInTheDocument();
+      expect(fake.calls.some((c) => c.method === 'insert')).toBe(false);
+      const [entry] = syncEngine.getSnapshot().entries;
+      expect(entry).toMatchObject({
+        userId: 'u1',
+        status: 'pending',
+        summary: { title: 'Padaria', amountCents: -1250 },
+        op: {
+          kind: 'tx.create',
+          row: { amount_cents: 1250, household_id: 'h1', source: 'manual' },
+        },
+      });
+
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+      const r = await syncEngine.flush();
+      expect(r).toMatchObject({ sent: 1, stopped: null });
+      const insert = fake.calls.find((c) => c.table === 'transactions' && c.method === 'insert')!;
+      expect(insert.args[0]).toMatchObject({ amount_cents: 1250, merchant_raw: 'Padaria' });
+      expect(syncEngine.getSnapshot().entries).toEqual([]);
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+      await syncEngine.discardAll();
+    }
+  });
+
   it('sem valor não grava', async () => {
     const user = userEvent.setup();
     renderAt('/lancamentos');
