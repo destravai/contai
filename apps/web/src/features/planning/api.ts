@@ -6,6 +6,7 @@ import {
   type EngineInput,
   type MonthSummary,
 } from '@contai/finance-engine';
+import { toEngineInput } from '@contai/jobs';
 import { addMonths, today, type Month } from '@contai/shared';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
@@ -49,7 +50,7 @@ const PLANNED_COLUMNS =
   'id, source_type, income_source_id, fixed_expense_id, competence_month, due_date, amount_cents, status';
 const BUDGET_COLUMNS = 'id, category_id, competence_month, limit_cents, suggested_cents';
 const TX_LITE_COLUMNS =
-  'id, type, amount_cents, category_id, occurred_on, confirmation_status, deleted_at, planned_item_id, payment_method, person_id, institution_id, source';
+  'id, type, amount_cents, category_id, occurred_on, confirmation_status, deleted_at, planned_item_id, payment_method, person_id, institution_id, source, merchant_normalized';
 
 export function useHouseholdId() {
   const { user } = useAuth();
@@ -227,46 +228,8 @@ export function buildEngineInput(
   incomes: IncomeSourceRow[] = [],
   fixed: FixedExpenseRow[] = [],
 ): EngineInput {
-  const fixedById = new Map(fixed.map((f) => [f.id, f]));
-  const incomeById = new Map(incomes.map((i) => [i.id, i]));
-  return {
-    month,
-    today: today(),
-    categories: categories.map((c) => ({ id: c.id, kind: c.kind })),
-    planned: data.planned.map((p) => ({
-      id: p.id,
-      kind: p.source_type,
-      amountCents: p.amount_cents,
-      dueDate: p.due_date,
-      status: p.status,
-      ...(p.fixed_expense_id
-        ? {
-            categoryId: fixedById.get(p.fixed_expense_id)?.category_id ?? null,
-            personId: fixedById.get(p.fixed_expense_id)?.person_id ?? null,
-            paymentMethod: fixedById.get(p.fixed_expense_id)?.payment_method ?? null,
-          }
-        : {
-            categoryId: incomeById.get(p.income_source_id ?? '')?.category_id ?? null,
-            personId: incomeById.get(p.income_source_id ?? '')?.person_id ?? null,
-            paymentMethod: null,
-          }),
-    })),
-    budgets: data.budgets.map((b) => ({ categoryId: b.category_id, limitCents: b.limit_cents })),
-    transactions: data.transactions.map((t) => ({
-      id: t.id,
-      type: t.type,
-      amountCents: t.amount_cents,
-      categoryId: t.category_id,
-      occurredOn: t.occurred_on,
-      confirmationStatus: t.confirmation_status,
-      deleted: t.deleted_at !== null,
-      plannedItemId: t.planned_item_id,
-      paymentMethod: t.payment_method ?? null,
-      personId: t.person_id ?? null,
-      institutionId: t.institution_id ?? null,
-      source: t.source,
-    })),
-  };
+  // Mesma montagem usada pelo job diário no servidor (@contai/jobs).
+  return toEngineInput(month, today(), categories, data, incomes, fixed);
 }
 
 /** Histórico de gasto (últimos meses) para a projeção, calculado pelo mesmo motor. */

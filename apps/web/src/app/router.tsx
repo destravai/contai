@@ -16,6 +16,8 @@ import { ReviewPage } from '../features/transactions/ReviewPage';
 import { ImportPage } from '../features/transactions/ImportPage';
 import { RulesPage } from '../features/transactions/RulesPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { AlertsPage } from '../features/alerts/AlertsPage';
+import { ClosingPage } from '../features/closing/ClosingPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -40,6 +42,8 @@ export const routes = [
           { index: true, element: <HomePage /> },
           { path: 'fotografia', element: <SnapshotPage /> },
           { path: 'painel', element: <DashboardPage /> },
+          { path: 'alertas', element: <AlertsPage /> },
+          { path: 'fechamento', element: <ClosingPage /> },
           { path: 'lancamentos', element: <TransactionsPage /> },
           { path: 'revisao', element: <ReviewPage /> },
           { path: 'importar', element: <ImportPage /> },

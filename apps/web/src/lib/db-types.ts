@@ -90,6 +90,7 @@ export interface TransactionLiteRow {
   person_id: string | null;
   institution_id: string | null;
   source: TransactionSourceRow;
+  merchant_normalized?: string | null;
 }
 
 export type TransactionSourceRow = 'manual' | 'import' | 'capture' | 'planned';

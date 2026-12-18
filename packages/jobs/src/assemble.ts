@@ -211,7 +211,7 @@ export function reviewFromRows(rows: PendingReviewLite[]): AlertReviewState {
     pendingCount: rows.length,
     oldestPendingAt: oldest,
     duplicates: rows
-      .filter((r) => r.possible_duplicate_of !== null)
+      .filter((r) => Boolean(r.possible_duplicate_of))
       .map((r) => ({ id: r.id, amountCents: r.amount_cents })),
   };
 }

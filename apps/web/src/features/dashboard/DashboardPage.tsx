@@ -22,7 +22,9 @@ import {
   formatBRL,
   formatDateBR,
   formatMonthBR,
+  monthOf,
   PAYMENT_METHOD_LABELS,
+  today,
 } from '@contai/shared';
 import { Banner, Button, Card, Money, SelectField, Sheet } from '../../design-system';
 import { BarRows, ChartCard, ColumnChart, dayTicks, LineChart, type BarRow } from '../../charts';
@@ -44,6 +46,7 @@ import {
   PROJECTION_LABEL,
   transactionsLink,
 } from './model';
+import { InsightsCard } from '../alerts/AlertsPage';
 import styles from './Dashboard.module.css';
 
 const C1 = 'var(--chart-1)';
@@ -144,6 +147,12 @@ export function DashboardPage() {
             </Banner>
           ) : null}
           <Overview data={data} />
+          {!data.filtered && month === monthOf(today()) ? <InsightsCard /> : null}
+          {month < monthOf(today()) ? (
+            <Link to={`/fechamento?mes=${month}`} className={styles.seeAll}>
+              Ver o fechamento de {formatMonthBR(month)} <ArrowRight size={16} aria-hidden />
+            </Link>
+          ) : null}
           <Charts data={data} catById={catById} />
           <Link to={transactionsLink(month, filters)} className={styles.seeAll}>
             Ver os lançamentos deste recorte <ArrowRight size={16} aria-hidden />

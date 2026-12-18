@@ -13,6 +13,7 @@
     "@contai/categorization": "0.1.0",
     "@contai/dedup": "0.1.0",
     "@contai/finance-engine": "0.1.0",
+    "@contai/jobs": "0.1.0",
     "@contai/shared": "0.1.0",
     "@contai/statement-import": "0.1.0",
     "@fontsource-variable/inter": "^5.3.2",

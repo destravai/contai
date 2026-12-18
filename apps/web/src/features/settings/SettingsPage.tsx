@@ -5,6 +5,7 @@ import { Banner, Button, Card, TextField } from '../../design-system';
 import { useAuth } from '../auth/AuthProvider';
 import { applyTheme, storedTheme, type ThemePreference } from '../../lib/theme';
 import { promptInstall, useInstallState } from '../../pwa/install';
+import { AlertSettingsCard, PushCard } from '../alerts/AlertSettings';
 import { useProfile, useUpdateProfile } from './profile';
 import styles from './SettingsPage.module.css';
 
@@ -92,6 +93,9 @@ export function SettingsPage() {
           ))}
         </fieldset>
       </Card>
+
+      <AlertSettingsCard />
+      <PushCard />
 
       <Card className={styles.section}>
         <h2 className={styles.sectionTitle}>Aplicativo</h2>

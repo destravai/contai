@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { ArrowRight, CalendarClock, Inbox, PiggyBank, Plus, Wallet } from 'lucide-react';
-import { formatBRL, formatDateBR, formatMonthBR, monthOf, today } from '@contai/shared';
+import { addMonths, formatBRL, formatDateBR, formatMonthBR, monthOf, today } from '@contai/shared';
 import { Banner, Button, Card, Money, ProgressBar, buttonClass } from '../../design-system';
 import { useProfile } from '../settings/profile';
 import { SKIP_KEY } from '../onboarding/OnboardingPage';
@@ -12,6 +12,7 @@ import { useCategories } from '../planning/api';
 import { usePendingCount, useTransactions } from '../transactions/api';
 import { TransactionItem } from '../transactions/TransactionsPage';
 import { TransactionSheet } from '../transactions/TransactionSheet';
+import { InsightsCard } from '../alerts/AlertsPage';
 import styles from './HomePage.module.css';
 
 function greeting(hour: number): string {
@@ -105,9 +106,14 @@ function MonthOverview() {
           <Link to="/fotografia" className={styles.more}>
             Fotografia completa <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          <Link to="/fechamento" className={styles.more}>
+            Fechamento de {formatMonthBR(addMonths(monthOf(today()), -1))}{' '}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </Card>
 
+      <InsightsCard />
       <ReviewBanner />
       <SpendingCard
         spentCents={summary.variable.spentCents}
