@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ChevronRight, Download, Lock, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { ChevronRight, Download, Lock, LogOut, Monitor, Moon, Sun, Wand2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { Banner, Button, Card, TextField } from '../../design-system';
 import { useAuth } from '../auth/AuthProvider';
@@ -124,6 +124,12 @@ export function SettingsPage() {
         )}
         <p className={styles.muted}>Versão {__APP_VERSION__}</p>
       </Card>
+
+      <Link to="/configuracoes/regras" className={styles.linkRow}>
+        <Wand2 size={18} aria-hidden="true" />
+        <span>Categorização automática e regras</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
 
       <Link to="/privacidade" className={styles.linkRow}>
         <Lock size={18} aria-hidden="true" />

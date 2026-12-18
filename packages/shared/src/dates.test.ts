@@ -12,6 +12,8 @@ import {
   monthOf,
   monthOfInstant,
   timeContext,
+  noonInstant,
+  formatDayLabelBR,
 } from './dates';
 
 describe('localDateOf / monthOfInstant', () => {
@@ -110,5 +112,19 @@ describe('formatação pt-BR', () => {
 
   it('nome do mês', () => {
     expect(formatMonthBR('2026-12')).toBe('dezembro de 2026');
+  });
+});
+
+describe('noonInstant / formatDayLabelBR', () => {
+  it('meio-dia em São Paulo', () => {
+    expect(noonInstant('2026-12-10')).toBe('2026-12-10T15:00:00.000Z');
+    expect(localDateOf(new Date(noonInstant('2026-01-01')))).toBe('2026-01-01');
+  });
+  it('rótulos de dia', () => {
+    expect(formatDayLabelBR('2026-12-18', '2026-12-18')).toBe('Hoje');
+    expect(formatDayLabelBR('2026-12-17', '2026-12-18')).toBe('Ontem');
+    expect(formatDayLabelBR('2026-12-16', '2026-12-18')).toBe('Quarta, 16/12');
+    expect(formatDayLabelBR('2025-12-31', '2026-01-02')).toBe('Quarta, 31/12/2025');
+    expect(formatDayLabelBR('2026-01-01', '2026-01-02')).toBe('Ontem');
   });
 });

@@ -26,14 +26,22 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 - Entregue também: `settle_planned_item` (marcar fixa como paga / receita como recebida já gera o lançamento
   com `source = 'planned'`), insights do planejamento (`planning-insights`) e 30 testes pgTAP das funções.
 
-### Etapa 3 — Transações e categorização
+### Etapa 3 — Transações e categorização ✅
 
 - Lançamento manual rápido (`AmountInput`), edição, exclusão (com desfazer), busca e filtros.
 - Marcar despesa fixa como paga / receita como recebida (vínculo `planned_item`).
 - `packages/categorization` (normalização, regras, histórico, padrões) e `packages/dedup` com testes.
 - Fila de revisão + interface de categorização ("Identifiquei uma despesa de R$ … em …"), aprendizado de regras,
   configuração de auto-confirmação.
-- Importação CSV/OFX (Edge Function `import-statement`) com deduplicação.
+- Importação CSV/OFX com deduplicação.
+- Decisões tomadas na implementação:
+  - **Importação no próprio aparelho** (`packages/statement-import`), não numa Edge Function: o arquivo nunca é
+    enviado ao servidor; só as linhas estruturadas vão para a RPC `import_transactions` (≤ 5.000 linhas, idempotente
+    por `external_id`). Importações podem ser desfeitas (`undo_import`).
+  - Deduplicação entre origens feita por trigger no banco (`flag_possible_duplicate`) com a mesma regra do
+    `packages/dedup`; estabelecimentos também são compatíveis quando as palavras de um estão contidas no outro.
+  - Vínculo com item previsto mantém o status do item sincronizado por trigger (`sync_planned_from_transaction`).
+  - Fila offline de lançamentos manuais fica para a Etapa 6; hoje há só idempotência por `client_id`.
 
 ### Etapa 4 — Dashboard e gráficos
 

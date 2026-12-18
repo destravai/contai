@@ -81,3 +81,62 @@ export interface TransactionLiteRow {
   deleted_at: string | null;
   planned_item_id: string | null;
 }
+
+export type TransactionSourceRow = 'manual' | 'import' | 'capture' | 'planned';
+export type CategorizationStatusRow = 'uncategorized' | 'auto' | 'suggested' | 'user_confirmed';
+
+export interface TransactionRow extends TransactionLiteRow {
+  occurred_at: string;
+  occurred_at_precision: 'exact' | 'date_only' | 'capture_time';
+  merchant_raw: string | null;
+  merchant_normalized: string | null;
+  description: string | null;
+  payment_method: PaymentMethod | null;
+  person_id: string | null;
+  source: TransactionSourceRow;
+  source_app: string | null;
+  categorization_status: CategorizationStatusRow;
+  categorization_confidence: number | null;
+  possible_duplicate_of: string | null;
+  notes: string | null;
+  import_batch_id: string | null;
+  created_at: string;
+}
+
+export const TRANSACTION_COLUMNS =
+  'id, type, amount_cents, category_id, occurred_on, occurred_at, occurred_at_precision, confirmation_status, ' +
+  'deleted_at, planned_item_id, merchant_raw, merchant_normalized, description, payment_method, person_id, ' +
+  'source, source_app, categorization_status, categorization_confidence, possible_duplicate_of, notes, ' +
+  'import_batch_id, created_at';
+
+export interface CategoryRuleRow {
+  id: string;
+  match_type: 'merchant_exact' | 'merchant_contains' | 'description_contains';
+  pattern: string;
+  source_app: string | null;
+  category_id: string;
+  hits: number;
+  active: boolean;
+  created_at: string;
+}
+
+export interface HouseholdPolicyRow {
+  id: string;
+  auto_confirm_min_confidence: number;
+  review_all: boolean;
+  review_above_cents: number | null;
+}
+
+export interface ImportBatchRow {
+  id: string;
+  format: 'csv' | 'ofx';
+  rows_total: number;
+  inserted: number;
+  duplicates: number;
+  flagged: number;
+  pending_review: number;
+  period_start: string | null;
+  period_end: string | null;
+  undone_at: string | null;
+  created_at: string;
+}

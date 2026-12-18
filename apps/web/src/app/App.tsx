@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../features/auth/AuthProvider';
 import { UpdatePrompt } from '../pwa/UpdatePrompt';
+import { ToastProvider } from '../design-system';
 import { applyTheme, storedTheme, watchSystemTheme } from '../lib/theme';
 import { router } from './router';
 
@@ -21,8 +22,10 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
-        <UpdatePrompt />
+        <ToastProvider>
+          <RouterProvider router={router} />
+          <UpdatePrompt />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

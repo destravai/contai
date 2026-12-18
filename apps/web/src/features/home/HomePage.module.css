@@ -100,3 +100,24 @@
   color: var(--c-text-3);
   font-size: var(--fs-micro);
 }
+.review {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+  text-decoration: none;
+  font-size: var(--fs-small);
+}
+.review > span {
+  flex: 1;
+  color: var(--c-text);
+}
+.subTitle {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--c-text-2);
+  margin: 0;
+}

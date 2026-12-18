@@ -134,3 +134,25 @@ export function formatMonthBR(month: Month): string {
   const { year, month: mm } = parseMonth(month);
   return `${MONTH_NAMES[mm - 1]} de ${year}`;
 }
+
+/** Instante ISO do meio-dia de uma data local em São Paulo (para lançamentos sem horário). */
+export function noonInstant(date: LocalDate): string {
+  const { year, month, day } = parseLocalDate(date);
+  return new Date(new TZDate(year, month - 1, day, 12, 0, 0, APP_TIMEZONE).getTime()).toISOString();
+}
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/** "hoje", "ontem" ou "quarta, 10/12". */
+export function formatDayLabelBR(date: LocalDate, todayDate: LocalDate = today()): string {
+  if (date === todayDate) return 'Hoje';
+  const { year, month, day } = parseLocalDate(date);
+  const t = parseLocalDate(todayDate);
+  const diffDays = Math.round(
+    (Date.UTC(t.year, t.month - 1, t.day) - Date.UTC(year, month - 1, day)) / 86_400_000,
+  );
+  if (diffDays === 1) return 'Ontem';
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]!;
+  const label = `${weekday}, ${pad(day)}/${pad(month)}`;
+  return (year === t.year ? label : `${label}/${year}`).replace(/^./, (c) => c.toUpperCase());
+}

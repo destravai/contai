@@ -84,6 +84,28 @@ a transação que liquidou a conta — evitando contar a mesma despesa duas veze
 
 `category_rules`: `id`, `household_id`, `match_type` (`merchant_exact`/`merchant_contains`/`description_contains`),
 `pattern`, `source_app` null, `category_id`, `subcategory_id`, `hits`, `created_from_transaction_id`, `active`.
+Única por `(household_id, match_type, pattern, source_app)`.
+
+`households` (política de confirmação): `auto_confirm_min_confidence` (padrão 0,85), `review_all`, `review_above_cents`.
+
+`import_batches`: `id`, `household_id`, `format` (`csv`/`ofx`), contagens (`rows_total`, `inserted`, `duplicates`,
+`flagged`, `pending_review`), `period_start`/`period_end`, `created_by`, `created_at`, `undone_at`. Nome e conteúdo
+do arquivo **não** são guardados.
+
+`duplicate_decisions`: pares que o usuário declarou "São diferentes", para não perguntar de novo.
+
+### Funções (RPC, `security invoker`, respeitam RLS)
+
+| Função                                        | O que faz                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `import_transactions(rows jsonb)`             | insere linhas de extrato (ignora `external_id` repetido), devolve lote e contagens             |
+| `undo_import(batch_id)`                       | exclusão lógica das transações do lote                                                         |
+| `confirm_transaction(id, category_id, learn)` | confirma; com `learn`, cria/atualiza regra `merchant_exact`; devolve semelhantes pendentes     |
+| `apply_category_to_similar(id)`               | aplica a categoria confirmada às pendentes do mesmo estabelecimento                            |
+| `resolve_duplicate(id, same)`                 | "São a mesma" → mescla na original e exclui logicamente; "São diferentes" → grava decisão      |
+| `categorization_history()`                    | contagem de confirmações por (estabelecimento normalizado, categoria) para o passo 3 do doc 04 |
+
+Triggers: `flag_possible_duplicate` (antes de inserir) e `sync_planned_from_transaction` (status do item previsto).
 
 ### Captura Android e consentimento
 

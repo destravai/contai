@@ -11,6 +11,10 @@ import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { SnapshotPage } from '../features/snapshot/SnapshotPage';
 import { PlanningPage } from '../features/planning/PlanningPage';
 import { PrivacyPage } from '../features/privacy/PrivacyPage';
+import { TransactionsPage } from '../features/transactions/TransactionsPage';
+import { ReviewPage } from '../features/transactions/ReviewPage';
+import { ImportPage } from '../features/transactions/ImportPage';
+import { RulesPage } from '../features/transactions/RulesPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -34,7 +38,11 @@ export const routes = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'fotografia', element: <SnapshotPage /> },
+          { path: 'lancamentos', element: <TransactionsPage /> },
+          { path: 'revisao', element: <ReviewPage /> },
+          { path: 'importar', element: <ImportPage /> },
           { path: 'planejamento', element: <PlanningPage /> },
+          { path: 'configuracoes/regras', element: <RulesPage /> },
           { path: 'configuracoes', element: <SettingsPage /> },
           { path: 'privacidade', element: <PrivacyPage /> },
         ],

@@ -61,7 +61,8 @@ função de agregação; o dashboard nunca usa números calculados por outro cam
 2. **Fingerprint financeiro** = `sha256(household | type | amount_cents | merchant_normalized | data local | source_app)`.
    Igual dentro de 10 minutos → mesma transação (descartada, contada em `sync_runs.duplicates`).
 3. **Candidata a duplicidade (entre origens)**: mesmo `type` e `amount_cents`, `|Δt| ≤ 48 h` (ou mesma data se
-   `date_only`), estabelecimentos compatíveis (similaridade ≥ 0,6 ou um deles vazio). Marca
+   `date_only`), estabelecimentos compatíveis (iguais, um vazio, todas as palavras de um contidas no outro ou
+   similaridade de trigramas ≥ 0,6), **origens diferentes** (dentro da mesma origem vale a idempotência do passo 1). Marca
    `possible_duplicate_of` e cria alerta; **nunca apaga automaticamente**. O usuário escolhe "São a mesma" (mescla,
    mantendo os dados mais completos) ou "São diferentes" (grava decisão para não perguntar de novo).
 4. Duas compras legítimas iguais (ex.: dois cafés de R$ 8,00 no mesmo minuto) — por isso o passo 3 pergunta em vez de decidir.

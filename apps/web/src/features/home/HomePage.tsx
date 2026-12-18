@@ -1,12 +1,17 @@
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
-import { ArrowRight, CalendarClock, PiggyBank, Wallet } from 'lucide-react';
-import { formatDateBR, formatMonthBR, monthOf, today } from '@contai/shared';
-import { Banner, Card, Money, buttonClass } from '../../design-system';
+import { ArrowRight, CalendarClock, Inbox, PiggyBank, Plus, Wallet } from 'lucide-react';
+import { formatBRL, formatDateBR, formatMonthBR, monthOf, today } from '@contai/shared';
+import { Banner, Button, Card, Money, ProgressBar, buttonClass } from '../../design-system';
 import { useProfile } from '../settings/profile';
 import { SKIP_KEY } from '../onboarding/OnboardingPage';
 import { useFixedExpenses, useMonthData, useMonthSummary } from '../planning/api';
 import { StatusToggle } from '../planning/PlanningPage';
 import { IncomeComposition } from '../snapshot/SnapshotStats';
+import { useCategories } from '../planning/api';
+import { usePendingCount, useTransactions } from '../transactions/api';
+import { TransactionItem } from '../transactions/TransactionsPage';
+import { TransactionSheet } from '../transactions/TransactionSheet';
 import styles from './HomePage.module.css';
 
 function greeting(hour: number): string {
@@ -98,6 +103,15 @@ function MonthOverview() {
         </Link>
       </Card>
 
+      <ReviewBanner />
+      <SpendingCard
+        spentCents={summary.variable.spentCents}
+        budgetCents={summary.variable.budgetCents}
+        ratio={summary.variable.consumedRatio}
+        dailyLimitCents={summary.dailyLimitCents}
+        elapsed={summary.time.daysElapsed / summary.time.daysInMonth}
+      />
+
       <Card>
         <div className={styles.sectionHeader}>
           <h2>Próximas contas</h2>
@@ -129,5 +143,116 @@ function MonthOverview() {
         )}
       </Card>
     </>
+  );
+}
+
+function ReviewBanner() {
+  const pending = usePendingCount();
+  if (!pending.data) return null;
+  return (
+    <Link to="/revisao" className={styles.review}>
+      <Inbox size={18} aria-hidden="true" />
+      <span>
+        <strong>{pending.data}</strong>{' '}
+        {pending.data === 1 ? 'lançamento aguarda' : 'lançamentos aguardam'} sua revisão
+      </span>
+      <ArrowRight size={16} aria-hidden="true" />
+    </Link>
+  );
+}
+
+function SpendingCard({
+  spentCents,
+  budgetCents,
+  ratio,
+  dailyLimitCents,
+  elapsed,
+}: {
+  spentCents: number;
+  budgetCents: number;
+  ratio: number | null;
+  dailyLimitCents: number;
+  elapsed: number;
+}) {
+  const month = monthOf(today());
+  const recent = useTransactions({ month });
+  const categories = useCategories();
+  const [creating, setCreating] = useState(false);
+  const catById = new Map((categories.data ?? []).map((c) => [c.id, c]));
+  const last = (recent.data ?? []).slice(0, 4);
+  const tone =
+    ratio === null
+      ? 'no_budget'
+      : ratio > 1
+        ? 'over'
+        : ratio >= 0.9
+          ? 'danger'
+          : ratio >= 0.75
+            ? 'warning'
+            : 'ok';
+
+  return (
+    <Card>
+      <div className={styles.sectionHeader}>
+        <h2>Gastos do dia a dia</h2>
+        <Button size="small" icon={<Plus size={16} />} onClick={() => setCreating(true)}>
+          Lançar
+        </Button>
+      </div>
+      {budgetCents > 0 ? (
+        <div className={styles.hero}>
+          <p className={styles.muted} style={{ margin: 0 }}>
+            <strong style={{ color: 'var(--c-text)' }}>{formatBRL(spentCents)}</strong> de{' '}
+            {formatBRL(budgetCents)} do orçamento variável
+          </p>
+          <ProgressBar
+            ratio={ratio ?? 0}
+            tone={tone}
+            marker={elapsed}
+            label={`${Math.round((ratio ?? 0) * 100)}% do orçamento variável usado`}
+          />
+          <p className={styles.muted} style={{ margin: 0 }}>
+            {dailyLimitCents > 0 ? (
+              <>
+                Para fechar o mês dentro do planejado: até{' '}
+                <strong style={{ color: 'var(--c-text)' }}>{formatBRL(dailyLimitCents)}</strong> por
+                dia.
+              </>
+            ) : (
+              'O orçamento variável deste mês já foi usado.'
+            )}
+          </p>
+        </div>
+      ) : (
+        <p className={styles.muted}>
+          Defina um orçamento no <Link to="/planejamento">Planejamento</Link> para acompanhar o
+          ritmo.
+        </p>
+      )}
+
+      {last.length > 0 ? (
+        <>
+          <div className={styles.sectionHeader} style={{ marginTop: 'var(--sp-4)' }}>
+            <h3 className={styles.subTitle}>Últimos lançamentos</h3>
+            <Link to="/lancamentos" className={styles.more}>
+              Ver todos
+            </Link>
+          </div>
+          <ul className={styles.bills}>
+            {last.map((t) => (
+              <li key={t.id}>
+                <TransactionItem
+                  t={t}
+                  category={t.category_id ? catById.get(t.category_id) : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className={styles.muted}>Nenhum lançamento neste mês ainda.</p>
+      )}
+      <TransactionSheet open={creating} onClose={() => setCreating(false)} />
+    </Card>
   );
 }

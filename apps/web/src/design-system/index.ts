@@ -10,3 +10,4 @@ export { Chip, ChipGroup } from './Chip';
 export { Sheet } from './Sheet';
 export { ProgressBar } from './ProgressBar';
 export { EmptyState } from './EmptyState';
+export { ToastProvider, useToast, type ToastOptions } from './Toast';
