@@ -4,9 +4,10 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **Etapa 5 — Alertas, fechamento e projeção** concluída (alertas determinísticos configuráveis,
-> verificação diária às 08:00 com push opcional, fechamento mensal com proposta de orçamento confirmável).
-> Próxima: Etapa 6 — Offline e sincronização. Ver [backlog](docs/08-backlog.md).
+> Estado atual: **Etapa 6 — Offline e sincronização** concluída (o app abre sem conexão com os últimos dados,
+> lançamentos e marcações feitos offline ficam numa fila no aparelho e são enviados ao reconectar; Central de
+> sincronização). Fase A (MVP PWA) completa. Próxima: Etapa 7 — Captura de notificações no Android.
+> Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento
 

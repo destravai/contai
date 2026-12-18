@@ -52,7 +52,7 @@ export function statusLine(input: {
 }): StatusLine | null {
   const { online, counts, flushing, dataAt, now = new Date() } = input;
   const pendingText = counts.pending
-    ? plural(counts.pending, 'alteração aguardando envio', 'alterações aguardando envio')
+    ? plural(counts.pending, 'alteração a enviar', 'alterações a enviar')
     : null;
   if (!online) {
     const parts = [

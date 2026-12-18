@@ -25,7 +25,7 @@ describe('statusLine', () => {
       }),
     ).toEqual({
       tone: 'offline',
-      text: 'Sem conexão · dados de hoje às 14:02 · 2 alterações aguardando envio',
+      text: 'Sem conexão · dados de hoje às 14:02 · 2 alterações a enviar',
     });
     expect(
       statusLine({

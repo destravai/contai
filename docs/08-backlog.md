@@ -70,9 +70,19 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - No iOS, push exige instalar o PWA na tela inicial (o cartão de Ajustes explica).
   - Narrativa do fechamento pela IA fica para a Etapa 8; hoje os textos são montados por regra.
 
-### Etapa 6 — Offline e sincronização
+### Etapa 6 — Offline e sincronização ✅
 
 - Persistência de queries em IndexedDB, fila de mutações idempotente, Central de sincronização (estado web).
+- Decisões tomadas na implementação:
+  - IndexedDB acessado diretamente (≈80 linhas) em vez de Dexie: só duas stores simples.
+  - Fila própria em vez das mutações pausadas do TanStack Query: precisa ser listada, descartada e
+    reenviada pela Central, e separada por usuário.
+  - Ações offline: lançar, editar, excluir/restaurar, confirmar categoria e marcar conta paga/recebida.
+    Planejamento, orçamento, regras, importação, fechamento e ajustes continuam exigindo conexão.
+  - Itens pendentes não entram nos totais; a lista de lançamentos avisa quantos aguardam envio e o
+    planejamento mostra o estado escolhido com um ícone de "aguardando envio".
+  - Sair da conta apaga a cópia local e a fila (pede confirmação se houver pendências).
+  - Marcar paga sem conexão usa o horário do envio para o lançamento gerado (regra de `settle_planned_item`).
 
 ## Fase B — Android
 

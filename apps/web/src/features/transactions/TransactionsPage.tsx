@@ -43,6 +43,7 @@ import { useCategories, useInstitutions, usePeople } from '../planning/api';
 import { usePendingCount, useTransactions, type TransactionFilters } from './api';
 import { groupByDay, listTotals, transactionTitle } from './model';
 import { TransactionSheet } from './TransactionSheet';
+import { useSyncState } from '../../sync/SyncProvider';
 import styles from './Transactions.module.css';
 
 export const SOURCE_LABEL: Record<TransactionSourceRow, string> = {
@@ -97,6 +98,7 @@ export function TransactionsPage() {
   const people = usePeople();
   const institutions = useInstitutions();
   const pending = usePendingCount();
+  const queued = useSyncState();
   const list = useTransactions(filters);
   const [editing, setEditing] = useState<TransactionRow | null>(null);
   const [creating, setCreating] = useState(false);
@@ -124,6 +126,7 @@ export function TransactionsPage() {
   const currentMonth = monthOf(today());
 
   const institutionName = new Map((institutions.data ?? []).map((i) => [i.id, i.name]));
+  const queuedCreates = queued.entries.filter((e) => e.op.kind === 'tx.create').length;
   const activeFilters = activeFilterChips(filters, catById, personById, institutionName);
 
   return (
@@ -144,6 +147,15 @@ export function TransactionsPage() {
           </Button>
         </div>
       </div>
+
+      {queuedCreates > 0 ? (
+        <Banner tone="info">
+          {queuedCreates === 1
+            ? '1 lançamento feito sem conexão aguarda envio e ainda não aparece na lista.'
+            : `${queuedCreates} lançamentos feitos sem conexão aguardam envio e ainda não aparecem na lista.`}{' '}
+          <Link to="/sincronizacao">Ver</Link>
+        </Banner>
+      ) : null}
 
       {pending.data ? (
         <Link to="/revisao" className={styles.reviewLink}>

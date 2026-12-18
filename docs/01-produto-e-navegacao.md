@@ -75,6 +75,8 @@ Splash
 - **Implementado na Etapa 5:** Alertas em `/alertas` (sino fixo no topo no celular, item na barra lateral no
   desktop, com contador de não lidos) e Fechamento em `/fechamento?mes=AAAA-MM` (acesso pelo Início e pelo Painel
   de meses anteriores). Limites de alerta e notificações push ficam em Ajustes.
+- **Implementado na Etapa 6:** Central de sincronização em `/sincronizacao` (acesso por Ajustes e pela faixa
+  de estado no topo). A captura Android aparece ali como integração pendente.
 - **Mobile (< 768 px):** barra inferior com 5 itens (Início, Transações, +, Orçamento, Conversa);
   "Mais" acessado pelo avatar no topo. Formulários em bottom sheets.
 - **Tablet (768–1199 px):** rail lateral compacto (ícones + rótulo curto).

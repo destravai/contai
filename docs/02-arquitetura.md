@@ -154,6 +154,22 @@ contai/
   - Conflito: _last-write-wins_ por campo com `updated_at`; exclusão vence edição. Conflitos raros são
     listados na Central de sincronização.
   - Exigem conexão: login, chat com agente, insights por IA, importação, captura Android → envio.
+- **Implementado na Etapa 6** (`apps/web/src/sync`):
+  - Cópia local: `PersistQueryClientProvider` com um persister próprio sobre IndexedDB (sem Dexie),
+    chave `query-cache:<usuário>`, validade de 7 dias, invalidada a cada versão do app. Um `QueryClient`
+    novo por login; sair da conta desliga o persister e apaga a cópia.
+  - Fila (`outbox`, store `outbox` do banco `contai` no IndexedDB): `tx.create`, `tx.update`, `tx.delete`,
+    `tx.confirm` e `planned.settle`. Cada gravação tenta direto; sem conexão (ou se a rede cai no meio)
+    entra na fila. Envio em ordem ao abrir o app, no evento `online`, ao voltar para a aba e a cada 30 s
+    enquanto houver pendência. Background Sync não é usado: não existe no iOS/Firefox e exigiria a sessão
+    dentro do Service Worker.
+  - Idempotência: lançamento novo por `(household_id, client_id)` (repetido = sucesso); edição envia só os
+    campos alterados (última escrita vence por campo); exclusão e "paga" são estados, não incrementos.
+  - Conflitos: edição de lançamento excluído não é aplicada (exclusão vence) e vira "não aceita" na
+    Central; edição sobre alteração feita em outro aparelho é aplicada e gera um aviso.
+  - Erros: rede/servidor fora → para e tenta depois; sessão expirada → espera novo login; recusa do banco →
+    marca a entrada como "não aceita" e segue com as demais.
+  - Itens na fila não entram nos totais até serem enviados (os números do painel são sempre do servidor).
 - **Instalação:** prompt customizado (`beforeinstallprompt`) no Android/desktop; no iOS, instrução
   "Compartilhar → Adicionar à Tela de Início".
 

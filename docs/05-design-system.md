@@ -114,6 +114,8 @@ Componentes SVG/HTML próprios em `apps/web/src/charts` (`LineChart`, `ColumnCha
 
 - Mobile: coluna única, `padding: var(--sp-4)`, alvo de toque ≥ 44 px, ação principal no polegar.
 - Painel mobile: saldo disponível (display) → limite diário e projeção → indicadores → gráficos em coluna; o cartão "O que merece atenção" (até 3 insights) aparece no Início e no Painel do mês atual.
+- Faixa de estado no topo (`SyncStatusBar`): sem conexão com a idade dos dados, envios pendentes ou
+  recusados; some quando está tudo em dia.
 - Sino de alertas fixo no canto superior direito no celular; cabeçalhos de página reservam `--bell-clear` (52 px) à direita.
 - Desktop: grade 12 colunas; KPIs em linha; gráficos 2×N; lista + detalhe lado a lado.
 - Respeitar `prefers-reduced-motion` e `prefers-color-scheme` (tema "automático" como opção).
