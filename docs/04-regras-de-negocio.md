@@ -127,12 +127,22 @@ Cada alerta tem `dedupe_key` (ex.: `budget:75:<categoria>:2026-12`) — o mesmo 
 | Gasto fora do padrão                      | transação > 3× a mediana da categoria (mín. 5 amostras)                          |
 | Aumento de categoria                      | gasto do mês até hoje > 1,2× o mesmo período do mês anterior e diferença ≥ R$ 50 |
 | Risco de caixa                            | saldo disponível projetado < 0 antes da próxima receita prevista                 |
-| Falha de sincronização / app desconectado | último sync com erro, ou sem heartbeat do dispositivo há 24 h                    |
+| Vencida                                   | fixa pendente com vencimento já passado                                          |
+| Falha de sincronização / app desconectado | último sync com erro, ou sem heartbeat do dispositivo há 24 h (Etapa 7)          |
 | Aguardando categorização                  | ≥ 1 transação em `pending_review` há ≥ 24 h (resumo, não uma por transação)      |
 | Possível duplicidade                      | candidata detectada (§4.4)                                                       |
 
 Limites de relevância: no máximo 3 insights no dashboard, ordenados por severidade × impacto em R$; alertas
 de orçamento de categorias com limite < R$ 50 ficam silenciosos por padrão.
+
+Implementação (Etapa 5): `evaluateAlerts` em `packages/finance-engine/src/alerts.ts`, função pura, 10 tipos
+(o de sincronização entra com o Android). Configurável por domicílio em `alert_settings`: percentuais do
+orçamento (50/60/75/80/90/100), margem do ritmo, dias de antecedência do vencimento, dias de atraso da receita
+e tipos desligados. O texto é montado só com números já calculados e nomes vindos do banco (`alertText`);
+nenhuma IA participa. Severidades: `critical` (vencida, fechamento negativo, risco de caixa, 100%),
+`warning`, `info`. O mesmo código roda no PWA (avaliação ao vivo, gravação idempotente por `dedupe_key`)
+e no job diário (Edge Function `daily-check`, 08:00 de Brasília), que grava, envia push só de `warning`/`critical`
+e marca `notified_at`.
 
 ## 4.7 Fechamento mensal
 
@@ -140,3 +150,13 @@ Executado no 1º dia do mês seguinte (cron) ou sob demanda: congela um `snapsho
 compara com M−1, lista categorias acima/abaixo do orçamento, recorrências detectadas (mesmo estabelecimento
 em ≥ 3 meses com valor ±10%), e propõe o orçamento de M+1 = média ponderada dos últimos 3 meses por categoria,
 limitada para que o saldo planejado não fique negativo. A proposta só vira `budgets` após confirmação.
+
+Implementação (Etapa 5, `packages/finance-engine/src/closing.ts`):
+
+- Pesos 3, 2, 1 (mês mais recente pesa mais), meses sem gasto contam como zero; arredondamento para cima em R$ 10.
+- Se a soma proposta passar de renda prevista − fixas previstas de M+1, todas as linhas são reduzidas na mesma
+  proporção (arredondando para baixo em R$ 10) até caber.
+- Recorrência: mesmo `merchant_normalized` em ≥ 3 meses distintos com todos os valores a ±10% da mediana.
+- O job grava o fechamento de M−1 se ainda não existir (`source = 'job'`); o usuário pode refazer a qualquer
+  momento (`source = 'user'`). A confirmação usa `confirm_closing_proposal`, aceita só categorias variáveis,
+  e limite 0 remove o orçamento da categoria em M+1.

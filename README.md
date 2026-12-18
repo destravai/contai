@@ -4,9 +4,9 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **Etapa 4 — Dashboard e gráficos** concluída (painel com indicadores e 8 gráficos a partir dos
-> dados reais, filtros por mês/categoria/tipo/pagamento/pessoa/instituição/origem, atualização em tempo real).
-> Próxima: Etapa 5 — Alertas, fechamento e projeção. Ver [backlog](docs/08-backlog.md).
+> Estado atual: **Etapa 5 — Alertas, fechamento e projeção** concluída (alertas determinísticos configuráveis,
+> verificação diária às 08:00 com push opcional, fechamento mensal com proposta de orçamento confirmável).
+> Próxima: Etapa 6 — Offline e sincronização. Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento
 
@@ -33,7 +33,12 @@ PGHOST=/tmp PGPORT=5432 PGUSER=postgres scripts/db/test-local.sh
 ```
 apps/web                  PWA (React + Vite + Supabase)
 packages/shared           dinheiro (centavos), datas no fuso de São Paulo, tipos de domínio
-packages/finance-engine   fórmulas financeiras determinísticas + testes
+packages/finance-engine   fórmulas financeiras determinísticas, alertas e fechamento + testes
+packages/categorization   categorização por regras e histórico
+packages/dedup            deduplicação entre origens
+packages/statement-import leitura de extratos CSV/OFX no aparelho
+packages/jobs             verificação diária (alertas, fechamento) e Web Push
+supabase/functions        Edge Functions (daily-check)
 supabase/migrations       esquema, RLS e catálogos
 supabase/tests            testes de isolamento entre usuários
 docs/                     produto, arquitetura, regras, backlog

@@ -104,11 +104,19 @@ do arquivo **não** são guardados.
 | `apply_category_to_similar(id)`               | aplica a categoria confirmada às pendentes do mesmo estabelecimento                            |
 | `resolve_duplicate(id, same)`                 | "São a mesma" → mescla na original e exclui logicamente; "São diferentes" → grava decisão      |
 | `categorization_history()`                    | contagem de confirmações por (estabelecimento normalizado, categoria) para o passo 3 do doc 04 |
+| `confirm_closing_proposal(month, lines)`      | grava os orçamentos de M+1 confirmados no fechamento (só categorias variáveis; 0 remove)       |
+| `save_push_subscription(endpoint, …)`         | registra a inscrição push do aparelho para o usuário atual (move o endpoint se já existia)     |
 
 Triggers: `flag_possible_duplicate` (antes de inserir) e `sync_planned_from_transaction` (status do item previsto).
 
 **Realtime:** `transactions`, `planned_items` e `budgets` estão na publicação `supabase_realtime`. O PWA usa o
 aviso só para refazer as consultas (sob RLS); `import_transactions` aceita `institution_id`.
+
+**Job diário (Etapa 5):** `pg_cron` agenda `contai-daily-check` às 11:00 UTC (08:00 em Brasília) e chama
+`private.invoke_daily_check()`, que usa `pg_net` para fazer POST na Edge Function `daily-check` com o cabeçalho
+`x-cron-secret`. URL, segredo do cron e chave privada VAPID ficam no **Supabase Vault**
+(`contai_daily_check_url`, `contai_cron_secret`, `contai_vapid_private_jwk`); a função lê os dois últimos por
+`public.job_secret(name)`, executável só pelo `service_role`.
 
 ### Captura Android e consentimento
 
@@ -123,12 +131,13 @@ aviso só para refazer as consultas (sob RLS); `import_transactions` aceita `ins
 
 ### Inteligência
 
-| Tabela                                   | Campos principais                                                                                                                                                                     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alert_settings`                         | `household_id`, thresholds (`50/75/90/100`), `upcoming_days`, `anomaly_factor`, canais                                                                                                |
-| `alerts`                                 | `id`, `household_id`, `kind`, `dedupe_key`, `severity`, `payload jsonb`, `message`, `created_at`, `read_at`, `dismissed_at` — único por `(household_id, dedupe_key)` para não repetir |
-| `monthly_closings`                       | `household_id`, `competence_month`, `snapshot jsonb` (resultado do finance-engine), `narrative`, `next_month_proposal jsonb`, `confirmed_at`                                          |
-| `agent_conversations` / `agent_messages` | histórico do chat (retenção configurável, padrão 90 dias)                                                                                                                             |
+| Tabela                                   | Campos principais                                                                                                                                                                                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alert_settings`                         | `household_id`, `budget_thresholds smallint[]`, `pace_margin_pp`, `due_soon_days`, `income_late_days`, `disabled_kinds text[]`                                                                                                                                               |
+| `alerts`                                 | `id`, `household_id`, `kind`, `dedupe_key`, `severity`, `competence_month`, `category_id`, `payload jsonb` (só números e ids), `created_at`, `notified_at`, `read_at`, `dismissed_at` — único por `(household_id, dedupe_key)`; o cliente só altera `read_at`/`dismissed_at` |
+| `monthly_closings`                       | `household_id`, `competence_month` (único), `snapshot jsonb`, `proposal jsonb`, `source` (`user`/`job`), `confirmed_at` (só via RPC)                                                                                                                                         |
+| `push_subscriptions`                     | `user_id`, `household_id`, `endpoint` (https, único), `p256dh`, `auth`, `show_details` (padrão falso), `failure_count`, `last_success_at`                                                                                                                                    |
+| `agent_conversations` / `agent_messages` | histórico do chat (retenção configurável, padrão 90 dias)                                                                                                                                                                                                                    |
 
 ## 3.3 Retenção e exclusão
 

@@ -54,10 +54,21 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - Realtime só avisa "mudou"; o PWA refaz as consultas (um aviso agrupa várias mudanças em 0,5 s).
   - Insights no painel ficam para a Etapa 5, com o motor de alertas.
 
-### Etapa 5 — Alertas, fechamento e projeção
+### Etapa 5 — Alertas, fechamento e projeção ✅
 
 - Motor de alertas determinístico + configurações de limites; tela Alertas; notificações push do PWA (opt-in).
 - Fechamento mensal (cron + sob demanda), projeção do próximo mês com confirmação de orçamento.
+- Decisões tomadas na implementação:
+  - Um só código para cliente e servidor: o motor (`finance-engine`) e a montagem linha → motor (`packages/jobs`)
+    rodam no PWA e na Edge Function `daily-check`, então a tela e o job não divergem.
+  - O PWA avalia os alertas ao vivo e grava os novos com `ignoreDuplicates` em `(household_id, dedupe_key)`;
+    o job diário faz o mesmo para quem não abriu o app e envia o push.
+  - Web Push implementado no próprio repositório (RFC 8291/8292 com WebCrypto), testado contra o vetor do
+    Apêndice A da RFC 8291; sem dependência de biblioteca de push no Deno.
+  - Agendamento por `pg_cron` + `pg_net` no próprio banco, com segredos no Vault, em vez de agendador externo.
+  - Push só para `warning`/`critical`, uma vez por alerta; conteúdo discreto por padrão.
+  - No iOS, push exige instalar o PWA na tela inicial (o cartão de Ajustes explica).
+  - Narrativa do fechamento pela IA fica para a Etapa 8; hoje os textos são montados por regra.
 
 ### Etapa 6 — Offline e sincronização
 

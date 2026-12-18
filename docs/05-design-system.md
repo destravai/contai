@@ -113,7 +113,8 @@ Componentes SVG/HTML próprios em `apps/web/src/charts` (`LineChart`, `ColumnCha
 ## 5.4 Padrões de layout
 
 - Mobile: coluna única, `padding: var(--sp-4)`, alvo de toque ≥ 44 px, ação principal no polegar.
-- Painel mobile: saldo disponível (display) → limite diário e projeção → indicadores → gráficos em coluna (insights entram na Etapa 5).
+- Painel mobile: saldo disponível (display) → limite diário e projeção → indicadores → gráficos em coluna; o cartão "O que merece atenção" (até 3 insights) aparece no Início e no Painel do mês atual.
+- Sino de alertas fixo no canto superior direito no celular; cabeçalhos de página reservam `--bell-clear` (52 px) à direita.
 - Desktop: grade 12 colunas; KPIs em linha; gráficos 2×N; lista + detalhe lado a lado.
 - Respeitar `prefers-reduced-motion` e `prefers-color-scheme` (tema "automático" como opção).
 - Tom de voz: segunda pessoa, direto, sem jargão, sem culpa ("Seu mercado está em 75%" e não "Você gastou demais").

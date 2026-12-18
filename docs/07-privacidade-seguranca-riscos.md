@@ -28,21 +28,23 @@ Sem ele, o produto funciona com regras determinísticas e textos-modelo.
 
 ## 7.3 Controles de segurança
 
-| Controle         | Implementação                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Autenticação     | Supabase Auth (e-mail + senha forte e/ou link mágico; MFA TOTP opcional); sessão curta + refresh                                                                         |
-| Isolamento       | RLS em todas as tabelas; testes pgTAP; `service_role` só nas Edge Functions, nunca no cliente                                                                            |
-| Trânsito         | HTTPS/TLS 1.2+; HSTS no domínio do PWA                                                                                                                                   |
-| Repouso          | Criptografia de disco do Supabase (AES-256); no Android, Room com SQLCipher + Keystore                                                                                   |
-| Campos sensíveis | `notes` e `description` livres podem ser cifrados com pgsodium/Vault numa etapa posterior; números de conta não são armazenados                                          |
-| Segredos         | Chave da Claude API e service role em secrets do Supabase; `.env` fora do git; varredura de segredos no CI                                                               |
-| Logs             | Sem valores, estabelecimentos ou textos de notificação; apenas ids, contagens e códigos de erro                                                                          |
-| IA               | Envio só de dados estruturados mínimos; sem identificação pessoal; sem retenção para treino (API)                                                                        |
-| Android          | Plugin só exportado para a WebView do próprio app; serviço com `android:permission="BIND_NOTIFICATION_LISTENER_SERVICE"`; sem `exported` desnecessário; ofuscação R8     |
-| Extratos         | CSV/OFX lidos no próprio aparelho; o arquivo nunca é enviado; só data, valor, descrição e id da linha vão ao banco; sem número de conta (só 4 últimos dígitos como dica) |
-| Dispositivos     | Cada APK registrado em `devices`; revogar dispositivo invalida ingestão dele                                                                                             |
-| Abuso            | Rate limit nas Edge Functions; validação Zod de todo payload; tamanho máximo                                                                                             |
-| CSP              | Content-Security-Policy restritiva no PWA (sem `unsafe-eval`, `connect-src` só Supabase)                                                                                 |
+| Controle         | Implementação                                                                                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autenticação     | Supabase Auth (e-mail + senha forte e/ou link mágico; MFA TOTP opcional); sessão curta + refresh                                                                                                                                                            |
+| Isolamento       | RLS em todas as tabelas; testes pgTAP; `service_role` só nas Edge Functions, nunca no cliente                                                                                                                                                               |
+| Trânsito         | HTTPS/TLS 1.2+; HSTS no domínio do PWA                                                                                                                                                                                                                      |
+| Repouso          | Criptografia de disco do Supabase (AES-256); no Android, Room com SQLCipher + Keystore                                                                                                                                                                      |
+| Campos sensíveis | `notes` e `description` livres podem ser cifrados com pgsodium/Vault numa etapa posterior; números de conta não são armazenados                                                                                                                             |
+| Segredos         | Chave da Claude API e service role em secrets do Supabase; `.env` fora do git; varredura de segredos no CI                                                                                                                                                  |
+| Job diário       | Edge Function `daily-check` sem verificação de JWT, protegida por segredo próprio (`x-cron-secret`, comparação em tempo constante) guardado no Vault; responde só contagens                                                                                 |
+| Push             | Opt-in por aparelho; texto discreto por padrão ("Você tem um novo alerta financeiro."), detalhes com valores só se o usuário ligar; Web Push cifrado ponta a ponta (RFC 8291) com VAPID (RFC 8292); inscrições inválidas (404/410 ou 5 falhas) são apagadas |
+| Logs             | Sem valores, estabelecimentos ou textos de notificação; apenas ids, contagens e códigos de erro                                                                                                                                                             |
+| IA               | Envio só de dados estruturados mínimos; sem identificação pessoal; sem retenção para treino (API)                                                                                                                                                           |
+| Android          | Plugin só exportado para a WebView do próprio app; serviço com `android:permission="BIND_NOTIFICATION_LISTENER_SERVICE"`; sem `exported` desnecessário; ofuscação R8                                                                                        |
+| Extratos         | CSV/OFX lidos no próprio aparelho; o arquivo nunca é enviado; só data, valor, descrição e id da linha vão ao banco; sem número de conta (só 4 últimos dígitos como dica)                                                                                    |
+| Dispositivos     | Cada APK registrado em `devices`; revogar dispositivo invalida ingestão dele                                                                                                                                                                                |
+| Abuso            | Rate limit nas Edge Functions; validação Zod de todo payload; tamanho máximo                                                                                                                                                                                |
+| CSP              | Content-Security-Policy restritiva no PWA (sem `unsafe-eval`, `connect-src` só Supabase)                                                                                                                                                                    |
 
 ## 7.4 Riscos e mitigação
 
