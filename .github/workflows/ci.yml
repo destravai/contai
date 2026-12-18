@@ -29,6 +29,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://idbnwmoyvtfkvtugolfr.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_LB8YrIZ22M7KV4lhhdcOWQ_kRd-Z62v
+          VITE_VAPID_PUBLIC_KEY: BPL9WpdsEa1L-D5Iv-JahhpjZGCllIdZqC6gq8gtfYS1TASjiz34je24GnHjAEeviEZWBxT0MhnOVMvrAK4Hn0w
 
   database:
     name: Migrações e RLS (pgTAP)

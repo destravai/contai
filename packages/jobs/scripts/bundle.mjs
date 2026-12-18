@@ -12,6 +12,7 @@ await build({
   platform: 'neutral',
   target: 'es2022',
   legalComments: 'none',
+  minify: true,
   banner: {
     js: '// Gerado por packages/jobs/scripts/bundle.mjs: não edite. npm run bundle -w @contai/jobs',
   },
