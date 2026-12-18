@@ -5,3 +5,6 @@ package-lock.json
 supabase/.temp
 apps/web/public
 supabase/functions/*/bundle.js
+
+# Projeto Android (gerado pelo Capacitor e código Kotlin) e saídas de build
+apps/mobile/android/

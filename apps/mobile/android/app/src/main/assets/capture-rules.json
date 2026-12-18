@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "financialKeywords": [
+    "r$",
+    "pix",
+    "compra",
+    "pagamento",
+    "pagou",
+    "transferencia",
+    "debito",
+    "credito",
+    "recebeu",
+    "recebido",
+    "deposito",
+    "saque",
+    "boleto",
+    "fatura"
+  ],
+  "declinedKeywords": [
+    "negada",
+    "negado",
+    "recusada",
+    "recusado",
+    "nao aprovada",
+    "nao aprovado",
+    "nao autorizada",
+    "nao autorizado"
+  ],
+  "apps": [
+    {
+      "package": "com.bradesco",
+      "displayName": "Bradesco",
+      "status": "calibrating",
+      "parserVersion": 0,
+      "patterns": []
+    },
+    {
+      "package": "com.mercadopago.wallet",
+      "displayName": "Mercado Pago",
+      "status": "calibrating",
+      "parserVersion": 0,
+      "patterns": []
+    },
+    {
+      "package": "com.google.android.apps.walletnfcrel",
+      "displayName": "Carteira Google",
+      "status": "calibrating",
+      "parserVersion": 0,
+      "patterns": []
+    }
+  ],
+  "_comment": "Palavras já sem acento e em minúsculas (o texto é normalizado antes de comparar). Padrões por app só depois de calibrados com notificações reais."
+}

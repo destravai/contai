@@ -3,7 +3,16 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/dev-dist/**', '**/coverage/**', 'supabase/**', '**/*.d.ts'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/dev-dist/**',
+      '**/coverage/**',
+      'supabase/**',
+      '**/*.d.ts',
+      'apps/mobile/android/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

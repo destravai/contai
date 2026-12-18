@@ -17,6 +17,9 @@
       "path": "packages/statement-import"
     },
     {
+      "path": "packages/capture-parser"
+    },
+    {
       "path": "packages/jobs"
     }
   ]

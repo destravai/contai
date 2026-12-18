@@ -1,0 +1,16 @@
+{
+  "name": "@contai/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shell Android (Capacitor) do ContAI com o serviço mínimo de captura de notificações.",
+  "scripts": {
+    "sync": "node scripts/sync-assets.mjs && cap sync android",
+    "build:debug": "npm run sync && cd android && ./gradlew assembleDebug",
+    "test:android": "cd android && ./gradlew testDebugUnitTest"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  }
+}
