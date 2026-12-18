@@ -48,6 +48,8 @@ export interface EngineTransaction {
   personId?: string | null;
   institutionId?: string | null;
   source?: TransactionSource;
+  /** Estabelecimento normalizado (recorrências no fechamento). */
+  merchant?: string | null;
 }
 
 export interface EngineBudget {
