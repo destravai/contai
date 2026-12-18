@@ -96,14 +96,24 @@ Contraste: todo texto ≥ 4,5:1 (AA); cores semânticas nunca são o único sina
 
 ## 5.3 Gráficos
 
-Recharts, com paleta derivada dos tokens; legendas diretas no gráfico quando possível; tooltip com valor
-formatado em R$ e data DD/MM; estado vazio quando não há dados (nunca gráfico com zeros fingindo dado).
-Planejado sempre tracejado, realizado sempre sólido.
+Componentes SVG/HTML próprios em `apps/web/src/charts` (`LineChart`, `ColumnChart`, `BarRows`, `ChartCard`).
+
+- **Paleta categórica fixa** (`--chart-1` azul, `--chart-2` laranja, `--chart-3` verde-água), validada para
+  daltonismo e contraste nas superfícies clara e escura do app. Receitas/entradas usam `--chart-3`,
+  despesas/saídas `--chart-2`, séries de gasto realizado `--chart-1`. Excesso de orçamento usa
+  `--chart-critical`, sempre com ícone e texto.
+- Linhas de 2 px; barras de até 24 px com ponta arredondada e base reta; 2 px de respiro entre barras;
+  linha de referência (orçamento, previsto) tracejada de 1,5 px na cor de texto secundária, com nome e valor.
+- Legenda quando há 2+ séries; rótulo direto só no último valor da série principal.
+- Tooltip com cruz vertical (linhas) ou faixa inteira (colunas), também pelo teclado (setas).
+- Todo gráfico tem **"Ver tabela"** com os mesmos números; estado vazio quando não há dados
+  (nunca gráfico com zeros fingindo dado).
+- Projeção sempre tracejada, realizado sempre sólido.
 
 ## 5.4 Padrões de layout
 
 - Mobile: coluna única, `padding: var(--sp-4)`, alvo de toque ≥ 44 px, ação principal no polegar.
-- Dashboard mobile: saldo disponível (display) → limite diário → 3 insights → orçamento por categoria → gráficos em carrossel vertical.
+- Painel mobile: saldo disponível (display) → limite diário e projeção → indicadores → gráficos em coluna (insights entram na Etapa 5).
 - Desktop: grade 12 colunas; KPIs em linha; gráficos 2×N; lista + detalhe lado a lado.
 - Respeitar `prefers-reduced-motion` e `prefers-color-scheme` (tema "automático" como opção).
 - Tom de voz: segunda pessoa, direto, sem jargão, sem culpa ("Seu mercado está em 75%" e não "Você gastou demais").

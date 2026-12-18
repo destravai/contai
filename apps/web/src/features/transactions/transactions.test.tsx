@@ -41,6 +41,11 @@ vi.mock('../../lib/supabase', () => {
       },
       from: (table: string) => chain(table),
       rpc: (...args: unknown[]) => fake.rpc(...args),
+      channel: () => {
+        const ch = { on: () => ch, subscribe: () => ch };
+        return ch;
+      },
+      removeChannel: () => Promise.resolve('ok'),
     },
   };
 });
@@ -73,6 +78,7 @@ function tx(p: Record<string, unknown>) {
     confirmation_status: 'confirmed',
     deleted_at: null,
     planned_item_id: null,
+    institution_id: null,
     merchant_raw: 'IFD*IFOOD',
     merchant_normalized: 'IFOOD',
     description: null,

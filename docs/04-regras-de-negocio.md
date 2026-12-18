@@ -51,6 +51,26 @@ onde ritmo = gasto realizado / dias decorridos. Até o 5º dia do mês, usa-se a
 Filtros (mês, categoria, tipo, forma de pagamento, pessoa, instituição, origem) aplicam-se à mesma
 função de agregação; o dashboard nunca usa números calculados por outro caminho.
 
+Implementação: `applyFilters` (finance-engine) recorta a entrada e todos os indicadores e gráficos saem de
+`computeMonthSummary` e das funções de `dashboard.ts` sobre a entrada recortada. Regras do recorte:
+
+- **Lançamentos** ficam se atenderem a todos os filtros ativos (E).
+- **Itens previstos** (receitas e fixas) ficam nos filtros que eles têm: categoria, tipo, pessoa e forma de
+  pagamento (herdados da receita/despesa fixa). Com filtro de instituição ou origem, saem da conta.
+- **Orçamentos** só têm categoria: valem sem filtro, com filtro de categoria ou com "só despesas".
+- Filtro de tipo "receitas" tira despesas, fixas e orçamentos.
+
+**Séries diárias** (gráficos de gasto acumulado, planejado × realizado, fluxo diário e saldo disponível):
+
+- Realizado do dia = mesmos eventos que o resumo soma (testes garantem que a soma dos dias = resumo).
+- Item marcado como pago/recebido sem lançamento conta no vencimento, ou hoje se foi marcado antes.
+- Curva planejada = fixas previstas acumuladas pelo vencimento + orçamento variável distribuído por igual nos dias.
+- Saldo disponível no dia D = o resumo do mês considerando só o que tinha acontecido até D.
+- Dias futuros não têm valor realizado (nunca são preenchidos com zero).
+
+**Comparação mensal:** últimos 6 meses (o atual incluso), cada um calculado pelo mesmo motor; meses anteriores
+não criam previsto (`ensure_month` só roda no mês aberto). Os 3 meses anteriores também alimentam a projeção.
+
 ## 4.4 Deduplicação
 
 1. **Idempotência exata**

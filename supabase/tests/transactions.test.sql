@@ -1,6 +1,6 @@
 -- Lançamentos: deduplicação, vínculo com previstos, importação, revisão e aprendizado.
 begin;
-select plan(45);
+select plan(47);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e5', 'e@example.test'),
@@ -95,7 +95,8 @@ select is(public.import_transactions(jsonb_build_object('format', 'csv', 'rows',
 
 select is(public.import_transactions(jsonb_build_object('format', 'csv', 'rows', jsonb_build_array(
   jsonb_build_object('external_id', 'csv:a', 'occurred_on', '2026-12-02', 'type', 'expense', 'amount_cents', 12345),
-  jsonb_build_object('external_id', 'csv:d', 'occurred_on', '2026-12-05', 'type', 'income', 'amount_cents', 100000))))
+  jsonb_build_object('external_id', 'csv:d', 'occurred_on', '2026-12-05', 'type', 'income', 'amount_cents', 100000,
+                     'institution_id', (select id from public.institutions where code = 'bradesco')))))
   - 'batch_id',
   '{"inserted": 1, "duplicates": 1, "flagged": 0, "pending_review": 1}'::jsonb, 'reimportar não duplica (idempotente)');
 
@@ -104,6 +105,11 @@ select is((select occurred_on from public.transactions where external_id = 'csv:
 select is((select occurred_at_precision from public.transactions where external_id = 'csv:a'), 'date_only',
           'extrato não inventa horário');
 select is((select count(*)::int from public.import_batches), 2, 'lotes registrados');
+select is((select i.code from public.transactions t join public.institutions i on i.id = t.institution_id
+           where t.external_id = 'csv:d'), 'bradesco', 'importação grava a instituição escolhida');
+select is((select array_agg(tablename::text order by tablename) from pg_publication_tables
+           where pubname = 'supabase_realtime' and schemaname = 'public'),
+          array['budgets', 'planned_items', 'transactions'], 'painel recebe avisos do Realtime');
 
 select throws_ok($$ select public.import_transactions('{"format":"csv","rows":[]}'::jsonb) $$, '22023', null,
                  'lote vazio recusado');

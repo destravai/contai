@@ -4,9 +4,9 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **Etapa 3 — Transações e categorização** concluída (lançamento manual, busca e filtros, fila de
-> revisão, categorização por regras/histórico/padrões, deduplicação entre origens, importação CSV/OFX).
-> Próxima: Etapa 4 — Dashboard e gráficos. Ver [backlog](docs/08-backlog.md).
+> Estado atual: **Etapa 4 — Dashboard e gráficos** concluída (painel com indicadores e 8 gráficos a partir dos
+> dados reais, filtros por mês/categoria/tipo/pagamento/pessoa/instituição/origem, atualização em tempo real).
+> Próxima: Etapa 5 — Alertas, fechamento e projeção. Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento
 

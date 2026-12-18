@@ -98,9 +98,14 @@ function MonthOverview() {
         <span className={styles.heroLabel}>Saldo planejado do mês</span>
         <Money cents={summary.balances.plannedCents} size="display" tone="auto" />
         <IncomeComposition s={summary} />
-        <Link to="/fotografia" className={styles.more}>
-          Ver fotografia completa <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        <div className={styles.heroLinks}>
+          <Link to="/painel" className={styles.more}>
+            Ver painel do mês <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <Link to="/fotografia" className={styles.more}>
+            Fotografia completa <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </Card>
 
       <ReviewBanner />

@@ -52,6 +52,12 @@ export interface FixedExpenseRow {
   active: boolean;
 }
 
+export interface InstitutionRow {
+  id: string;
+  code: string;
+  name: string;
+}
+
 export interface PlannedItemRow {
   id: string;
   source_type: 'income' | 'fixed_expense';
@@ -80,6 +86,10 @@ export interface TransactionLiteRow {
   confirmation_status: 'pending_review' | 'confirmed' | 'ignored';
   deleted_at: string | null;
   planned_item_id: string | null;
+  payment_method: PaymentMethod | null;
+  person_id: string | null;
+  institution_id: string | null;
+  source: TransactionSourceRow;
 }
 
 export type TransactionSourceRow = 'manual' | 'import' | 'capture' | 'planned';
@@ -106,6 +116,7 @@ export interface TransactionRow extends TransactionLiteRow {
 export const TRANSACTION_COLUMNS =
   'id, type, amount_cents, category_id, occurred_on, occurred_at, occurred_at_precision, confirmation_status, ' +
   'deleted_at, planned_item_id, merchant_raw, merchant_normalized, description, payment_method, person_id, ' +
+  'institution_id, ' +
   'source, source_app, categorization_status, categorization_confidence, possible_duplicate_of, notes, ' +
   'import_batch_id, created_at';
 

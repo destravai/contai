@@ -62,6 +62,7 @@ export interface TransactionFilters {
   categoryId?: string;
   paymentMethod?: PaymentMethod | '';
   personId?: string;
+  institutionId?: string;
   source?: TransactionSourceRow | '';
   status?: 'pending_review' | 'confirmed' | 'ignored' | '';
 }
@@ -82,6 +83,7 @@ export function useTransactions(filters: TransactionFilters) {
       else if (filters.categoryId) q = q.eq('category_id', filters.categoryId);
       if (filters.paymentMethod) q = q.eq('payment_method', filters.paymentMethod);
       if (filters.personId) q = q.eq('person_id', filters.personId);
+      if (filters.institutionId) q = q.eq('institution_id', filters.institutionId);
       if (filters.source) q = q.eq('source', filters.source);
       if (filters.status) q = q.eq('confirmation_status', filters.status);
       const term = searchTerm(filters.search ?? '');
@@ -234,6 +236,7 @@ export interface TransactionInput {
   categoryId: string | null;
   paymentMethod: PaymentMethod | null;
   personId: string | null;
+  institutionId?: string | null;
   plannedItemId: string | null;
   /** Na edição: confirmar o lançamento (sai da fila de revisão). */
   confirm?: boolean;
@@ -254,6 +257,7 @@ export function toTransactionRow(input: TransactionInput, now: Date = new Date()
     category_id: input.type === 'transfer' ? null : input.categoryId,
     payment_method: input.paymentMethod,
     person_id: input.personId,
+    institution_id: input.institutionId ?? null,
     planned_item_id: input.type === 'transfer' ? null : input.plannedItemId,
   };
 }

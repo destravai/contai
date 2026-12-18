@@ -107,6 +107,9 @@ do arquivo **não** são guardados.
 
 Triggers: `flag_possible_duplicate` (antes de inserir) e `sync_planned_from_transaction` (status do item previsto).
 
+**Realtime:** `transactions`, `planned_items` e `budgets` estão na publicação `supabase_realtime`. O PWA usa o
+aviso só para refazer as consultas (sob RLS); `import_transactions` aceita `institution_id`.
+
 ### Captura Android e consentimento
 
 | Tabela           | Campos principais                                                                                                                                                                                                                           |

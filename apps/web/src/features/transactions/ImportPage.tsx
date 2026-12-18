@@ -10,7 +10,7 @@ import {
 } from '@contai/statement-import';
 import { formatBRL, formatDateBR, PAYMENT_METHOD_LABELS, type PaymentMethod } from '@contai/shared';
 import { Banner, Button, buttonClass, Card, SelectField, useToast } from '../../design-system';
-import { usePeople, useCategories } from '../planning/api';
+import { usePeople, useCategories, useInstitutions } from '../planning/api';
 import {
   useCategorizer,
   useImportBatches,
@@ -44,9 +44,11 @@ export function ImportPage() {
   const [invert, setInvert] = useState<boolean | undefined>(undefined);
   const [payment, setPayment] = useState<PaymentMethod | ''>('');
   const [personId, setPersonId] = useState('');
+  const [institutionId, setInstitutionId] = useState('');
   const [result, setResult] = useState<ImportResult | null>(null);
 
   const people = usePeople();
+  const institutions = useInstitutions();
   const categorizer = useCategorizer();
   const importTx = useImportTransactions();
 
@@ -66,13 +68,14 @@ export function ImportPage() {
       accountKey: parsed.accountHint ?? '',
       paymentMethod: payment || null,
       personId: personId || null,
+      institutionId: institutionId || null,
     }).then((rows) => {
       if (!cancelled) setPreview(rows);
     });
     return () => {
       cancelled = true;
     };
-  }, [parsed, csv, categorizer.ctx, categorizer.policy, payment, personId]);
+  }, [parsed, csv, categorizer.ctx, categorizer.policy, payment, personId, institutionId]);
 
   const summary = preview ? summarizeImport(preview) : null;
 
@@ -143,6 +146,15 @@ export function ImportPage() {
               </label>
             ) : null}
             <div className={styles.grid2}>
+              <SelectField
+                label="Banco ou instituição"
+                value={institutionId}
+                options={[
+                  { value: '', label: 'Não informar' },
+                  ...(institutions.data ?? []).map((i) => ({ value: i.id, label: i.name })),
+                ]}
+                onChange={(e) => setInstitutionId(e.target.value)}
+              />
               <SelectField
                 label="Forma de pagamento"
                 value={payment}

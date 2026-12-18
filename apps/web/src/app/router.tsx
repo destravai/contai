@@ -15,6 +15,7 @@ import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReviewPage } from '../features/transactions/ReviewPage';
 import { ImportPage } from '../features/transactions/ImportPage';
 import { RulesPage } from '../features/transactions/RulesPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -38,6 +39,7 @@ export const routes = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'fotografia', element: <SnapshotPage /> },
+          { path: 'painel', element: <DashboardPage /> },
           { path: 'lancamentos', element: <TransactionsPage /> },
           { path: 'revisao', element: <ReviewPage /> },
           { path: 'importar', element: <ImportPage /> },

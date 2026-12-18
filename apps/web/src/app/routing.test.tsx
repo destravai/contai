@@ -39,6 +39,11 @@ vi.mock('../lib/supabase', () => {
       },
       from: (table: string) => chain(table),
       rpc: (...args: unknown[]) => fake.rpc(...args),
+      channel: () => {
+        const ch = { on: () => ch, subscribe: () => ch };
+        return ch;
+      },
+      removeChannel: () => Promise.resolve('ok'),
     },
   };
 });

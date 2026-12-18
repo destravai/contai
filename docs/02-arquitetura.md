@@ -62,7 +62,7 @@ React/Supabase, para serem importados tanto pelo PWA (Vite) quanto pelas Edge Fu
 | Estado local            | Zustand (mínimo)                                                                      | Preferências, UI efêmera                                                  |
 | Formulários / validação | React Hook Form + Zod                                                                 | Schemas compartilhados com Edge Functions                                 |
 | Estilo                  | CSS Modules + tokens em CSS custom properties                                         | CSS3 nativo, tema claro/escuro por variável                               |
-| Gráficos                | Recharts                                                                              | React, responsivo, SVG acessível                                          |
+| Gráficos                | Componentes SVG próprios (`apps/web/src/charts`)                                      | Controle total das marcas, sem dependência extra, testáveis em jsdom      |
 | Datas                   | date-fns + @date-fns/tz                                                               | Fuso America/Sao_Paulo explícito                                          |
 | PWA                     | vite-plugin-pwa (Workbox, `injectManifest`)                                           | Controle do SW e do cache                                                 |
 | Offline                 | IndexedDB via Dexie                                                                   | Fila de mutações e cache de leitura                                       |

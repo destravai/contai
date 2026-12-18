@@ -43,6 +43,7 @@ function tx(p: Partial<TransactionRow>): TransactionRow {
     confirmation_status: 'confirmed',
     deleted_at: null,
     planned_item_id: null,
+    institution_id: null,
     merchant_raw: null,
     merchant_normalized: null,
     description: null,

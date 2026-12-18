@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { computeMonthSummary, type EngineInput, type MonthSummary } from '@contai/finance-engine';
-import { today, type Month } from '@contai/shared';
+import {
+  computeMonthSummary,
+  historyFrom,
+  HISTORY_WINDOW_MONTHS,
+  type EngineInput,
+  type MonthSummary,
+} from '@contai/finance-engine';
+import { addMonths, today, type Month } from '@contai/shared';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 import type {
@@ -8,6 +14,7 @@ import type {
   CategoryRow,
   FixedExpenseRow,
   IncomeSourceRow,
+  InstitutionRow,
   PersonRow,
   PlannedItemRow,
   TransactionLiteRow,
@@ -30,8 +37,19 @@ export const keys = {
   people: ['people'] as const,
   incomes: ['income_sources'] as const,
   fixed: ['fixed_expenses'] as const,
+  institutions: ['institutions'] as const,
   month: (m: Month) => ['month', m] as const,
+  pastMonths: (m: Month, count: number) => ['month', 'past', m, count] as const,
 };
+
+/** Meses anteriores buscados para histórico (projeção) e comparação mensal. */
+export const PAST_MONTHS = 5;
+
+const PLANNED_COLUMNS =
+  'id, source_type, income_source_id, fixed_expense_id, competence_month, due_date, amount_cents, status';
+const BUDGET_COLUMNS = 'id, category_id, competence_month, limit_cents, suggested_cents';
+const TX_LITE_COLUMNS =
+  'id, type, amount_cents, category_id, occurred_on, confirmation_status, deleted_at, planned_item_id, payment_method, person_id, institution_id, source';
 
 export function useHouseholdId() {
   const { user } = useAuth();
@@ -46,6 +64,16 @@ export function useHouseholdId() {
       if (!rows[0]) throw new Error('Domicílio não encontrado');
       return rows[0].household_id;
     },
+  });
+}
+
+/** Catálogo de instituições financeiras (público, muda raramente). */
+export function useInstitutions() {
+  return useQuery({
+    queryKey: keys.institutions,
+    staleTime: Infinity,
+    queryFn: () =>
+      must<InstitutionRow[]>(supabase.from('institutions').select('id, code, name').order('name')),
   });
 }
 
@@ -122,28 +150,72 @@ export function useMonthData(month: Month) {
         must<PlannedItemRow[]>(
           supabase
             .from('planned_items')
-            .select(
-              'id, source_type, income_source_id, fixed_expense_id, competence_month, due_date, amount_cents, status',
-            )
+            .select(PLANNED_COLUMNS)
             .eq('competence_month', monthStart(month))
             .order('due_date'),
         ),
         must<BudgetRow[]>(
-          supabase
-            .from('budgets')
-            .select('id, category_id, competence_month, limit_cents, suggested_cents')
-            .eq('competence_month', monthStart(month)),
+          supabase.from('budgets').select(BUDGET_COLUMNS).eq('competence_month', monthStart(month)),
         ),
         must<TransactionLiteRow[]>(
           supabase
             .from('transactions')
-            .select(
-              'id, type, amount_cents, category_id, occurred_on, confirmation_status, deleted_at, planned_item_id',
-            )
+            .select(TX_LITE_COLUMNS)
             .eq('competence_month', monthStart(month)),
         ),
       ]);
       return { planned, budgets, transactions };
+    },
+  });
+}
+
+/**
+ * Dados já registrados dos `count` meses anteriores a `month` (sem criar o previsto
+ * de meses passados). Devolve um `MonthData` por mês, do mais antigo ao mais recente.
+ */
+export function usePastMonths(month: Month, count: number = PAST_MONTHS) {
+  return useQuery({
+    queryKey: keys.pastMonths(month, count),
+    queryFn: async (): Promise<{ month: Month; data: MonthData }[]> => {
+      const from = monthStart(addMonths(month, -count));
+      const to = monthStart(month);
+      const [planned, budgets, transactions] = await Promise.all([
+        must<PlannedItemRow[]>(
+          supabase
+            .from('planned_items')
+            .select(PLANNED_COLUMNS)
+            .gte('competence_month', from)
+            .lt('competence_month', to),
+        ),
+        must<BudgetRow[]>(
+          supabase
+            .from('budgets')
+            .select(BUDGET_COLUMNS)
+            .gte('competence_month', from)
+            .lt('competence_month', to),
+        ),
+        must<TransactionLiteRow[]>(
+          supabase
+            .from('transactions')
+            .select(TX_LITE_COLUMNS)
+            .gte('competence_month', from)
+            .lt('competence_month', to)
+            .is('deleted_at', null)
+            .eq('confirmation_status', 'confirmed'),
+        ),
+      ]);
+      return Array.from({ length: count }, (_, i) => {
+        const m = addMonths(month, i - count);
+        const start = monthStart(m);
+        return {
+          month: m,
+          data: {
+            planned: planned.filter((p) => p.competence_month === start),
+            budgets: budgets.filter((b) => b.competence_month === start),
+            transactions: transactions.filter((t) => t.occurred_on.startsWith(m)),
+          },
+        };
+      });
     },
   });
 }
@@ -155,8 +227,8 @@ export function buildEngineInput(
   incomes: IncomeSourceRow[] = [],
   fixed: FixedExpenseRow[] = [],
 ): EngineInput {
-  const fixedCategory = new Map(fixed.map((f) => [f.id, f.category_id]));
-  const incomeCategory = new Map(incomes.map((i) => [i.id, i.category_id]));
+  const fixedById = new Map(fixed.map((f) => [f.id, f]));
+  const incomeById = new Map(incomes.map((i) => [i.id, i]));
   return {
     month,
     today: today(),
@@ -167,10 +239,17 @@ export function buildEngineInput(
       amountCents: p.amount_cents,
       dueDate: p.due_date,
       status: p.status,
-      categoryId:
-        (p.fixed_expense_id
-          ? fixedCategory.get(p.fixed_expense_id)
-          : incomeCategory.get(p.income_source_id ?? '')) ?? null,
+      ...(p.fixed_expense_id
+        ? {
+            categoryId: fixedById.get(p.fixed_expense_id)?.category_id ?? null,
+            personId: fixedById.get(p.fixed_expense_id)?.person_id ?? null,
+            paymentMethod: fixedById.get(p.fixed_expense_id)?.payment_method ?? null,
+          }
+        : {
+            categoryId: incomeById.get(p.income_source_id ?? '')?.category_id ?? null,
+            personId: incomeById.get(p.income_source_id ?? '')?.person_id ?? null,
+            paymentMethod: null,
+          }),
     })),
     budgets: data.budgets.map((b) => ({ categoryId: b.category_id, limitCents: b.limit_cents })),
     transactions: data.transactions.map((t) => ({
@@ -182,8 +261,26 @@ export function buildEngineInput(
       confirmationStatus: t.confirmation_status,
       deleted: t.deleted_at !== null,
       plannedItemId: t.planned_item_id,
+      paymentMethod: t.payment_method ?? null,
+      personId: t.person_id ?? null,
+      institutionId: t.institution_id ?? null,
+      source: t.source,
     })),
   };
+}
+
+/** Histórico de gasto (últimos meses) para a projeção, calculado pelo mesmo motor. */
+export function historyForProjection(
+  past: { month: Month; data: MonthData }[],
+  categories: CategoryRow[],
+  incomes: IncomeSourceRow[],
+  fixed: FixedExpenseRow[],
+) {
+  return historyFrom(
+    past
+      .slice(-HISTORY_WINDOW_MONTHS)
+      .map((p) => buildEngineInput(p.month, categories, p.data, incomes, fixed)),
+  );
 }
 
 /** Fotografia do mês calculada pelo motor determinístico a partir dos dados reais. */
@@ -194,17 +291,20 @@ export function useMonthSummary(month: Month): {
 } {
   const categories = useCategories();
   const data = useMonthData(month);
+  const past = usePastMonths(month);
   const incomes = useIncomeSources();
   const fixed = useFixedExpenses();
-  const ready = categories.data && data.data && incomes.data && fixed.data;
+  const ready = categories.data && data.data && past.data && incomes.data && fixed.data;
+  const queries = [categories, data, past, incomes, fixed];
   return {
     summary: ready
-      ? computeMonthSummary(
-          buildEngineInput(month, categories.data!, data.data!, incomes.data!, fixed.data!),
-        )
+      ? computeMonthSummary({
+          ...buildEngineInput(month, categories.data!, data.data!, incomes.data!, fixed.data!),
+          history: historyForProjection(past.data!, categories.data!, incomes.data!, fixed.data!),
+        })
       : undefined,
-    isLoading: categories.isLoading || data.isLoading || incomes.isLoading || fixed.isLoading,
-    error: categories.error ?? data.error ?? incomes.error ?? fixed.error,
+    isLoading: queries.some((q) => q.isLoading),
+    error: queries.find((q) => q.error)?.error ?? null,
   };
 }
 

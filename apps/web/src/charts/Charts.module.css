@@ -1,0 +1,340 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.titles {
+  min-width: 0;
+}
+
+.titles h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+}
+
+.titles p {
+  margin: var(--sp-1) 0 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+
+.toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 6px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: var(--fs-micro);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--c-surface-2);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* Legenda: a chave espelha a marca (linha, tracejado, retângulo) */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--c-text-2);
+  font-size: var(--fs-micro);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  display: inline-block;
+  width: 16px;
+}
+
+.key_line {
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+
+.key_dashed {
+  height: 0;
+  border-top: 2px dashed currentColor;
+}
+
+.key_rect {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Área de desenho */
+.plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--r-sm);
+  touch-action: pan-y;
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--c-brand-500);
+  outline-offset: 2px;
+}
+
+.plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.baseline {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tick {
+  fill: var(--c-text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dot {
+  stroke: var(--c-surface);
+  stroke-width: 2;
+}
+
+.reference {
+  stroke: var(--c-text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.refLabel,
+.directLabel {
+  fill: var(--c-text-2);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.directLabel {
+  fill: var(--c-text);
+}
+
+.crosshair {
+  stroke: var(--c-text-3);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.activeBand path {
+  filter: brightness(1.12);
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-micro);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.tooltipTitle {
+  color: var(--c-text-2);
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tooltipRow strong {
+  color: var(--c-text);
+}
+
+.tooltipRow span:last-child {
+  color: var(--c-text-2);
+}
+
+.tipKey {
+  display: inline-block;
+  width: 12px;
+  border-top: 2px solid currentColor;
+}
+
+.tipKeyDashed {
+  border-top-style: dashed;
+}
+
+/* Barras horizontais */
+.rows {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-small);
+}
+
+.rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.rowLabel > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rowLabel > svg {
+  flex: none;
+}
+
+.rowHead strong {
+  flex: none;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--c-surface-2);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.barFlat {
+  border-radius: 0;
+}
+
+.barOver {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-critical);
+}
+
+.marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 1.5px dashed var(--c-text-2);
+}
+
+.rowNote {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-text-2);
+  font-size: var(--fs-micro);
+}
+
+/* Tabela alternativa */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.table th,
+.table td {
+  padding: 6px var(--sp-2);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--c-text-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+}
+
+.table tbody th {
+  white-space: normal;
+}
+
+.num {
+  text-align: right !important;
+}

@@ -28,7 +28,7 @@ export function budgetStatus(spent: Cents, limit: Cents): BudgetStatus {
 }
 
 /** Transação que conta como realizada: confirmada, não excluída, com valor, no mês. */
-function isCountable(
+export function isCountable(
   t: EngineTransaction,
   month: string,
 ): t is EngineTransaction & { amountCents: Cents } {

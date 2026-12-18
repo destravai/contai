@@ -4,9 +4,11 @@ import type {
   ConfirmationStatus,
   LocalDate,
   Month,
+  PaymentMethod,
   PlannedItemKind,
   PlannedItemStatus,
   TimeContext,
+  TransactionSource,
   TransactionType,
 } from '@contai/shared';
 
@@ -26,6 +28,9 @@ export interface EnginePlannedItem {
   dueDate: LocalDate;
   status: PlannedItemStatus;
   categoryId?: string | null;
+  /** Dimensões herdadas da receita/despesa fixa de origem (para filtros). */
+  personId?: string | null;
+  paymentMethod?: PaymentMethod | null;
 }
 
 export interface EngineTransaction {
@@ -38,6 +43,11 @@ export interface EngineTransaction {
   confirmationStatus: ConfirmationStatus;
   deleted: boolean;
   plannedItemId: string | null;
+  /** Dimensões usadas apenas pelos filtros do painel. */
+  paymentMethod?: PaymentMethod | null;
+  personId?: string | null;
+  institutionId?: string | null;
+  source?: TransactionSource;
 }
 
 export interface EngineBudget {

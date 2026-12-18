@@ -29,6 +29,7 @@ import {
   useFixedExpenses,
   useIncomeSources,
   useMonthData,
+  useInstitutions,
   usePeople,
 } from '../planning/api';
 import { useCategorizer, useSaveTransaction, useSetDeleted } from './api';
@@ -97,6 +98,7 @@ function TransactionForm({
   const toast = useToast();
   const categories = useCategories();
   const people = usePeople();
+  const institutions = useInstitutions();
   const categorizer = useCategorizer();
   const save = useSaveTransaction();
   const setDeleted = useSetDeleted();
@@ -112,6 +114,7 @@ function TransactionForm({
   const [categoryTouched, setCategoryTouched] = useState(Boolean(transaction?.category_id));
   const [payment, setPayment] = useState<PaymentMethod | ''>(transaction?.payment_method ?? '');
   const [personId, setPersonId] = useState(transaction?.person_id ?? '');
+  const [institutionId, setInstitutionId] = useState(transaction?.institution_id ?? '');
   const [plannedId, setPlannedId] = useState(transaction?.planned_item_id ?? '');
   const [notes, setNotes] = useState(transaction?.notes ?? '');
   const [submitted, setSubmitted] = useState(false);
@@ -188,6 +191,7 @@ function TransactionForm({
         categoryId: type === 'transfer' ? null : categoryId,
         paymentMethod: payment || null,
         personId: personId || null,
+        institutionId: institutionId || null,
         plannedItemId: plannedId || null,
         confirm:
           Boolean(transaction) &&
@@ -307,17 +311,28 @@ function TransactionForm({
         />
       </div>
 
-      {(people.data?.length ?? 0) > 1 ? (
+      <div className={styles.grid2}>
         <SelectField
-          label="Pessoa"
-          value={personId}
+          label="Banco ou instituição"
+          value={institutionId}
           options={[
-            { value: '', label: 'Família / não informado' },
-            ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name })),
+            { value: '', label: 'Não informar' },
+            ...(institutions.data ?? []).map((i) => ({ value: i.id, label: i.name })),
           ]}
-          onChange={(e) => setPersonId(e.target.value)}
+          onChange={(e) => setInstitutionId(e.target.value)}
         />
-      ) : null}
+        {(people.data?.length ?? 0) > 1 ? (
+          <SelectField
+            label="Pessoa"
+            value={personId}
+            options={[
+              { value: '', label: 'Família / não informado' },
+              ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name })),
+            ]}
+            onChange={(e) => setPersonId(e.target.value)}
+          />
+        ) : null}
+      </div>
 
       {plannedOptions.length > 0 ? (
         <SelectField

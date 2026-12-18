@@ -1,0 +1,243 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: var(--content-max);
+}
+
+/* Filtros numa linha acima de tudo que eles recortam */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.toolbar h1 {
+  margin: 0;
+  margin-right: auto;
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.monthLabel {
+  min-width: 128px;
+  font-weight: 620;
+  text-align: center;
+}
+
+.monthLabel::first-letter {
+  text-transform: uppercase;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.filterButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand-500);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-brand-500);
+  border-radius: var(--r-pill);
+  background: var(--c-brand-100);
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+/* Recarregando: mantém o quadro anterior, esmaecido, sem pular o layout */
+.stale {
+  opacity: 0.55;
+}
+
+/* Indicadores */
+.overview {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.heroLabel {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.heroText {
+  margin: 0 0 var(--sp-2);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+
+.heroStats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-border);
+}
+
+.heroStats > div,
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.heroStats span,
+.kpi > span {
+  color: var(--c-text-2);
+  font-size: var(--fs-micro);
+}
+
+.heroStats strong {
+  font-size: 1.25rem;
+}
+
+.heroStats small,
+.kpi small {
+  color: var(--c-text-3);
+  font-size: var(--fs-micro);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+.kpi strong {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-4);
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  align-self: flex-start;
+  color: var(--c-brand-500);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.formActions > * {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .overview {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

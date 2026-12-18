@@ -33,18 +33,19 @@ import {
 } from '../../design-system';
 import type {
   CategoryRow,
+  InstitutionRow,
   PersonRow,
   TransactionRow,
   TransactionSourceRow,
 } from '../../lib/db-types';
 import { CategoryIcon } from '../planning/CategoryIcon';
-import { useCategories, usePeople } from '../planning/api';
+import { useCategories, useInstitutions, usePeople } from '../planning/api';
 import { usePendingCount, useTransactions, type TransactionFilters } from './api';
 import { groupByDay, listTotals, transactionTitle } from './model';
 import { TransactionSheet } from './TransactionSheet';
 import styles from './Transactions.module.css';
 
-const SOURCE_LABEL: Record<TransactionSourceRow, string> = {
+export const SOURCE_LABEL: Record<TransactionSourceRow, string> = {
   manual: 'Manual',
   import: 'Extrato',
   capture: 'Notificação',
@@ -75,6 +76,7 @@ function useFilters() {
     categoryId: params.get('cat') ?? '',
     paymentMethod: (params.get('pag') as PaymentMethod) ?? '',
     personId: params.get('pessoa') ?? '',
+    institutionId: params.get('inst') ?? '',
     source: (params.get('origem') as TransactionSourceRow) ?? '',
     status: (params.get('sit') as TransactionFilters['status']) ?? '',
   };
@@ -93,6 +95,7 @@ export function TransactionsPage() {
   const { filters, set } = useFilters();
   const categories = useCategories();
   const people = usePeople();
+  const institutions = useInstitutions();
   const pending = usePendingCount();
   const list = useTransactions(filters);
   const [editing, setEditing] = useState<TransactionRow | null>(null);
@@ -120,7 +123,8 @@ export function TransactionsPage() {
   const totals = useMemo(() => listTotals(list.data ?? []), [list.data]);
   const currentMonth = monthOf(today());
 
-  const activeFilters = activeFilterChips(filters, catById, personById);
+  const institutionName = new Map((institutions.data ?? []).map((i) => [i.id, i.name]));
+  const activeFilters = activeFilterChips(filters, catById, personById, institutionName);
 
   return (
     <div className={styles.page}>
@@ -288,6 +292,7 @@ export function TransactionsPage() {
         set={set}
         categories={categories.data ?? []}
         people={people.data ?? []}
+        institutions={institutions.data ?? []}
       />
     </div>
   );
@@ -357,6 +362,7 @@ function activeFilterChips(
   f: TransactionFilters,
   catById: Map<string, CategoryRow>,
   personById: Map<string, PersonRow>,
+  institutionName: Map<string, string>,
 ): { key: string; label: string }[] {
   const out: { key: string; label: string }[] = [];
   if (f.type) out.push({ key: 'tipo', label: TYPE_LABEL[f.type] });
@@ -370,6 +376,8 @@ function activeFilterChips(
     });
   if (f.paymentMethod) out.push({ key: 'pag', label: PAYMENT_METHOD_LABELS[f.paymentMethod] });
   if (f.personId) out.push({ key: 'pessoa', label: personById.get(f.personId)?.name ?? 'Pessoa' });
+  if (f.institutionId)
+    out.push({ key: 'inst', label: institutionName.get(f.institutionId) ?? 'Instituição' });
   if (f.source) out.push({ key: 'origem', label: SOURCE_LABEL[f.source] });
   if (f.status) out.push({ key: 'sit', label: STATUS_LABEL[f.status] });
   return out;
@@ -382,6 +390,7 @@ function FiltersSheet({
   set,
   categories,
   people,
+  institutions,
 }: {
   open: boolean;
   onClose: () => void;
@@ -389,6 +398,7 @@ function FiltersSheet({
   set: (patch: Record<string, string>) => void;
   categories: CategoryRow[];
   people: PersonRow[];
+  institutions: InstitutionRow[];
 }) {
   return (
     <Sheet open={open} onClose={onClose} title="Filtros">
@@ -433,6 +443,15 @@ function FiltersSheet({
           />
         ) : null}
         <SelectField
+          label="Banco ou instituição"
+          value={filters.institutionId ?? ''}
+          onChange={(e) => set({ inst: e.target.value })}
+          options={[
+            { value: '', label: 'Todas' },
+            ...institutions.map((i) => ({ value: i.id, label: i.name })),
+          ]}
+        />
+        <SelectField
           label="Origem"
           value={filters.source ?? ''}
           onChange={(e) => set({ origem: e.target.value })}
@@ -454,7 +473,9 @@ function FiltersSheet({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => set({ tipo: '', cat: '', pag: '', pessoa: '', origem: '', sit: '' })}
+            onClick={() =>
+              set({ tipo: '', cat: '', pag: '', pessoa: '', inst: '', origem: '', sit: '' })
+            }
           >
             Limpar
           </Button>

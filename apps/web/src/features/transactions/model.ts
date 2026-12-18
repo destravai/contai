@@ -156,6 +156,7 @@ export interface ImportRowPayload {
   confirmation_status: ConfirmationDecision['confirmationStatus'];
   payment_method: PaymentMethod | null;
   person_id: string | null;
+  institution_id: string | null;
 }
 
 export interface ImportPreviewRow extends ImportRowPayload {
@@ -169,6 +170,7 @@ export interface ImportOptions {
   accountKey: string;
   paymentMethod: PaymentMethod | null;
   personId: string | null;
+  institutionId?: string | null;
 }
 
 export async function buildImportRows(
@@ -218,6 +220,7 @@ export async function buildImportRows(
       confirmation_status: decision.confirmationStatus,
       payment_method: options.paymentMethod,
       person_id: options.personId,
+      institution_id: options.institutionId ?? null,
       reason: decision.categoryId ? result.reason : '',
       reviewReason: decision.reviewReason,
     };

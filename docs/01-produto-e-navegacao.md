@@ -48,9 +48,8 @@ Splash
      └─ Onboarding (conversacional, 6 passos)
          └─ Fotografia financeira inicial
              └─ App
-                 ├─ Início (Dashboard)            [tab]
-                 │   ├─ Projeção do mês
-                 │   └─ Detalhe de gráfico
+                 ├─ Início (resumo do mês)         [tab]
+                 ├─ Painel (indicadores + 8 gráficos, filtros) [tab]
                  ├─ Transações                     [tab]
                  │   ├─ Nova transação (sheet)
                  │   ├─ Detalhe / edição

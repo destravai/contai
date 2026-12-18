@@ -43,9 +43,16 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - Vínculo com item previsto mantém o status do item sincronizado por trigger (`sync_planned_from_transaction`).
   - Fila offline de lançamentos manuais fica para a Etapa 6; hoje há só idempotência por `client_id`.
 
-### Etapa 4 — Dashboard e gráficos
+### Etapa 4 — Dashboard e gráficos ✅
 
 - KPIs e os 8 gráficos da seção 5 do briefing (fórmulas no doc 04), todos a partir de dados reais; filtros; Realtime atualizando.
+- Decisões tomadas na implementação:
+  - Tela **Painel** (`/painel`) como aba própria; Início continua como resumo rápido com link para o painel.
+  - Gráficos em SVG próprio em vez de Recharts (doc 02/05): marcas sob controle, sem dependência, testáveis.
+  - Instituição financeira passa a ser registrada na importação e no lançamento manual (catálogo
+    `institutions`), para o filtro "Instituição" ter dado real. Captura Android preencherá na Etapa 7.
+  - Realtime só avisa "mudou"; o PWA refaz as consultas (um aviso agrupa várias mudanças em 0,5 s).
+  - Insights no painel ficam para a Etapa 5, com o motor de alertas.
 
 ### Etapa 5 — Alertas, fechamento e projeção
 
