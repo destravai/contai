@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Download,
   Lock,
+  MessageCircleQuestion,
   LogOut,
   Monitor,
   Moon,
@@ -153,6 +154,12 @@ export function SettingsPage() {
       <Link to="/privacidade" className={styles.linkRow}>
         <Lock size={18} aria-hidden="true" />
         <span>Privacidade e permissões</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+
+      <Link to="/assistente" className={styles.linkRow}>
+        <MessageCircleQuestion size={18} aria-hidden="true" />
+        <span>Assistente com IA (Converse com seu dinheiro)</span>
         <ChevronRight size={18} aria-hidden="true" />
       </Link>
 

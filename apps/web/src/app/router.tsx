@@ -14,6 +14,7 @@ import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import { SyncCenterPage } from '../features/sync/SyncCenterPage';
 import { ConnectedAppsPage } from '../features/capture/ConnectedAppsPage';
 import { CaptureReviewPage } from '../features/capture/CaptureReviewPage';
+import { AssistantPage } from '../features/assistant/AssistantPage';
 import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReviewPage } from '../features/transactions/ReviewPage';
 import { ImportPage } from '../features/transactions/ImportPage';
@@ -57,6 +58,7 @@ export const routes = [
           { path: 'sincronizacao', element: <SyncCenterPage /> },
           { path: 'captura', element: <ConnectedAppsPage /> },
           { path: 'capturas', element: <CaptureReviewPage /> },
+          { path: 'assistente', element: <AssistantPage /> },
         ],
       },
     ],

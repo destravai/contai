@@ -2,7 +2,7 @@
  * Política de privacidade — RASCUNHO, pendente de revisão jurídica.
  * Fonte única do texto exibido em /privacidade.
  */
-export const POLICY_VERSION = '2026-12-rascunho-1';
+export const POLICY_VERSION = '2026-12-rascunho-2';
 
 export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
@@ -32,17 +32,20 @@ export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
     title: 'Inteligência artificial',
     items: [
-      'Quando os recursos de IA forem ativados, só serão enviados dados estruturados e resumidos (por exemplo, totais por categoria), nunca o texto completo de notificações ou seus dados de identificação.',
-      'O uso de IA terá consentimento próprio e poderá ser desligado.',
+      'Os recursos de IA (o assistente "Converse com seu dinheiro" e a sugestão de categoria) só funcionam depois do seu consentimento, que pode ser desligado a qualquer momento.',
+      'No assistente, o app envia à IA a sua pergunta e os fatos que o próprio app calculou para respondê-la: totais do mês, gastos por categoria e lançamentos encontrados (data, valor, estabelecimento, categoria e forma de pagamento). Não envia nome, e-mail, observações nem textos de notificações.',
+      'Na sugestão de categoria, só vão o nome do estabelecimento e se é gasto ou entrada. A sugestão nunca é aplicada sem a sua confirmação.',
+      'A IA é o Claude, da Anthropic, usado pela API comercial: pelos termos da Anthropic, esses dados não são usados para treinar modelos. O ContAI não guarda as conversas; guarda só a contagem diária de uso.',
+      'A IA não calcula valores. Todo número citado vem dos cálculos do app e é conferido antes de aparecer; se não bater, a resposta não é mostrada.',
     ],
   },
   {
     title: 'Captura de notificações (Android)',
     items: [
-      'Funcionalidade futura, disponível apenas no aplicativo Android e somente se você ativar.',
-      'Você escolherá, um por um, quais aplicativos financeiros podem ser lidos. Nenhum vem ativado.',
-      'O texto da notificação é interpretado no próprio celular; ao servidor vão apenas valor, estabelecimento, data e tipo.',
-      'Você poderá desativar a qualquer momento e apagar os dados coletados de cada origem.',
+      'Disponível apenas no aplicativo Android (em teste) e somente se você ativar.',
+      'Você escolhe, um por um, quais aplicativos financeiros podem ser lidos. Nenhum vem ativado.',
+      'O texto da notificação fica cifrado só no celular, por até 72 horas, para você revisar; ao servidor vão apenas os campos que você confirmar: tipo, valor, data e hora, estabelecimento, categoria e forma de pagamento.',
+      'Você pode desligar cada aplicativo ou revogar tudo a qualquer momento; desligar apaga as capturas guardadas daquele app.',
     ],
   },
   {

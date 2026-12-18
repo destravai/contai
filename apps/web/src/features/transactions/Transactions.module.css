@@ -511,3 +511,13 @@
 .ruleInactive {
   opacity: 0.55;
 }
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-brand-500);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

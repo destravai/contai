@@ -21,6 +21,8 @@ import { TransactionItem } from './TransactionsPage';
 import { TransactionSheet } from './TransactionSheet';
 import styles from './Transactions.module.css';
 import { QUEUED_MESSAGE, usePendingFor } from '../../sync/SyncProvider';
+import { useOnline } from '../../lib/useOnline';
+import { agentErrorMessage, useAiReady, useSuggestCategories } from '../assistant/api';
 
 /** Fila de revisão: duplicidades primeiro, depois categorização. Nada entra nos totais sem passar por aqui. */
 export function ReviewPage() {
@@ -41,6 +43,7 @@ export function ReviewPage() {
     () => new Map((categories.data ?? []).map((c) => [c.id, c])),
     [categories.data],
   );
+  const [aiSuggestions, setAiSuggestions] = useState<Map<string, string>>(new Map());
 
   return (
     <div className={styles.page}>
@@ -76,6 +79,8 @@ export function ReviewPage() {
         </p>
       ) : null}
 
+      <AiSuggestCard rows={toCategorize} onSuggested={setAiSuggestions} />
+
       {duplicates.map((d) => (
         <DuplicateCard
           key={d.id}
@@ -92,6 +97,7 @@ export function ReviewPage() {
           categories={categories.data ?? []}
           onEdit={() => setEditing(t)}
           onSimilar={setFollowUp}
+          aiCategoryId={aiSuggestions.get(t.id)}
         />
       ))}
 
@@ -174,16 +180,83 @@ function DuplicateCard({
   );
 }
 
+/**
+ * Sugestão por IA: último recurso para itens que as regras, o histórico e os padrões não
+ * classificaram. Só aparece com consentimento de IA e nunca confirma nada sozinha.
+ */
+function AiSuggestCard({
+  rows,
+  onSuggested,
+}: {
+  rows: TransactionRow[];
+  onSuggested: (m: Map<string, string>) => void;
+}) {
+  const ai = useAiReady();
+  const online = useOnline();
+  const toast = useToast();
+  const suggest = useSuggestCategories();
+  const candidates = rows
+    .filter((t) => !t.category_id && t.merchant_normalized && t.type !== 'transfer')
+    .slice(0, 25);
+  if (!ai.ready || candidates.length === 0) return null;
+  return (
+    <Card>
+      <div className={styles.reviewCard}>
+        <p className={styles.sentence}>
+          <Sparkles
+            size={16}
+            aria-hidden="true"
+            style={{ verticalAlign: '-2px', marginRight: 6 }}
+          />
+          {candidates.length === 1
+            ? 'Um lançamento está sem categoria.'
+            : `${candidates.length} lançamentos estão sem categoria.`}{' '}
+          A IA pode sugerir, vendo só o nome do estabelecimento. Você confirma cada um.
+        </p>
+        {suggest.isError ? (
+          <Banner tone="warning">{agentErrorMessage(suggest.error)}</Banner>
+        ) : null}
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            disabled={!online}
+            loading={suggest.isPending}
+            onClick={() =>
+              suggest.mutate(
+                candidates.map((t) => t.id),
+                {
+                  onSuccess: (r) => {
+                    onSuggested(new Map(r.suggestions.map((s) => [s.id, s.categoryId])));
+                    toast({
+                      message: r.suggestions.length
+                        ? `A IA sugeriu categoria para ${r.suggestions.length} de ${candidates.length}. Confira e confirme.`
+                        : 'A IA não teve segurança para sugerir. Escolha a categoria de cada um.',
+                    });
+                  },
+                },
+              )
+            }
+          >
+            Sugerir categorias com IA
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function ReviewCard({
   t,
   categories,
   onEdit,
   onSimilar,
+  aiCategoryId,
 }: {
   t: TransactionRow;
   categories: CategoryRow[];
   onEdit: () => void;
   onSimilar: (f: FollowUp) => void;
+  aiCategoryId?: string;
 }) {
   const toast = useToast();
   const categorizer = useCategorizer();
@@ -195,6 +268,7 @@ function ReviewCard({
 
   const usable = sortForPicking(categories.filter((c) => kindMatchesType(c.kind, t.type)));
   const suggested = t.category_id ? categories.find((c) => c.id === t.category_id) : undefined;
+  const aiCategory = aiCategoryId ? usable.find((c) => c.id === aiCategoryId) : undefined;
   // Explicação da sugestão recalculada com as mesmas regras (não é armazenada).
   const reason = useMemo(() => {
     if (!categorizer.ctx || !t.category_id) return null;
@@ -252,6 +326,20 @@ function ReviewCard({
         {reason ? (
           <p className={styles.suggestion}>
             <Sparkles size={14} aria-hidden="true" /> {reason}
+          </p>
+        ) : null}
+
+        {aiCategory && !categoryId ? (
+          <p className={styles.suggestion}>
+            <Sparkles size={14} aria-hidden="true" /> Sugestão da IA:{' '}
+            <strong>{aiCategory.name}</strong>.{' '}
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={() => setCategoryId(aiCategory.id)}
+            >
+              Usar sugestão
+            </button>
           </p>
         ) : null}
 

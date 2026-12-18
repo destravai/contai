@@ -11,6 +11,7 @@ const fake = vi.hoisted(() => ({
   db: {} as Record<string, unknown[]>,
   calls: [] as { table: string; method: string; args: unknown[] }[],
   rpc: vi.fn(),
+  invoke: vi.fn(),
 }));
 
 vi.mock('../../lib/supabase', () => {
@@ -41,6 +42,7 @@ vi.mock('../../lib/supabase', () => {
       },
       from: (table: string) => chain(table),
       rpc: (...args: unknown[]) => fake.rpc(...args),
+      functions: { invoke: (...args: unknown[]) => fake.invoke(...args) },
       channel: () => {
         const ch = { on: () => ch, subscribe: () => ch };
         return ch;
@@ -297,6 +299,50 @@ describe('revisão', () => {
     await user.click(screen.getByRole('button', { name: 'São diferentes' }));
     expect(fake.rpc).toHaveBeenCalledWith('resolve_duplicate', { p_tx: 'd1', p_same: false });
     expect(fake.rpc).not.toHaveBeenCalledWith('resolve_duplicate', { p_tx: 'd1', p_same: true });
+  });
+
+  it('com IA ativada, sugere categoria só como sugestão; o usuário confirma', async () => {
+    const user = userEvent.setup();
+    const base = fake.rpc.getMockImplementation()!;
+    fake.rpc.mockImplementation((name: string, ...rest: unknown[]) =>
+      name === 'ai_consent_status'
+        ? Promise.resolve({
+            data: [{ granted: true, version: 'ia-v1', decided_at: '2026-12-18T10:00:00Z' }],
+            error: null,
+          })
+        : base(name, ...rest),
+    );
+    fake.invoke.mockReset().mockImplementation((_fn: string, opts: { body: { action: string } }) =>
+      Promise.resolve({
+        data:
+          opts.body.action === 'status'
+            ? { configured: true }
+            : { suggestions: [{ id: 'u1x', categoryId: 'c-mer' }], remaining: 40 },
+        error: null,
+      }),
+    );
+    fake.db.transactions = [
+      tx({
+        id: 'u1x',
+        confirmation_status: 'pending_review',
+        categorization_status: 'uncategorized',
+        merchant_normalized: 'SUPER XPTO',
+      }),
+    ];
+    renderAt('/revisao');
+    await user.click(await screen.findByRole('button', { name: 'Sugerir categorias com IA' }));
+    expect(fake.invoke).toHaveBeenCalledWith('agent', {
+      body: { action: 'categorize', ids: ['u1x'] },
+    });
+    expect(await screen.findByText('Mercado', { selector: 'strong' })).toBeInTheDocument();
+    expect(fake.rpc).not.toHaveBeenCalledWith('confirm_transaction', expect.anything());
+    await user.click(screen.getByRole('button', { name: 'Usar sugestão' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(fake.rpc).toHaveBeenCalledWith('confirm_transaction', {
+      p_tx: 'u1x',
+      p_category: 'c-mer',
+      p_learn: true,
+    });
   });
 
   it('fila vazia', async () => {

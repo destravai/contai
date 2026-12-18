@@ -110,6 +110,9 @@ function MonthOverview() {
             Fechamento de {formatMonthBR(addMonths(monthOf(today()), -1))}{' '}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          <Link to="/assistente" className={styles.more}>
+            Perguntar ao assistente <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </Card>
 
