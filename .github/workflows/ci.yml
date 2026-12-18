@@ -23,6 +23,8 @@ jobs:
       - run: npx prettier --check .
       - run: npm run typecheck
       - run: npm test
+      - name: Bundle da Edge Function daily-check em dia
+        run: npm run bundle -w @contai/jobs && git diff --exit-code supabase/functions/daily-check/bundle.js
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://idbnwmoyvtfkvtugolfr.supabase.co

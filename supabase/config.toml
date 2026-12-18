@@ -414,3 +414,8 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Verificação diária (alertas, push, fechamento). Chamada pelo pg_cron com o cabeçalho
+# x-cron-secret; não usa JWT de usuário.
+[functions.daily-check]
+verify_jwt = false

@@ -15,6 +15,9 @@
     },
     {
       "path": "packages/statement-import"
+    },
+    {
+      "path": "packages/jobs"
     }
   ]
 }
