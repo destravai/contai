@@ -101,10 +101,19 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 
 ## Fase C — Inteligência
 
-### Etapa 8 — Agente
+### Etapa 8 — Agente 🟡 (código pronto; falta a chave da Claude API)
 
-- `insights` (fatos determinísticos → texto), `agent-chat` com tool use ("Converse com seu dinheiro"),
-  categorização por IA como último recurso, consentimento de IA, testes de regressão (respostas sem dados inventados).
+- Entregue: pacote `agent` (ferramentas, conferência de valores, laço de chat, categorização); Edge Function
+  `agent`; migração 12 (consentimento de IA, `ai_usage`, limite diário); tela `/assistente` ("Converse com seu
+  dinheiro"); sugestão de categoria por IA na revisão; política de privacidade atualizada; testes Vitest
+  (inclusive regressão "nenhum valor inventado") e pgTAP.
+- Decisões tomadas na implementação (detalhes em 02 §2.6 e 04 §4.5.1):
+  - Messages API com laço próprio em vez de Managed Agents: RLS nas ferramentas, conversa não guardada,
+    conferência antes de exibir.
+  - Conversa só na memória da tela (sem `agent_conversations`); no banco, só contagens.
+  - Insights continuam determinísticos, sem reescrita por IA.
+  - Sugestão de categoria nunca é aplicada sem o clique do usuário.
+- Falta: o usuário cadastrar `ANTHROPIC_API_KEY` nos secrets das Edge Functions; teste com login real.
 
 ### Etapa 9 — Projeções avançadas e evolução
 
@@ -113,11 +122,11 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 
 ## Dependências externas a resolver
 
-| Item                                                     | Quem                   | Quando                     |
-| -------------------------------------------------------- | ---------------------- | -------------------------- |
-| Projeto Supabase dedicado (região sa-east-1 recomendada) | usuário aprova criação | Etapa 1                    |
-| Domínio/hosting do PWA (ex.: Netlify)                    | usuário                | Etapa 1–2                  |
-| Chave da Claude API em secret do Supabase                | usuário                | Etapa 8                    |
-| Celular Android físico com os 3 apps para calibração     | usuário                | Etapa 7                    |
-| Conta Google Play Console (opcional)                     | usuário                | Etapa 7                    |
-| Revisão jurídica da política de privacidade              | usuário                | antes de usuários externos |
+| Item                                                            | Quem                   | Quando                     |
+| --------------------------------------------------------------- | ---------------------- | -------------------------- |
+| Projeto Supabase dedicado (região sa-east-1 recomendada)        | usuário aprova criação | Etapa 1                    |
+| Domínio/hosting do PWA (ex.: Netlify)                           | usuário                | Etapa 1–2                  |
+| Chave da Claude API em secret do Supabase (`ANTHROPIC_API_KEY`) | usuário                | Etapa 8                    |
+| Celular Android físico com os 3 apps para calibração            | usuário                | Etapa 7                    |
+| Conta Google Play Console (opcional)                            | usuário                | Etapa 7                    |
+| Revisão jurídica da política de privacidade                     | usuário                | antes de usuários externos |

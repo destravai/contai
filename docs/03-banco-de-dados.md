@@ -144,13 +144,23 @@ Funções:
 
 ### Inteligência
 
-| Tabela                                   | Campos principais                                                                                                                                                                                                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alert_settings`                         | `household_id`, `budget_thresholds smallint[]`, `pace_margin_pp`, `due_soon_days`, `income_late_days`, `disabled_kinds text[]`                                                                                                                                               |
-| `alerts`                                 | `id`, `household_id`, `kind`, `dedupe_key`, `severity`, `competence_month`, `category_id`, `payload jsonb` (só números e ids), `created_at`, `notified_at`, `read_at`, `dismissed_at` — único por `(household_id, dedupe_key)`; o cliente só altera `read_at`/`dismissed_at` |
-| `monthly_closings`                       | `household_id`, `competence_month` (único), `snapshot jsonb`, `proposal jsonb`, `source` (`user`/`job`), `confirmed_at` (só via RPC)                                                                                                                                         |
-| `push_subscriptions`                     | `user_id`, `household_id`, `endpoint` (https, único), `p256dh`, `auth`, `show_details` (padrão falso), `failure_count`, `last_success_at`                                                                                                                                    |
-| `agent_conversations` / `agent_messages` | histórico do chat (retenção configurável, padrão 90 dias)                                                                                                                                                                                                                    |
+| Tabela               | Campos principais                                                                                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alert_settings`     | `household_id`, `budget_thresholds smallint[]`, `pace_margin_pp`, `due_soon_days`, `income_late_days`, `disabled_kinds text[]`                                                                                                                                               |
+| `alerts`             | `id`, `household_id`, `kind`, `dedupe_key`, `severity`, `competence_month`, `category_id`, `payload jsonb` (só números e ids), `created_at`, `notified_at`, `read_at`, `dismissed_at` — único por `(household_id, dedupe_key)`; o cliente só altera `read_at`/`dismissed_at` |
+| `monthly_closings`   | `household_id`, `competence_month` (único), `snapshot jsonb`, `proposal jsonb`, `source` (`user`/`job`), `confirmed_at` (só via RPC)                                                                                                                                         |
+| `push_subscriptions` | `user_id`, `household_id`, `endpoint` (https, único), `p256dh`, `auth`, `show_details` (padrão falso), `failure_count`, `last_success_at`                                                                                                                                    |
+| `ai_usage`           | `user_id`, `day` (America/Sao_Paulo), `requests`, `input_tokens`, `output_tokens` — só contagens; leitura do próprio usuário, escrita só pelas funções abaixo. O chat **não** é guardado no banco                                                                            |
+
+Funções de IA (Etapa 8):
+
+| Função                             | O que faz                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ai_consent_status()`              | Último registro de `consents` com escopo `ai_processing`: ligado ou não, versão e data.                                                                |
+| `set_ai_consent(enabled, version)` | Grava `granted`/`revoked` em `consents`.                                                                                                               |
+| `ai_daily_limit() → int`           | Limite diário de pedidos à IA por usuário (50).                                                                                                        |
+| `consume_ai_quota() → int`         | Usada pela Edge Function antes de cada chamada: erro `ai_consent_required` sem consentimento, `ai_quota_exceeded` acima do limite; devolve o restante. |
+| `record_ai_tokens(input, output)`  | Soma as contagens de tokens do dia (valores limitados).                                                                                                |
 
 ## 3.3 Retenção e exclusão
 

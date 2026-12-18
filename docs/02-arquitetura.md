@@ -22,7 +22,7 @@
 │    import-statement  → CSV/OFX → transações (dedup)                      │
 │    categorize        → regras → histórico → (opcional) Claude            │
 │    insights          → finance-engine → mensagens priorizadas            │
-│    agent-chat        → Claude com tools sobre dados agregados            │
+│    agent             → Claude com tools sobre dados agregados            │
 │    monthly-close     → relatório + projeção (cron)                       │
 │  PostgreSQL: tabelas com RLS, funções SQL para agregações                │
 └───────────────────────────────────┬──────────────────────────────────────┘
@@ -42,7 +42,7 @@
 | Motor de cálculos         | `packages/finance-engine`                                         | Fórmulas puras, sem I/O; roda no cliente **e** nas Edge Functions |
 | Motor de categorização    | `packages/categorization`                                         | Normalização de estabelecimento, regras, pontuação de confiança   |
 | Deduplicação              | `packages/dedup`                                                  | Fingerprints e detecção de candidatas a duplicidade               |
-| Agente de IA              | `supabase/functions/agent-chat`, `insights`                       | Prompt, tools, limites; nunca calcula                             |
+| Agente de IA              | `packages/agent` + `supabase/functions/agent`                     | Prompt, tools, conferência de valores, limites; nunca calcula     |
 | Módulo Android            | `apps/mobile/android` + `packages/capacitor-notification-capture` | Captura, filtro por allowlist, parsing local, fila                |
 | Sincronização             | `apps/web/src/sync` + `ingest-captures`                           | Fila offline, idempotência, reconciliação                         |
 | Segurança e consentimento | `consents`, `connected_apps`, RLS, `packages/shared/privacy`      | Registro de consentimento, revogação, minimização                 |
@@ -97,7 +97,7 @@ contai/
 │  │  │  │  ├─ fixed-expenses/
 │  │  │  │  ├─ alerts/
 │  │  │  │  ├─ closing/
-│  │  │  │  ├─ agent-chat/
+│  │  │  │  ├─ assistant/
 │  │  │  │  ├─ connected-apps/
 │  │  │  │  ├─ sync-center/
 │  │  │  │  └─ settings/
@@ -115,6 +115,7 @@ contai/
 │  ├─ finance-engine/              # fórmulas determinísticas + testes
 │  ├─ categorization/              # normalização, regras, confiança + testes
 │  ├─ dedup/                       # fingerprints, janelas de duplicidade + testes
+│  ├─ agent/                       # ferramentas da IA, conferência de valores, laço do chat + testes
 │  └─ capacitor-notification-capture/  # plugin: definição TS + implementação Kotlin + testes JUnit
 ├─ supabase/
 │  ├─ config.toml
@@ -122,13 +123,8 @@ contai/
 │  ├─ seed.sql                     # só catálogos (categorias padrão, apps suportados) — nunca dados de usuário
 │  ├─ tests/                       # testes de RLS (pgTAP)
 │  └─ functions/
-│     ├─ _shared/
-│     ├─ ingest-captures/
-│     ├─ import-statement/
-│     ├─ categorize/
-│     ├─ insights/
-│     ├─ agent-chat/
-│     └─ monthly-close/
+│     ├─ daily-check/              # alertas, fechamento automático e push (Etapa 5)
+│     └─ agent/                    # chat e categorização com IA (Etapa 8)
 ├─ docs/
 └─ .github/workflows/
 ```
@@ -188,16 +184,33 @@ origem (manual | importação | captura)
 
 ## 2.6 Camada de IA
 
-- Chamadas só a partir de Edge Functions, com chave em secret do Supabase.
-- **O que vai para a IA:** agregados e campos estruturados mínimos (categoria, valor, data, estabelecimento
-  normalizado, orçamento, resultados do finance-engine). **Nunca:** texto bruto de notificação, nome completo,
-  CPF, número de conta/cartão, e-mail.
-- **Agente de conversa** usa _tool use_: ferramentas como `get_month_summary`, `get_category_spend`,
-  `list_upcoming_bills`, `simulate_purchase(amount)`, `list_transactions(filters)`. Todas executam SQL/
-  finance-engine e devolvem números prontos; o modelo só redige. Prompt de sistema obriga: "se a ferramenta
-  não retornou o dado, diga que não há informação".
-- **Insights** são gerados por regras determinísticas (doc 04 §6) que produzem fatos priorizados; a IA
-  (opcional) só reescreve o texto em linguagem natural. Sem IA disponível, o texto-modelo é exibido — o
-  produto funciona sem Claude.
-- **Categorização por IA** é último recurso, só com o estabelecimento normalizado + lista de categorias
-  do usuário, e o resultado nunca passa de "sugestão" sem confirmação, a menos que o usuário habilite.
+Implementada na Etapa 8 (`packages/agent`, empacotado em `supabase/functions/agent/bundle.js`).
+
+- **Onde roda:** Edge Function `agent`, com a chave `ANTHROPIC_API_KEY` em secret do Supabase. Sem a chave, a
+  função responde `configured: false` e o app mostra "integração pendente"; o resto do produto funciona igual.
+- **API:** Messages API com laço de ferramentas próprio, e não Managed Agents. Motivos: (1) as ferramentas leem o
+  banco com o JWT do próprio usuário, então a RLS vale também para a IA; (2) a conversa não é guardada em
+  nenhum lugar (Managed Agents mantém histórico de sessão); (3) cada resposta é conferida antes de ser exibida,
+  o que exige controlar o laço.
+- **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`), esforço `medium` no chat e `low` na categorização, com
+  _fallback_ automático do servidor (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) quando o
+  modelo recusa por classificador de segurança.
+- **Ações da função:** `status` (chave configurada?), `chat` e `categorize`. Antes de chamar a IA:
+  autenticação, validação da entrada e `consume_ai_quota()` (exige consentimento de IA e aplica o limite diário).
+  Depois: `record_ai_tokens()` guarda só as contagens de tokens.
+- **Chat "Converse com seu dinheiro":** 5 ferramentas estritas — `resumo_do_mes`, `gastos_por_categoria`,
+  `buscar_lancamentos`, `contas_previstas`, `comparar_meses`. Todas calculam com o `finance-engine` e devolvem
+  cada valor como `{centavos, texto}` já formatado; o modelo só redige e é instruído a copiar o `texto`.
+  No máximo 8 rodadas de ferramentas; histórico enviado: as últimas 10 mensagens que o próprio app mantém em
+  memória.
+- **Conferência de valores (`verify.ts`):** todo `R$` da resposta precisa existir, em centavos, nos dados
+  devolvidos pelas ferramentas naquela pergunta; abreviações ("R$ 2 mil") são recusadas. Se falhar, o app pede
+  uma correção uma vez; se falhar de novo, mostra uma mensagem neutra em vez da resposta.
+- **O que vai para a IA:** a pergunta, as últimas mensagens da conversa e os resultados das ferramentas
+  (agregados, categorias, estabelecimento e valor dos lançamentos pedidos). **Nunca:** texto de notificação,
+  nome completo, e-mail, CPF, número de conta ou cartão, ids reais (na categorização os ids são mascarados).
+- **Categorização por IA:** último recurso, sob demanda na tela de revisão, até 25 lançamentos sem categoria;
+  envia só estabelecimento e tipo (receita/despesa) e a lista de categorias; saída em JSON com esquema fechado
+  (enum de categorias). O resultado é só sugestão: o usuário confirma cada uma.
+- **Insights** continuam determinísticos (doc 04 §4.6), sem reescrita por IA: o texto-modelo já é claro e evita
+  mandar dados à IA sem pedido do usuário.

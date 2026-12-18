@@ -91,14 +91,14 @@ não criam previsto (`ensure_month` só roda no mês aberto). Os 3 meses anterio
 
 Ordem de decisão (para na primeira que atinge confiança):
 
-| Passo | Fonte                                                                                                      | Confiança                     |
-| ----- | ---------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1     | Regra do usuário `merchant_exact` (+ `source_app`, se houver)                                              | 0,99                          |
-| 2     | Regra do usuário `merchant_contains` / `description_contains`                                              | 0,90                          |
-| 3     | Histórico: mesmo estabelecimento normalizado já confirmado ≥ 2 vezes na mesma categoria, sem conflito      | 0,85 (0,70 se houve conflito) |
-| 4     | Dicionário de padrões do sistema (ex.: "IFOOD" → Alimentação fora, "UBER" → Transporte, MCC quando houver) | 0,60–0,75                     |
-| 5     | Claude (opcional, se habilitado): só estabelecimento normalizado + descrição curta + lista de categorias   | máx. 0,70                     |
-| —     | Nenhuma                                                                                                    | `uncategorized`               |
+| Passo | Fonte                                                                                                         | Confiança                     |
+| ----- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1     | Regra do usuário `merchant_exact` (+ `source_app`, se houver)                                                 | 0,99                          |
+| 2     | Regra do usuário `merchant_contains` / `description_contains`                                                 | 0,90                          |
+| 3     | Histórico: mesmo estabelecimento normalizado já confirmado ≥ 2 vezes na mesma categoria, sem conflito         | 0,85 (0,70 se houve conflito) |
+| 4     | Dicionário de padrões do sistema (ex.: "IFOOD" → Alimentação fora, "UBER" → Transporte, MCC quando houver)    | 0,60–0,75                     |
+| 5     | Claude (opcional, sob demanda na revisão, com consentimento): só estabelecimento + tipo + lista de categorias | só sugestão, sem confiança    |
+| —     | Nenhuma                                                                                                       | `uncategorized`               |
 
 **Normalização do estabelecimento:** maiúsculas, sem acentos, remove prefixos de adquirentes
 (`PAG*`, `MP*`, `MERCADOPAGO*`, `PIX `, `EC *`, `IFD*`), números de loja/CNPJ, sufixos de cidade/UF.
@@ -112,6 +112,20 @@ Ordem de decisão (para na primeira que atinge confiança):
 aceitar, às transações `pending_review` semelhantes. Regras são editáveis/excluíveis em Configurações.
 
 **Proibido:** a categorização nunca altera valor, data, tipo ou estabelecimento.
+
+**Sugestão da IA (Etapa 8):** aparece como "Sugestão da IA: X" no cartão de revisão, com o botão "Usar
+sugestão". Nunca é confirmada sozinha nem gravada antes do clique; ao usar, segue o mesmo caminho da
+confirmação manual (inclusive o aprendizado de regra).
+
+## 4.5.1 Respostas do assistente com IA
+
+- Todo número vem das ferramentas, que calculam com o `finance-engine`; a IA não soma, não subtrai e não
+  estima.
+- Cada `R$` da resposta tem de coincidir, em centavos, com um valor devolvido pelas ferramentas na mesma
+  pergunta (`packages/agent/src/verify.ts`). Abreviações ("R$ 2 mil") contam como valor não conferido.
+- Falha na conferência → uma tentativa de correção → mensagem neutra ("Não consegui conferir os valores…").
+- Sem dado nas ferramentas, a resposta diz que não há informação. Sem conselho de investimento e sem pedir senha.
+- Limite: 50 pedidos por dia por usuário (chat e categorização somados), contados no fuso de Brasília.
 
 ## 4.6 Alertas e insights
 
