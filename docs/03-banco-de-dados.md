@@ -129,6 +129,19 @@ aviso só para refazer as consultas (sob RLS); `import_transactions` aceita `ins
 | `consents`       | trilha de auditoria imutável: `user_id`, `scope` (`notification_capture:<package>`, `ai_processing`, `terms`), `action` (`granted`/`revoked`), `version`, `at`, `device_id`                                                                 |
 | `sync_runs`      | `device_id`, `started_at`, `finished_at`, `received`, `created`, `duplicates`, `rejected`, `error_code`                                                                                                                                     |
 
+**Implementado na Etapa 7 (migração `20261222000011_capture.sql`):** todas as tabelas acima começam com
+`revoke all ... from anon, authenticated` e recebem só as permissões de coluna necessárias. `supported_apps`
+traz `status` (`calibrating`/`active`/`disabled`) no lugar de `enabled`; `devices.install_id` é único por usuário;
+`connected_apps` só aceita update em `last_capture_at`; `consents` é só leitura e inserção do próprio usuário.
+Funções:
+
+| Função                                                        | O que faz                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `register_device(install_id, model, app_version) → uuid`      | Registra (ou reaproveita) a instalação do APK e atualiza `last_seen_at`.                                                                                                                                                                                 |
+| `set_app_consent(device, package, enabled, version)`          | Liga/desliga um app do catálogo no aparelho e grava `consents` (`granted`/`revoked`) na mesma transação.                                                                                                                                                 |
+| `revoke_device(device, version)`                              | Marca o aparelho revogado, desliga todos os apps e registra as revogações.                                                                                                                                                                                |
+| `ingest_captures(device, items jsonb) → jsonb`                | 1–50 itens; aparelho do usuário e não revogado; allowlist no servidor; valida id (SHA-256), horário, tipo e valor; idempotência por `fingerprint`. Cria a transação (`source = 'capture'`, `occurred_at_precision = 'capture_time'`) e o registro minimizado em `captures`; grava `sync_runs`. Responde `created`/`duplicate`/`rejected` por item. |
+
 ### Inteligência
 
 | Tabela                                   | Campos principais                                                                                                                                                                                                                                                            |

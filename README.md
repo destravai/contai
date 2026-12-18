@@ -4,9 +4,11 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **Etapa 6 — Offline e sincronização** concluída (o app abre sem conexão com os últimos dados,
+> Estado atual: **Etapa 7 — Captura de notificações no Android** com código pronto (APK de debug gerado na CI,
+> captura com revisão obrigatória, apps "em calibração"); falta testar e calibrar num aparelho real. Antes:
+> **Etapa 6 — Offline e sincronização** concluída (o app abre sem conexão com os últimos dados,
 > lançamentos e marcações feitos offline ficam numa fila no aparelho e são enviados ao reconectar; Central de
-> sincronização). Fase A (MVP PWA) completa. Próxima: Etapa 7 — Captura de notificações no Android.
+> sincronização). Fase A (MVP PWA) completa. Próxima: Etapa 8 — Agente (IA).
 > Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento
@@ -20,6 +22,15 @@ npm run dev        # PWA em http://localhost:5173
 npm test           # testes (shared, finance-engine, web)
 npm run lint && npm run typecheck
 npm run build      # build de produção + service worker
+```
+
+App Android (captura de notificações): requer JDK 21 e Android SDK (platform 37, build-tools 36) com
+`sdk.dir` em `apps/mobile/android/local.properties`.
+
+```bash
+npm run build -w @contai/web          # o APK embarca o build do PWA
+npm run build:debug -w @contai/mobile # copia regras, cap sync e gera app-debug.apk
+npm run test:android -w @contai/mobile
 ```
 
 Banco de dados: as migrações ficam em `supabase/migrations` e os testes de RLS em `supabase/tests` (pgTAP).

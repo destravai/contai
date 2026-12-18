@@ -31,6 +31,34 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_LB8YrIZ22M7KV4lhhdcOWQ_kRd-Z62v
           VITE_VAPID_PUBLIC_KEY: BPL9WpdsEa1L-D5Iv-JahhpjZGCllIdZqC6gq8gtfYS1TASjiz34je24GnHjAEeviEZWBxT0MhnOVMvrAK4Hn0w
 
+  android:
+    name: Android (JUnit e APK de debug)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: SDK Android (compileSdk 37)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - run: npm run build -w @contai/web
+        env:
+          VITE_SUPABASE_URL: https://idbnwmoyvtfkvtugolfr.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_LB8YrIZ22M7KV4lhhdcOWQ_kRd-Z62v
+          VITE_VAPID_PUBLIC_KEY: BPL9WpdsEa1L-D5Iv-JahhpjZGCllIdZqC6gq8gtfYS1TASjiz34je24GnHjAEeviEZWBxT0MhnOVMvrAK4Hn0w
+      - name: Regras de captura do APK iguais às do capture-parser
+        run: npm run sync -w @contai/mobile && git diff --exit-code apps/mobile/android/app/src/main/assets/capture-rules.json
+      - name: Testes JUnit e APK de debug
+        working-directory: apps/mobile/android
+        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+
   database:
     name: Migrações e RLS (pgTAP)
     runs-on: ubuntu-latest

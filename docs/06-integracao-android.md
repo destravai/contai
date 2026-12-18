@@ -127,3 +127,30 @@ Mercado Pago `com.mercadopago.wallet`, Carteira Google `com.google.android.apps.
   otimização de bateria e detectar desconexão (`onListenerDisconnected` → `requestRebind`).
 - **Google Play:** apps que usam acesso a notificações estão sujeitos à política de Dados do Usuário (divulgação
   em destaque, política de privacidade, declaração de uso). Distribuição inicial por APK interno/teste fechado.
+
+## 6.8 O que a Etapa 7 entregou (e onde difere do desenho acima)
+
+Abordagem **calibração primeiro**: enquanto não houver notificações reais conferidas, nenhum campo é
+deduzido além do que está literalmente escrito, e toda captura passa pela revisão do usuário.
+
+| Parte                                | Entregue                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/mobile` (Capacitor 9, Kotlin)  | Shell com o mesmo build do PWA (`webDir: ../web/dist`). minSdk 26, compileSdk 37.                                                                                                                                                                                                                                                              |
+| `ContaiNotificationListener`         | Compara o package com a allowlist **antes** de ler `extras`; ignora resumos de grupo e notificações contínuas; lê só título e texto (ou texto expandido); descarta o que não parece financeiro ou é compra negada; `requestRebind` ao desconectar.                                                                                              |
+| `CaptureStore` / `CaptureRepository` | Fila local cifrada com AES-256-GCM (chave no Android Keystore, arquivo em `noBackupFilesDir`), no máximo 100 itens e **72 h**; id = SHA-256 (package, horário, título, texto) para deduplicar; desligar um app apaga as capturas dele.                                                                                                       |
+| Plugin `NotificationCapture`         | `getStatus`, `setDeviceId`, `setAppEnabled`, `revokeAll` (com `requestUnbind`), `listCaptures`, `removeCaptures`, `openListenerSettings`, `openAppDetails`; evento `captureQueued`.                                                                                                                                                            |
+| `packages/capture-parser`            | Regras em JSON (`rules/capture-rules.json`, copiado para os assets do APK por `npm run sync -w @contai/mobile`; a CI confere que são iguais). Os 3 apps estão `calibrating`, sem padrões: o parser só sugere tipo e forma de pagamento por palavra-chave e o valor **apenas** quando há um único `R$` no texto. Estabelecimento fica em branco. |
+| Telas                                | `/captura` (consentimento `captura-v1`, permissão, apps por checkbox desmarcados por padrão, revogar tudo, aparelhos registrados) e `/capturas` (revisão). No navegador ambas mostram **integração pendente** e só permitem revogar aparelhos.                                                                                                |
+| Servidor                             | RPC `ingest_captures` (em vez da Edge Function `ingest-captures`): mesma validação — aparelho do usuário e não revogado, allowlist no servidor, 1–50 itens, idempotência por `external_id`. Também `register_device`, `set_app_consent`, `revoke_device`.                                                                                  |
+
+Diferenças em relação ao desenho original, por decisão desta etapa:
+
+- **Sem WorkManager nem envio em segundo plano.** O envio acontece quando o usuário revisa e confirma no app.
+  Sem padrões calibrados não há o que enviar sem revisão, e assim o APK não precisa guardar sessão do Supabase.
+- **Sem Room/SQLCipher:** um arquivo cifrado pequeno basta para até 100 itens por 72 h.
+- **Regras embarcadas no APK**, sem download assinado do backend (fica para quando houver padrões reais).
+- O texto da notificação aparece só na tela de revisão, lido do armazenamento cifrado do aparelho; as consultas
+  ao plugin não entram na cópia offline do IndexedDB e nada do texto sobe ao servidor.
+
+Pendente: testar num aparelho real, coletar amostras anonimizadas com o usuário para calibrar cada app,
+distribuir o APK (teste interno) e pedir exclusão da otimização de bateria.

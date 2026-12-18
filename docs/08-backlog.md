@@ -86,13 +86,18 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 
 ## Fase B — Android
 
-### Etapa 7 — Captura de notificações
+### Etapa 7 — Captura de notificações 🟡 (código pronto; falta aparelho real)
 
-- Projeto Capacitor + plugin Kotlin (listener, allowlist, parser por regras JSON, fila Room cifrada, WorkManager).
-- Edge Function `ingest-captures` (allowlist no servidor, idempotência, dedup, categorização).
-- Telas: jornada de consentimento, Aplicativos conectados, Histórico de capturas, Central de sincronização (dispositivo).
-- Calibração com notificações reais de Bradesco, Mercado Pago e Carteira Google; testes JUnit.
-- Live update do bundle web; distribuição por teste fechado.
+- Entregue: projeto Capacitor (`apps/mobile`) + plugin Kotlin (listener com allowlist antes de ler o conteúdo,
+  fila cifrada de 72 h, regras JSON); pacote `capture-parser`; migração 11 com `ingest_captures`; telas
+  `/captura` e `/capturas`; testes JUnit, Vitest e pgTAP; job de CI que gera o APK de debug.
+- Decisões tomadas na implementação (detalhes em 06 §6.8):
+  - Calibração primeiro: os 3 apps começam "em calibração", sem padrões; toda captura passa por revisão e o
+    valor só é pré-preenchido quando há um único `R$` no texto. O estabelecimento nunca é deduzido.
+  - RPC `ingest_captures` em vez da Edge Function; envio ao confirmar, sem WorkManager nem sessão no Kotlin.
+  - Arquivo cifrado com Keystore em vez de Room/SQLCipher.
+- Falta: teste em aparelho real, calibração com notificações reais de Bradesco, Mercado Pago e Carteira Google,
+  distribuição do APK (teste interno), exclusão de otimização de bateria, live update do bundle web.
 
 ## Fase C — Inteligência
 
