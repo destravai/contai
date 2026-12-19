@@ -1,0 +1,6 @@
+# Só as páginas públicas são indexáveis; o app em si exige login.
+User-agent: *
+Allow: /bem-vindo
+Allow: /termos
+Allow: /politica
+Disallow: /

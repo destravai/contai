@@ -2,7 +2,7 @@
   /* Marca */
   --c-brand-900: #0b3b3c;
   --c-brand-700: #0f5c5d;
-  --c-brand-500: #168a8b;
+  --c-brand-500: #117071; /* ≥ 4,5:1 sobre todos os fundos claros (WCAG AA) */
   --c-brand-100: #ddf1ef;
   --c-accent: #e8b04a;
   --c-on-brand: #f6f5f1;
@@ -14,13 +14,13 @@
   --c-border: #e2dfd6;
   --c-text: #1b1f1e;
   --c-text-2: #5c6360;
-  --c-text-3: #737a76;
+  --c-text-3: #636a66;
 
   /* Semânticas */
-  --c-positive: #1e8a5a;
-  --c-warning: #a8710a;
-  --c-negative: #c8463d;
-  --c-info: #2f6fb3;
+  --c-positive: #17734b;
+  --c-warning: #8a5c05;
+  --c-negative: #b03a32;
+  --c-info: #28609b;
   --c-positive-bg: #e3f3ea;
   --c-warning-bg: #fbf0d9;
   --c-negative-bg: #f9e4e2;

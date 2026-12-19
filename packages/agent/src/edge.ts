@@ -19,16 +19,34 @@ export interface AgentEdgeDeps {
   now?: () => Date;
 }
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
+const CORS_BASE = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
+
+/**
+ * Cabeçalhos CORS. Com `ALLOWED_ORIGINS` (lista separada por vírgulas), só essas origens são
+ * liberadas; sem ela, qualquer origem (o token do usuário continua obrigatório de todo jeito).
+ */
+export function corsHeaders(
+  origin: string | null,
+  allowed: string | undefined,
+): Record<string, string> {
+  const list = (allowed ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+  if (list.length === 0) return { ...CORS_BASE, 'Access-Control-Allow-Origin': '*' };
+  if (origin && list.includes(origin)) {
+    return { ...CORS_BASE, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
+  }
+  return { ...CORS_BASE, Vary: 'Origin' };
+}
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,7 +77,16 @@ export function parseHistory(raw: unknown): ChatTurn[] | null {
 }
 
 export async function handleAgent(req: Request, deps: AgentEdgeDeps): Promise<Response> {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const cors = corsHeaders(req.headers.get('Origin'), deps.env.ALLOWED_ORIGINS);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const res = await handle(req, deps);
+  for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+  return res;
+}
+
+async function handle(req: Request, deps: AgentEdgeDeps): Promise<Response> {
+  // Saúde, para o monitor de disponibilidade: não toca no banco nem na IA.
+  if (req.method === 'GET') return json(200, { ok: true });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = deps.env.SUPABASE_URL;

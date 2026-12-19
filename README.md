@@ -4,14 +4,16 @@ PWA de gestão financeira pessoal e familiar com inteligência artificial: recei
 orçamento variável, categorização inteligente, alertas, fechamento mensal e conversa com o agente.
 Captura autorizada de notificações financeiras via módulo nativo Android mínimo (Capacitor + Kotlin).
 
-> Estado atual: **Etapa 11 — Direitos do titular (LGPD)** concluída (exportar dados em JSON/CSV, excluir a
+> Estado atual: **Etapa 12 — Preparação para lançamento** com código pronto (cabeçalhos de segurança, termos e
+> aceite, e-mails em pt-BR, registro de erros, acessibilidade AA); falta publicar (doc 07 §7.6).
+> **Etapa 11 — Direitos do titular (LGPD)** concluída (exportar dados em JSON/CSV, excluir a
 > conta e apagar dados da captura pelo app). **Etapa 10 — Domicílio compartilhado e cifragem** concluída (convite por link, papéis, saída do
 > domicílio e observações cifradas no aparelho). **Etapa 9 — Projeções** concluída (sugestões de despesa fixa a partir de gastos recorrentes,
 > metas de economia e simulação de compra, também no assistente). **Etapa 8 — Agente com IA** com código pronto ("Converse com seu dinheiro" com ferramentas que
 > calculam pelo motor financeiro, conferência automática dos valores, sugestão de categoria confirmada pelo
 > usuário, consentimento e limite diário); falta cadastrar a chave da Claude API nos secrets do Supabase.
 > **Etapa 7 — Captura de notificações no Android** com código pronto; falta testar e calibrar num aparelho real.
-> Fase A (MVP PWA) completa. Próxima: Etapa 12 — Preparação para lançamento.
+> Fase A (MVP PWA) completa. Histórico em [CHANGELOG](CHANGELOG.md).
 > Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento

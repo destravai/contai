@@ -60,3 +60,25 @@
   color: var(--c-text-3);
   text-align: center;
 }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--c-brand-500);
+}
+.fieldError {
+  margin: var(--sp-1) 0 0;
+  color: var(--c-negative);
+  font-size: var(--fs-small);
+}

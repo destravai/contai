@@ -39,9 +39,12 @@ const post = (headers: Record<string, string> = {}) =>
   new Request('https://x.supabase.co/functions/v1/daily-check', { method: 'POST', headers });
 
 describe('Edge Function daily-check', () => {
-  it('só aceita POST', async () => {
+  it('GET responde saúde sem tocar no banco; outros métodos são recusados', async () => {
     const { deps: d } = deps({});
-    const res = await handleDailyCheck(new Request('https://x/'), d);
+    const health = await handleDailyCheck(new Request('https://x/'), d);
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ ok: true });
+    const res = await handleDailyCheck(new Request('https://x/', { method: 'PUT' }), d);
     expect(res.status).toBe(405);
   });
 

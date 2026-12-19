@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { monthOf, today } from '@contai/shared';
+import { POLICY_VERSION } from '../features/privacy/policy';
 
 /** Supabase falso: cada tabela devolve as linhas de `db[tabela]`, independentemente dos filtros. */
 const fake = vi.hoisted(() => ({
@@ -267,12 +268,29 @@ describe('cadastro', () => {
     await userEvent.type(screen.getByLabelText('E-mail'), 'bruno@exemplo.com');
     await userEvent.type(screen.getByLabelText('Senha'), 'senhaforte1');
     await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    // Sem o aceite dos termos, a conta não é criada.
+    expect(await screen.findByRole('alert')).toHaveTextContent(/aceite os Termos/);
+    expect(fake.signUp).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(await screen.findByText('Confira seu e-mail')).toBeInTheDocument();
     expect(fake.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'bruno@exemplo.com',
-        options: expect.objectContaining({ data: { display_name: 'Bruno' } }),
+        options: expect.objectContaining({
+          data: { display_name: 'Bruno', terms_version: POLICY_VERSION },
+        }),
       }),
     );
+  });
+
+  it('Termos e Política abrem sem login', async () => {
+    renderAt('/termos');
+    expect(await screen.findByRole('heading', { name: 'Termos de uso' })).toBeInTheDocument();
+    expect(screen.getByText(/não é banco, corretora/)).toBeInTheDocument();
+    renderAt('/politica');
+    expect(
+      await screen.findByRole('heading', { name: 'Política de privacidade' }),
+    ).toBeInTheDocument();
   });
 });

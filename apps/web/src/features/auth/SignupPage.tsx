@@ -4,6 +4,7 @@ import { Banner, Button, TextField } from '../../design-system';
 import { supabase } from '../../lib/supabase';
 import { authErrorMessage, validateEmail, validatePassword } from '../../lib/auth-errors';
 import { AuthLayout } from './AuthLayout';
+import { POLICY_VERSION } from '../privacy/policy';
 import styles from './Auth.module.css';
 
 export function SignupPage() {
@@ -14,8 +15,10 @@ export function SignupPage() {
     name?: string;
     email?: string;
     password?: string;
+    terms?: string;
     form?: string;
   }>({});
+  const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -25,16 +28,18 @@ export function SignupPage() {
       name: name.trim() ? undefined : 'Como podemos te chamar?',
       email: validateEmail(email) ?? undefined,
       password: validatePassword(password) ?? undefined,
+      terms: accepted ? undefined : 'Para criar a conta, aceite os Termos e a Política.',
     };
     setErrors(next);
-    if (next.name || next.email || next.password) return;
+    if (next.name || next.email || next.password || next.terms) return;
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
-        data: { display_name: name.trim() },
+        // O aceite é gravado em `consents` no primeiro acesso (TermsGate).
+        data: { display_name: name.trim(), terms_version: POLICY_VERSION },
         emailRedirectTo: `${window.location.origin}/`,
       },
     });
@@ -91,6 +96,32 @@ export function SignupPage() {
           error={errors.password}
           hint="Mínimo de 8 caracteres, com letras e números."
         />
+        <div>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              aria-describedby={errors.terms ? 'terms-error' : undefined}
+            />
+            <span>
+              Li e aceito os{' '}
+              <Link to="/termos" target="_blank" rel="noopener">
+                Termos de uso
+              </Link>{' '}
+              e a{' '}
+              <Link to="/politica" target="_blank" rel="noopener">
+                Política de privacidade
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.terms ? (
+            <p id="terms-error" className={styles.fieldError} role="alert">
+              {errors.terms}
+            </p>
+          ) : null}
+        </div>
         <Button type="submit" block loading={loading}>
           Criar conta
         </Button>

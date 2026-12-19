@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { handleAgent, type AgentEdgeDeps } from './edge';
+import { corsHeaders, handleAgent, type AgentEdgeDeps } from './edge';
 import type { Client } from './chat';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -65,6 +65,49 @@ const ai = (text: string) =>
       },
     },
   }) as unknown as Client;
+
+describe('origens permitidas (CORS)', () => {
+  it('sem lista configurada, libera qualquer origem', () => {
+    expect(corsHeaders('https://qualquer.site', undefined)['Access-Control-Allow-Origin']).toBe(
+      '*',
+    );
+  });
+
+  it('com lista, só ecoa origens da lista', () => {
+    const allowed = 'https://contai.netlify.app, https://localhost/';
+    expect(corsHeaders('https://contai.netlify.app', allowed)['Access-Control-Allow-Origin']).toBe(
+      'https://contai.netlify.app',
+    );
+    expect(corsHeaders('https://localhost', allowed)['Access-Control-Allow-Origin']).toBe(
+      'https://localhost',
+    );
+    const other = corsHeaders('https://malicioso.example', allowed);
+    expect(other['Access-Control-Allow-Origin']).toBeUndefined();
+    expect(other.Vary).toBe('Origin');
+    expect(corsHeaders(null, allowed)['Access-Control-Allow-Origin']).toBeUndefined();
+  });
+
+  it('a resposta leva os cabeçalhos da origem de cada requisição', async () => {
+    const { db } = fakeDb();
+    const d = deps(db, null);
+    d.env.ALLOWED_ORIGINS = 'https://contai.netlify.app';
+    const ok = await handleAgent(
+      new Request('https://x', {
+        method: 'GET',
+        headers: { Origin: 'https://contai.netlify.app' },
+      }),
+      d,
+    );
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ ok: true });
+    expect(ok.headers.get('Access-Control-Allow-Origin')).toBe('https://contai.netlify.app');
+    const blocked = await handleAgent(
+      new Request('https://x', { method: 'GET', headers: { Origin: 'https://outro.example' } }),
+      d,
+    );
+    expect(blocked.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});
 
 describe('Edge Function agent', () => {
   it('responde ao preflight do navegador e exige login', async () => {

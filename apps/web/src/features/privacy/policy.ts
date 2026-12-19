@@ -1,8 +1,9 @@
 /**
  * Política de privacidade — RASCUNHO, pendente de revisão jurídica.
- * Fonte única do texto exibido em /privacidade.
+ * Fonte única do texto exibido em /privacidade e /politica. A versão vale também para os Termos de
+ * uso (terms.ts): mudar qualquer um dos textos exige trocar a versão, e o app pede um novo aceite.
  */
-export const POLICY_VERSION = '2026-12-rascunho-5';
+export const POLICY_VERSION = '2026-12-rascunho-6';
 
 export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
@@ -70,6 +71,7 @@ export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
       'Conexões criptografadas (HTTPS) e banco de dados criptografado em repouso, hospedado no Brasil (São Paulo).',
       'Cada conta só acessa os dados do próprio domicílio: o isolamento é garantido no banco de dados.',
       'Registros técnicos não contêm valores, estabelecimentos ou textos de notificações.',
+      'Quando o app encontra um erro, registra no nosso próprio banco de dados o tipo do erro, a tela, a versão do app e o navegador. Antes de sair do aparelho, a mensagem perde números, e-mails e trechos digitados. Esses registros não vão para empresas de monitoramento e são apagados depois de 30 dias.',
     ],
   },
   {

@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/guards';
 import { WelcomePage } from '../features/welcome/WelcomePage';
@@ -7,72 +8,137 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { HomePage } from '../features/home/HomePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
-import { OnboardingPage } from '../features/onboarding/OnboardingPage';
-import { SnapshotPage } from '../features/snapshot/SnapshotPage';
-import { PlanningPage } from '../features/planning/PlanningPage';
-import { PrivacyPage } from '../features/privacy/PrivacyPage';
-import { SyncCenterPage } from '../features/sync/SyncCenterPage';
-import { ConnectedAppsPage } from '../features/capture/ConnectedAppsPage';
-import { CaptureReviewPage } from '../features/capture/CaptureReviewPage';
-import { GoalsPage } from '../features/projections/GoalsPage';
-import { SimulatePage } from '../features/projections/SimulatePage';
-import { AssistantPage } from '../features/assistant/AssistantPage';
 import { TransactionsPage } from '../features/transactions/TransactionsPage';
-import { ReviewPage } from '../features/transactions/ReviewPage';
-import { ImportPage } from '../features/transactions/ImportPage';
-import { RulesPage } from '../features/transactions/RulesPage';
-import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { AlertsPage } from '../features/alerts/AlertsPage';
-import { ClosingPage } from '../features/closing/ClosingPage';
-import { HouseholdPage } from '../features/household/HouseholdPage';
-import { InvitePage } from '../features/household/InvitePage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
+import { RouteErrorPage } from './RouteErrorPage';
+
+/**
+ * Telas menos usadas vêm em pedaços separados, baixados ao abrir. O service worker guarda todos os
+ * pedaços, então continuam abrindo sem internet.
+ */
+function lazyPage<M extends Record<string, unknown>>(
+  load: () => Promise<M>,
+  name: keyof M & string,
+) {
+  return { lazy: async () => ({ Component: (await load())[name] as ComponentType }) };
+}
 
 export const routes = [
   {
-    element: <RedirectIfAuthenticated />,
+    errorElement: <RouteErrorPage />,
     children: [
-      { path: '/bem-vindo', element: <WelcomePage /> },
-      { path: '/entrar', element: <LoginPage /> },
-      { path: '/cadastro', element: <SignupPage /> },
-      { path: '/esqueci-senha', element: <ForgotPasswordPage /> },
-    ],
-  },
-  { path: '/redefinir-senha', element: <ResetPasswordPage /> },
-  // Público: o link chega antes do login; a página guarda o convite e pede para entrar.
-  { path: '/convite', element: <InvitePage /> },
-  {
-    element: <RequireAuth />,
-    children: [
-      { path: '/configurar', element: <OnboardingPage /> },
       {
-        element: <AppLayout />,
+        element: <RedirectIfAuthenticated />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: 'fotografia', element: <SnapshotPage /> },
-          { path: 'painel', element: <DashboardPage /> },
-          { path: 'alertas', element: <AlertsPage /> },
-          { path: 'fechamento', element: <ClosingPage /> },
-          { path: 'lancamentos', element: <TransactionsPage /> },
-          { path: 'revisao', element: <ReviewPage /> },
-          { path: 'importar', element: <ImportPage /> },
-          { path: 'planejamento', element: <PlanningPage /> },
-          { path: 'configuracoes/regras', element: <RulesPage /> },
-          { path: 'configuracoes', element: <SettingsPage /> },
-          { path: 'privacidade', element: <PrivacyPage /> },
-          { path: 'sincronizacao', element: <SyncCenterPage /> },
-          { path: 'captura', element: <ConnectedAppsPage /> },
-          { path: 'capturas', element: <CaptureReviewPage /> },
-          { path: 'assistente', element: <AssistantPage /> },
-          { path: 'metas', element: <GoalsPage /> },
-          { path: 'simular', element: <SimulatePage /> },
-          { path: 'domicilio', element: <HouseholdPage /> },
+          { path: '/bem-vindo', element: <WelcomePage /> },
+          { path: '/entrar', element: <LoginPage /> },
+          { path: '/cadastro', element: <SignupPage /> },
+          { path: '/esqueci-senha', element: <ForgotPasswordPage /> },
         ],
       },
+      { path: '/redefinir-senha', element: <ResetPasswordPage /> },
+      // Público: o link chega antes do login; a página guarda o convite e pede para entrar.
+      {
+        path: '/convite',
+        ...lazyPage(() => import('../features/household/InvitePage'), 'InvitePage'),
+      },
+      // Públicos: lidos antes de criar a conta.
+      { path: '/termos', ...lazyPage(() => import('../features/privacy/LegalDocs'), 'TermsPage') },
+      {
+        path: '/politica',
+        ...lazyPage(() => import('../features/privacy/LegalDocs'), 'PolicyPage'),
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            path: '/configurar',
+            ...lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage'),
+          },
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <HomePage /> },
+              {
+                path: 'fotografia',
+                ...lazyPage(() => import('../features/snapshot/SnapshotPage'), 'SnapshotPage'),
+              },
+              {
+                path: 'painel',
+                ...lazyPage(() => import('../features/dashboard/DashboardPage'), 'DashboardPage'),
+              },
+              {
+                path: 'alertas',
+                ...lazyPage(() => import('../features/alerts/AlertsPage'), 'AlertsPage'),
+              },
+              {
+                path: 'fechamento',
+                ...lazyPage(() => import('../features/closing/ClosingPage'), 'ClosingPage'),
+              },
+              { path: 'lancamentos', element: <TransactionsPage /> },
+              {
+                path: 'revisao',
+                ...lazyPage(() => import('../features/transactions/ReviewPage'), 'ReviewPage'),
+              },
+              {
+                path: 'importar',
+                ...lazyPage(() => import('../features/transactions/ImportPage'), 'ImportPage'),
+              },
+              {
+                path: 'planejamento',
+                ...lazyPage(() => import('../features/planning/PlanningPage'), 'PlanningPage'),
+              },
+              {
+                path: 'configuracoes/regras',
+                ...lazyPage(() => import('../features/transactions/RulesPage'), 'RulesPage'),
+              },
+              { path: 'configuracoes', element: <SettingsPage /> },
+              {
+                path: 'privacidade',
+                ...lazyPage(() => import('../features/privacy/PrivacyPage'), 'PrivacyPage'),
+              },
+              {
+                path: 'sincronizacao',
+                ...lazyPage(() => import('../features/sync/SyncCenterPage'), 'SyncCenterPage'),
+              },
+              {
+                path: 'captura',
+                ...lazyPage(
+                  () => import('../features/capture/ConnectedAppsPage'),
+                  'ConnectedAppsPage',
+                ),
+              },
+              {
+                path: 'capturas',
+                ...lazyPage(
+                  () => import('../features/capture/CaptureReviewPage'),
+                  'CaptureReviewPage',
+                ),
+              },
+              {
+                path: 'assistente',
+                ...lazyPage(() => import('../features/assistant/AssistantPage'), 'AssistantPage'),
+              },
+              {
+                path: 'metas',
+                ...lazyPage(() => import('../features/projections/GoalsPage'), 'GoalsPage'),
+              },
+              {
+                path: 'simular',
+                ...lazyPage(() => import('../features/projections/SimulatePage'), 'SimulatePage'),
+              },
+              {
+                path: 'domicilio',
+                ...lazyPage(() => import('../features/household/HouseholdPage'), 'HouseholdPage'),
+              },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
 ];
 
 export const router = createBrowserRouter(routes);

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  define: { __APP_VERSION__: JSON.stringify('test') },
+  define: { __APP_VERSION__: JSON.stringify('test'), __APP_COMMIT__: JSON.stringify('abc1234') },
   test: {
     name: 'web',
     environment: 'jsdom',

@@ -125,10 +125,16 @@ contai/
 │  ├─ migrations/                  # SQL versionado
 │  ├─ seed.sql                     # só catálogos (categorias padrão, apps suportados) — nunca dados de usuário
 │  ├─ tests/                       # testes de RLS (pgTAP)
+│  ├─ templates/                   # modelos de e-mail do Auth em pt-BR (Etapa 12)
 │  └─ functions/
 │     ├─ daily-check/              # alertas, fechamento automático e push (Etapa 5)
 │     └─ agent/                    # chat e categorização com IA (Etapa 8)
+├─ scripts/
+│  ├─ db/                          # testes pgTAP locais
+│  └─ smoke/                       # teste de fumaça do site publicado (Etapa 12)
 ├─ docs/
+├─ netlify.toml                    # build, cabeçalhos de segurança (CSP) e cache (Etapa 12)
+├─ CHANGELOG.md
 └─ .github/workflows/
 ```
 

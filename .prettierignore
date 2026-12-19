@@ -8,3 +8,6 @@ supabase/functions/*/bundle.js
 
 # Projeto Android (gerado pelo Capacitor e código Kotlin) e saídas de build
 apps/mobile/android/
+
+# Modelos de e-mail: HTML com estilos inline, mantidos como gerados
+supabase/templates/

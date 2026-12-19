@@ -157,10 +157,23 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 
 ## Fase D — Lançamento
 
-### Etapa 12 — Preparação para lançamento
+### Etapa 12 — Preparação para lançamento 🟡 (código pronto; falta publicar)
 
-Objetivo: publicar o PWA num endereço definitivo, com segurança de produção, cadastro com aceite da política,
-e-mails de acesso em pt-BR e meios de saber quando algo quebra, antes de convidar pessoas de fora.
+- Entregue no código:
+  - `netlify.toml` com cabeçalhos de segurança, testados no navegador e por teste automatizado;
+  - origens e endpoint de saúde nas funções;
+  - Termos de uso, `/termos` e `/politica` públicos, aceite no cadastro e novo aceite quando a versão muda;
+  - modelos de e-mail em pt-BR;
+  - registro de erros próprio (`client_errors`) e tela "Algo deu errado";
+  - auditoria axe sem violações em 17 telas, nos temas claro e escuro (tons de cor ajustados para contraste
+    AA);
+  - Lighthouse em 100 de acessibilidade e boas práticas;
+  - telas menos usadas carregadas sob demanda;
+  - roteiro de testes (doc 09) e teste de fumaça;
+  - versão e commit em Ajustes, e `CHANGELOG.md`.
+  - Migração 16 e testes pgTAP.
+- Falta, nos painéis (checklist em 07 §7.6): criar o site no Netlify, URLs e SMTP do Supabase Auth, colar os
+  modelos de e-mail, `ALLOWED_ORIGINS` e o monitor de disponibilidade. Depois, rodar o roteiro do doc 09.
 
 Ponto de partida (levantado em 19/12/2026):
 

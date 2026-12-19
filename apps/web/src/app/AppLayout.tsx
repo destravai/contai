@@ -51,10 +51,13 @@ export function AppLayout() {
         </NavLink>
       </nav>
 
-      <NavLink to="/alertas" className={cls(styles.bell!)} aria-label={alertsLabel(unread)}>
-        <Bell size={20} aria-hidden="true" />
-        <Badge count={unread} />
-      </NavLink>
+      {/* Dentro de um marco (banner) para leitores de tela; display: contents mantém o posicionamento. */}
+      <header style={{ display: 'contents' }}>
+        <NavLink to="/alertas" className={cls(styles.bell!)} aria-label={alertsLabel(unread)}>
+          <Bell size={20} aria-hidden="true" />
+          <Badge count={unread} />
+        </NavLink>
+      </header>
 
       <div>
         <SyncStatusBar />
@@ -70,7 +73,8 @@ export function AppLayout() {
             to={to}
             end={to === '/'}
             className={cls(styles.bottomLink!)}
-            aria-label={shortLabel ? label : undefined}
+            // O nome acessível precisa conter o texto visível (WCAG 2.5.3): o rótulo longo vai no title.
+            title={shortLabel ? label : undefined}
           >
             <Icon size={22} aria-hidden="true" />
             {shortLabel ?? label}

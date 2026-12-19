@@ -50,6 +50,8 @@ export function parseVapid(raw: string | null): VapidKeys | null {
 }
 
 export async function handleDailyCheck(req: Request, deps: EdgeDeps): Promise<Response> {
+  // Saúde, para o monitor de disponibilidade: não toca no banco.
+  if (req.method === 'GET') return json(200, { ok: true });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
   const url = deps.env.SUPABASE_URL;
   const key = deps.env.SUPABASE_SERVICE_ROLE_KEY;

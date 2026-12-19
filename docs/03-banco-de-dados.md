@@ -197,6 +197,16 @@ Funções (públicas `security invoker` que repassam para `private.*` `security 
 Ao trocar de domicílio, os aparelhos de captura da pessoa são apagados (registravam no domicílio antigo) e as
 inscrições de push passam para o novo domicílio.
 
+### Lançamento (Etapa 12)
+
+| Objeto                                                        | Uso                                                                                                                                                 |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `terms_accepted_version()`                                    | Última versão dos Termos e da Política aceita pela pessoa (`consents`, scope `terms`), ou nulo                                                      |
+| `accept_terms(p_version)`                                     | Registra o aceite (imutável, como os demais consentimentos)                                                                                         |
+| `client_errors`                                               | Erros do app: tipo, mensagem saneada, rota, versão, navegador. RLS ligada e nenhum acesso pela API (só no painel). Apagada em cascata com o usuário |
+| `report_client_error(kind, message, route, version, browser)` | Grava um erro com saneamento no banco (`private.scrub_error_text`) e limite de 30 por hora por pessoa                                               |
+| `private.purge_client_errors()`                               | Retenção de 30 dias, agendada às 03:30 UTC onde houver `pg_cron`                                                                                    |
+
 ## 3.3 Retenção e exclusão
 
 - `captures`: metadados por 180 dias; texto bruto **nunca** chega ao servidor (fica no dispositivo, cifrado, por no máximo 72 h para reprocessamento — doc 06).

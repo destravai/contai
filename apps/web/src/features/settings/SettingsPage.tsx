@@ -145,7 +145,9 @@ export function SettingsPage() {
             <strong>Adicionar à tela inicial</strong>.
           </p>
         )}
-        <p className={styles.muted}>Versão {__APP_VERSION__}</p>
+        <p className={styles.muted}>
+          Versão {__APP_VERSION__} ({__APP_COMMIT__})
+        </p>
       </Card>
 
       <Link to="/domicilio" className={styles.linkRow}>
