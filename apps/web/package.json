@@ -13,6 +13,7 @@
     "@capacitor/core": "^9.2.0",
     "@contai/capture-parser": "^0.1.0",
     "@contai/categorization": "0.1.0",
+    "@contai/crypto": "0.1.0",
     "@contai/dedup": "0.1.0",
     "@contai/finance-engine": "0.1.0",
     "@contai/jobs": "0.1.0",
