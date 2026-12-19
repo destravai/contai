@@ -2,7 +2,7 @@
  * Política de privacidade — RASCUNHO, pendente de revisão jurídica.
  * Fonte única do texto exibido em /privacidade.
  */
-export const POLICY_VERSION = '2026-12-rascunho-3';
+export const POLICY_VERSION = '2026-12-rascunho-4';
 
 export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
@@ -49,10 +49,26 @@ export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    title: 'Domicílio compartilhado',
+    items: [
+      'Quem é dono do domicílio pode convidar outras pessoas por um link de uso único, válido por 7 dias. Quem aceita passa a ver e editar os mesmos lançamentos, planejamento e metas.',
+      'Cada conta participa de um domicílio só. Aceitar um convite apaga o domicílio anterior da pessoa, se ela era a única nele, depois de uma confirmação.',
+      'Quem sai ou é removido deixa de ver os dados do domicílio, que continuam com as outras pessoas, e começa um domicílio novo e vazio.',
+    ],
+  },
+  {
+    title: 'Observações protegidas',
+    items: [
+      'Com a proteção ligada, as observações dos lançamentos são cifradas no seu aparelho antes de serem enviadas. O ContAI guarda só o texto cifrado e não consegue lê-lo.',
+      'Cada pessoa desbloqueia com a própria frase de segurança, que nunca sai do aparelho. Se todas as pessoas do domicílio esquecerem a frase, as observações protegidas não podem ser recuperadas.',
+      'Valores, datas, estabelecimentos e categorias não são cifrados dessa forma, porque o app precisa deles para calcular o painel e os alertas.',
+    ],
+  },
+  {
     title: 'Segurança',
     items: [
       'Conexões criptografadas (HTTPS) e banco de dados criptografado em repouso, hospedado no Brasil (São Paulo).',
-      'Cada conta só acessa os próprios dados: o isolamento é garantido no banco de dados.',
+      'Cada conta só acessa os dados do próprio domicílio: o isolamento é garantido no banco de dados.',
       'Registros técnicos não contêm valores, estabelecimentos ou textos de notificações.',
     ],
   },

@@ -100,6 +100,7 @@ contai/
 │  │  │  │  ├─ assistant/
 │  │  │  │  ├─ connected-apps/
 │  │  │  │  ├─ sync-center/
+│  │  │  │  ├─ household/         # pessoas, convites, proteção das observações (Etapa 10)
 │  │  │  │  └─ settings/
 │  │  │  ├─ lib/                   # supabase client, formatadores, hooks genéricos
 │  │  │  ├─ sync/                  # fila offline (Dexie), reconciliação
@@ -116,6 +117,7 @@ contai/
 │  ├─ categorization/              # normalização, regras, confiança + testes
 │  ├─ dedup/                       # fingerprints, janelas de duplicidade + testes
 │  ├─ agent/                       # ferramentas da IA, conferência de valores, laço do chat + testes
+│  ├─ crypto/                      # cifragem das observações no aparelho (WebCrypto) + testes
 │  └─ capacitor-notification-capture/  # plugin: definição TS + implementação Kotlin + testes JUnit
 ├─ supabase/
 │  ├─ config.toml

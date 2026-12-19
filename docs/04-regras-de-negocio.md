@@ -210,3 +210,20 @@ Implementação (Etapa 5, `packages/finance-engine/src/closing.ts`):
   prevista; senão "cabe". Só vale para o mês atual.
 - O assistente usa a mesma função (`simular_compra`); o valor vem da pergunta da pessoa e volta no
   resultado, então passa pela conferência de valores (§4.5.1).
+
+## 4.9 Domicílio compartilhado (Etapa 10)
+
+- Cada conta pertence a exatamente um domicílio. Papéis: **dono** (convida, cancela convites, muda papéis,
+  remove pessoas, liga ou redefine a proteção das observações) e **membro** (usa todos os dados).
+- O domicílio nunca fica sem dono: a última pessoa dona não pode sair nem virar membro enquanto houver
+  outras pessoas.
+- Convite: link `…/convite#<token>.<segredo>`, uso único, 7 dias, até 5 em aberto. Quem aceita estando
+  sozinho no próprio domicílio confirma que ele será apagado (lançamentos, planejamento e metas). Quem sai ou
+  é removido começa um domicílio novo e refaz a configuração inicial.
+- Antes de trocar de domicílio, o app exige que não haja alterações offline pendentes e, depois, apaga a cópia
+  local de leitura e as chaves do aparelho.
+- Proteção das observações: com a proteção ligada, o app cifra a observação antes de gravar (inclusive na fila
+  offline). Sem a chave no aparelho, o campo fica trancado e a observação existente é mantida intacta. Ao ligar,
+  as observações antigas em texto claro são cifradas pelo aparelho do dono.
+- Frase de segurança: ao menos 10 caracteres; nunca enviada. Esqueceu? Um novo link do dono reentrega a chave.
+  Se ninguém tiver a chave, o dono pode redefinir: as observações protegidas são apagadas.

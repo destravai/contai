@@ -127,10 +127,25 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - Metas e sugestões exigem conexão (não entram na fila offline).
 - Comparação multi-mês já existia (painel e `comparar_meses`).
 
-### Etapa 10 — Domicílio compartilhado e cifragem
+### Etapa 10 — Domicílio compartilhado e cifragem ✅
 
-- Convidar outra pessoa para o mesmo domicílio (papéis, convite por link, saída do domicílio).
-- Cifragem de campos livres (`notes`, `description`) com Vault/pgsodium.
+- Entregue: tela Domicílio e pessoas (`/domicilio`) com papéis dono/membro, convite por link de uso único,
+  cancelamento de convites, remoção e saída do domicílio; aceite em `/convite` (também antes do login);
+  proteção das observações cifradas no aparelho (pacote `@contai/crypto`); migração 14; testes pgTAP, de
+  criptografia e de tela. Regras em 04 §4.9.
+- Decisões tomadas na implementação:
+  - Cifragem no aparelho em vez de Vault/pgsodium no servidor: com a chave no banco, a proteção pouco
+    acrescentaria à criptografia de disco. O custo é que observações protegidas não aparecem na busca.
+  - Só `notes` é cifrada; `description` continua em claro (regras `description_contains` e importação).
+  - Um domicílio por conta. Aceitar convite estando sozinho apaga o domicílio antigo, com confirmação.
+  - Dois papéis (dono e membro). Papel "só leitura" ficou de fora: exigiria esconder edição em todas as telas.
+  - A chave das observações viaja embrulhada pelo segredo do link (fragmento `#`, nunca enviado ao servidor).
+
+### Etapa 11 — Direitos do titular (LGPD)
+
+- Exportar todos os dados do domicílio (JSON/CSV) pelo app.
+- Excluir a conta pelo app (`delete_my_account`), apagando o domicílio quando a pessoa for a única nele.
+- Excluir dados por origem (`purge_source`) na tela de captura.
 
 ## Dependências externas a resolver
 

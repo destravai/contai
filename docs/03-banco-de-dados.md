@@ -19,7 +19,7 @@
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `profiles`          | `id` (= auth.users.id), `display_name`, `birth_year`, `theme`, `timezone` default `America/Sao_Paulo`, `onboarding_completed_at` |
 | `households`        | `id`, `name`, `members_count`, `earners_count`                                                                                   |
-| `household_members` | `household_id`, `user_id`, `role` (`owner`)                                                                                      |
+| `household_members` | `household_id`, `user_id` (único: um domicílio por conta), `role` (`owner` ou `member`)                                          |
 | `people`            | `id`, `household_id`, `name`, `is_earner` — "Pessoa 1/2" responsáveis por receitas e gastos (não precisam de login)              |
 
 ### Catálogos
@@ -173,6 +173,30 @@ Funções de IA (Etapa 8):
 Todas com a política padrão do domicílio. Depósitos em metas não são transações: não entram em
 receitas nem despesas do mês.
 
+### Domicílio compartilhado e proteção das observações (Etapa 10)
+
+| Tabela              | Campos principais                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `household_invites` | `household_id`, `token_hash` (SHA-256 do token; o token não é guardado), `key_id` + `wrapped_key` (chave das observações embrulhada pelo segredo do link, opcional), `expires_at` (7 dias), `used_by`/`used_at`, `revoked_at` — donos leem só as colunas sem token e sem chave |
+| `household_crypto`  | `household_id` (PK), `key_id`, `check_value` (texto fixo cifrado, para conferir a chave), `enabled_by`, `enabled_at` — leitura pelos membros; escrita só por função                                                                                                            |
+| `member_keys`       | `household_id`, `user_id`, `key_id` (tem de ser a chave atual), `wrapped_key` (embrulhada pela frase da pessoa, PBKDF2-SHA256), `salt`, `iterations` — cada pessoa só vê a própria                                                                                             |
+| `transactions`      | nova coluna `notes_enc` (`v1.` + base64url de IV + AES-GCM). Gatilho: com a proteção ligada, `notes` em texto claro é recusado; sem ela, `notes_enc` é recusado                                                                                                                |
+
+Funções (públicas `security invoker` que repassam para `private.*` `security definer`, com checagem de papel):
+
+| Função                                                                    | O que faz                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `household_members_list()`                                                | Pessoas do domicílio com nome, papel, data de entrada e se têm a chave atual.                                                                                                                                          |
+| `create_invite(key_id?, wrapped_key?)`                                    | Só dono; até 5 convites em aberto; exige a chave atual quando a proteção está ligada. Devolve o token (32 bytes aleatórios) uma única vez.                                                                             |
+| `invite_preview(token)`                                                   | Situação do convite (`valid`, `already_member`, `expired`, `used`, `revoked`, `not_found`), nome do domicílio, quem convidou e o impacto para quem aceita.                                                             |
+| `accept_invite(token, discard_own)`                                       | Uso único. Se a pessoa estava sozinha, exige `discard_own` e apaga o domicílio antigo; se era a última dona de um domicílio com outras pessoas, recusa. Para quem já é membro, só marca como usado (entrega de chave). |
+| `revoke_invite(id)`, `set_member_role(user, role)`, `remove_member(user)` | Só dono. O domicílio nunca fica sem dono. Quem é removido ganha um domicílio novo e vazio.                                                                                                                             |
+| `leave_household()`                                                       | Sai e começa um domicílio novo (refaz a configuração inicial). Última pessoa dona precisa passar o papel antes.                                                                                                        |
+| `enable_notes_encryption(...)`, `reset_notes_encryption()`                | Só dono. Ligar grava o valor de conferência e a cópia da chave do dono; redefinir apaga as observações cifradas e desliga a proteção.                                                                                  |
+
+Ao trocar de domicílio, os aparelhos de captura da pessoa são apagados (registravam no domicílio antigo) e as
+inscrições de push passam para o novo domicílio.
+
 ## 3.3 Retenção e exclusão
 
 - `captures`: metadados por 180 dias; texto bruto **nunca** chega ao servidor (fica no dispositivo, cifrado, por no máximo 72 h para reprocessamento — doc 06).
@@ -183,4 +207,5 @@ receitas nem despesas do mês.
 ## 3.4 Testes do banco
 
 `supabase/tests/*.sql` com pgTAP: para cada tabela, um usuário A não lê/escreve linhas do usuário B;
-`connected_apps` revogado impede ingestão; `ensure_month` é idempotente.
+`connected_apps` revogado impede ingestão; `ensure_month` é idempotente; convites são de uso único e só donos
+convidam, removem ou mudam papéis; observação em texto claro é recusada com a proteção ligada.
