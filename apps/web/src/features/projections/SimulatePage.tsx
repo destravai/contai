@@ -6,7 +6,8 @@ import {
   type PurchaseSimulation,
   type PurchaseVerdict,
 } from '@contai/finance-engine';
-import { formatBRL, formatMonthBR } from '@contai/shared';
+import { formatBRL } from '@contai/shared';
+import { monthShort } from '../dashboard/model';
 import { AmountInput, Banner, Card, SelectField } from '../../design-system';
 import { useCategories } from '../planning/api';
 import { useCurrentMonthInput } from './api';
@@ -173,8 +174,8 @@ export function SimulatePage() {
                   {result.months.map((m, i) => (
                     <tr key={m.month}>
                       <td>
-                        {formatMonthBR(m.month)}
-                        {i === 0 ? ' (disponível)' : ''}
+                        {monthShort(m.month)}
+                        {i === 0 ? '*' : ''}
                       </td>
                       <td className="tabular">
                         {m.installmentCents ? formatBRL(m.installmentCents) : '—'}
@@ -190,9 +191,9 @@ export function SimulatePage() {
                 </tbody>
               </table>
               <p className={styles.muted}>
-                Nos meses seguintes, a base é a sobra planejada deste mês (renda prevista − fixas −
-                orçamento variável), supondo que o plano se repete. Ajuste o plano em{' '}
-                <Link to="/planejamento">Planejamento</Link>.
+                * No mês atual, a base é o disponível do mês. Nos meses seguintes, a base é a sobra
+                planejada deste mês (renda prevista − fixas − orçamento variável), supondo que o
+                plano se repete. Ajuste o plano em <Link to="/planejamento">Planejamento</Link>.
               </p>
             </Card>
           ) : null}
