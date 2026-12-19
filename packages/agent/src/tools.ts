@@ -7,6 +7,7 @@ import {
   monthSummaryFacts,
   parseMonth,
   plannedFacts,
+  purchaseFacts,
   ToolInputError,
   transactionFacts,
   type AgentData,
@@ -104,6 +105,39 @@ export const AGENT_TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'simular_compra',
+    description:
+      'Simula uma compra que a pessoa está pensando em fazer (nada é registrado): efeito no ' +
+      'disponível e no limite diário do mês atual, no orçamento da categoria e, se parcelada, ' +
+      'na sobra planejada dos meses seguintes. Use só com o valor que a pessoa informou.',
+    strict: true,
+    input_schema: {
+      type: 'object',
+      properties: {
+        valor_centavos: {
+          type: 'integer',
+          description:
+            'Valor total da compra em centavos, exatamente como a pessoa disse (R$ 1.234,50 = 123450).',
+        },
+        parcelas: {
+          type: ['integer', 'null'],
+          description: 'Número de parcelas (1 a 24; null = à vista).',
+        },
+        categoria: {
+          type: ['string', 'null'],
+          description: 'Trecho do nome da categoria do gasto, se a pessoa disse.',
+        },
+        primeira_parcela_no_mes_seguinte: {
+          type: ['boolean', 'null'],
+          description:
+            'true se a primeira parcela só cai no mês que vem (ex.: fatura do cartão já fechada).',
+        },
+      },
+      required: ['valor_centavos', 'parcelas', 'categoria', 'primeira_parcela_no_mes_seguinte'],
+      additionalProperties: false,
+    },
+  },
 ] satisfies Anthropic.Beta.BetaTool[];
 
 export type AgentToolName = (typeof AGENT_TOOLS)[number]['name'];
@@ -136,6 +170,8 @@ export function sourceLabel(name: string, input: Record<string, unknown>, today:
       return `Contas previstas de ${fmt(input.mes)}`;
     case 'comparar_meses':
       return `Comparação de meses até ${fmt(input.mes_fim)}`;
+    case 'simular_compra':
+      return 'Simulação de compra';
     default:
       return name;
   }
@@ -174,6 +210,20 @@ export async function runTool(
         parseMonth(input.mes_fim, ctx.today, 'mes_fim'),
         intIn(input.quantidade, 2, 6, 3),
       );
+    case 'simular_compra': {
+      const v = input.valor_centavos;
+      if (typeof v !== 'number' || !Number.isSafeInteger(v) || v <= 0 || v > 100_000_000_00)
+        throw new ToolInputError('valor_centavos deve ser um inteiro positivo');
+      const n = input.parcelas ?? 1;
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 24)
+        throw new ToolInputError('parcelas deve ir de 1 a 24');
+      return purchaseFacts(ctx, {
+        amountCents: v,
+        installments: n,
+        category: textOrNull(input.categoria),
+        firstInNextMonth: input.primeira_parcela_no_mes_seguinte === true,
+      });
+    }
     case 'buscar_lancamentos': {
       const from = parseMonth(input.mes_inicio, ctx.today, 'mes_inicio');
       const to =

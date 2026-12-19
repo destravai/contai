@@ -4,8 +4,11 @@
 import {
   computeMonthSummary,
   monthlyComparison,
+  PurchaseInputError,
+  simulatePurchase,
   spendingByCategory,
   type BudgetStatus,
+  type PurchaseVerdict,
 } from '@contai/finance-engine';
 import { monthInputs, monthsBetween, type HouseholdData } from '@contai/jobs';
 import {
@@ -258,5 +261,91 @@ export async function comparisonFacts(ctx: AgentData, to: Month, count: number) 
             resultado: money(m.resultCents),
           }),
     })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Simulação de compra: a compra entra como gasto hipotético no mesmo motor do mês.
+// O valor vem da pergunta da pessoa (nunca é estimado pela IA) e volta no resultado.
+// ---------------------------------------------------------------------------
+export interface PurchaseQuery {
+  amountCents: Cents;
+  installments: number;
+  /** Trecho do nome da categoria (opcional). */
+  category?: string;
+  firstInNextMonth: boolean;
+}
+
+const VERDICT_LABEL: Record<PurchaseVerdict, string> = {
+  fits: 'cabe no planejamento',
+  tight: 'cabe, mas aperta (em algum mês a sobra fica abaixo de 10% da renda prevista)',
+  does_not_fit: 'não cabe (em algum mês o saldo ficaria negativo)',
+};
+
+const plain = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim();
+
+export async function purchaseFacts(ctx: AgentData, q: PurchaseQuery) {
+  const current = monthOf(ctx.today);
+  const { data, inputs } = await inputsFor(ctx, current, current);
+  let categoryId: string | null = null;
+  let categoryName: string | null = null;
+  if (q.category) {
+    const wanted = plain(q.category);
+    const match = data.categories.find(
+      (c) => c.kind !== 'income' && plain(c.name).includes(wanted),
+    );
+    if (!match) throw new ToolInputError(`categoria não encontrada: ${q.category}`);
+    categoryId = match.id;
+    categoryName = match.name;
+  }
+  let sim;
+  try {
+    sim = simulatePurchase(inputs[0]!, {
+      amountCents: q.amountCents,
+      installments: q.installments,
+      categoryId,
+      firstInNextMonth: q.firstInNextMonth,
+    });
+  } catch (e) {
+    if (e instanceof PurchaseInputError) throw new ToolInputError(e.message);
+    throw e;
+  }
+  const cat = sim.current.category;
+  return {
+    mes_atual: formatMonthBR(current),
+    valor_da_compra: money(q.amountCents),
+    parcelas: q.installments,
+    valor_das_parcelas: sim.installments.map(money),
+    categoria: categoryName,
+    primeira_parcela_no_mes_seguinte: q.firstInNextMonth,
+    resultado: VERDICT_LABEL[sim.verdict],
+    neste_mes: {
+      disponivel_antes: money(sim.current.availableBeforeCents),
+      disponivel_depois: money(sim.current.availableAfterCents),
+      limite_diario_antes: money(sim.current.dailyLimitBeforeCents),
+      limite_diario_depois: money(sim.current.dailyLimitAfterCents),
+      ...(cat && cat.limitCents > 0
+        ? {
+            orcamento_da_categoria: money(cat.limitCents),
+            gasto_na_categoria_antes: money(cat.spentBeforeCents),
+            gasto_na_categoria_depois: money(cat.spentAfterCents),
+            restante_na_categoria_depois: money(cat.remainingAfterCents),
+            situacao_da_categoria_depois: STATUS_LABEL[cat.statusAfter],
+          }
+        : {}),
+    },
+    meses_seguintes: sim.months.slice(1).map((m) => ({
+      mes: formatMonthBR(m.month),
+      parcela: money(m.installmentCents),
+      sobra_planejada_antes: money(m.beforeCents),
+      sobra_planejada_depois: money(m.afterCents),
+    })),
+    premissa:
+      'Nos meses seguintes a base é a sobra planejada do mês atual (renda prevista − fixas − orçamento variável). Nada foi registrado.',
   };
 }

@@ -170,6 +170,55 @@ describe('fatos para o assistente', () => {
     });
   });
 
+  it('simulação de compra usa o motor do mês e devolve o valor informado', async () => {
+    const f = await runTool(
+      'simular_compra',
+      {
+        valor_centavos: 30000,
+        parcelas: null,
+        categoria: 'mercado',
+        primeira_parcela_no_mes_seguinte: null,
+      },
+      data,
+    );
+    expect(f).toMatchObject({
+      valor_da_compra: { centavos: 30000, texto: expect.stringMatching(/R\$\s300,00/) },
+      parcelas: 1,
+      categoria: 'Mercado',
+      resultado: 'cabe no planejamento',
+      neste_mes: {
+        // dentro do orçamento: o disponível não muda, só o limite diário
+        disponivel_antes: { centavos: 265000 },
+        disponivel_depois: { centavos: 265000 },
+        limite_diario_antes: { centavos: 4832 },
+        limite_diario_depois: { centavos: 2689 },
+        restante_na_categoria_depois: { centavos: 37655 },
+      },
+      meses_seguintes: [],
+    });
+  });
+
+  it('simulação recusa valor ausente, parcelas demais e categoria desconhecida', async () => {
+    const base = {
+      valor_centavos: 1000,
+      parcelas: null,
+      categoria: null,
+      primeira_parcela_no_mes_seguinte: null,
+    };
+    await expect(runTool('simular_compra', { ...base, valor_centavos: 0 }, data)).rejects.toThrow(
+      /inteiro positivo/,
+    );
+    await expect(
+      runTool('simular_compra', { ...base, valor_centavos: 10.5 }, data),
+    ).rejects.toThrow(/inteiro positivo/);
+    await expect(runTool('simular_compra', { ...base, parcelas: 30 }, data)).rejects.toThrow(
+      /1 a 24/,
+    );
+    await expect(runTool('simular_compra', { ...base, categoria: 'viagem' }, data)).rejects.toThrow(
+      /categoria não encontrada/,
+    );
+  });
+
   it('todas as ferramentas usam esquema estrito', () => {
     for (const t of AGENT_TOOLS) {
       expect(t.strict).toBe(true);
@@ -258,6 +307,52 @@ describe('conversa com o assistente', () => {
       ],
     });
     expect(r.status).toBe('unverified');
+  });
+
+  it('responde simulação parcelada citando só valores da ferramenta', async () => {
+    const { client } = fakeClient([
+      toolUse('simular_compra', {
+        valor_centavos: 300000,
+        parcelas: 10,
+        categoria: null,
+        primeira_parcela_no_mes_seguinte: false,
+      }),
+      text(
+        'Uma compra de R$ 3.000,00 em 10x de R$ 300,00 cabe: o disponível do mês vai de R$ 2.650,00 para R$ 2.350,00.',
+      ),
+    ]);
+    const r = await runChat({ client, data, question: 'Posso comprar uma TV de 3 mil em 10x?' });
+    expect(r.status).toBe('answered');
+    expect(r.sources).toEqual(['Simulação de compra']);
+  });
+
+  it('simulação: valor da parcela calculado pela IA é barrado', async () => {
+    const { client } = fakeClient([
+      toolUse('simular_compra', {
+        valor_centavos: 100000,
+        parcelas: 3,
+        categoria: null,
+        primeira_parcela_no_mes_seguinte: false,
+      }),
+      text('Fica em 3x de R$ 333,33.'),
+      text('Fica em 3x de R$ 333,33.'),
+    ]);
+    const r = await runChat({ client, data, question: 'E mil reais em 3x?' });
+    // parcelas reais: 333,34 + 333,33 + 333,33 — "333,33" existe; o total não foi citado
+    expect(r.status).toBe('answered');
+    const { client: c2 } = fakeClient([
+      toolUse('simular_compra', {
+        valor_centavos: 100000,
+        parcelas: 3,
+        categoria: null,
+        primeira_parcela_no_mes_seguinte: false,
+      }),
+      text('Fica em 3x de R$ 333,00.'),
+      text('Fica em 3x de R$ 333,00.'),
+    ]);
+    expect((await runChat({ client: c2, data, question: 'E mil reais em 3x?' })).status).toBe(
+      'unverified',
+    );
   });
 
   it('entrada inválida volta para a IA como erro, sem derrubar a conversa', async () => {
