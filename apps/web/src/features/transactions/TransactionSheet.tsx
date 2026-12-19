@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
+import { Link } from 'react-router';
+import { encryptText, TooLongError } from '@contai/crypto';
 import { categorize, kindMatchesType, normalizeMerchant } from '@contai/categorization';
 import {
   formatBRL,
@@ -33,6 +35,7 @@ import {
   usePeople,
 } from '../planning/api';
 import { useCategorizer, useSaveTransaction, useSetDeleted } from './api';
+import { readNote, useNotesKey } from '../household/api';
 import { QUEUED_MESSAGE } from '../../sync/SyncProvider';
 import { sortForPicking } from './model';
 import styles from './Transactions.module.css';
@@ -119,6 +122,27 @@ function TransactionForm({
   const [plannedId, setPlannedId] = useState(transaction?.planned_item_id ?? '');
   const [notes, setNotes] = useState(transaction?.notes ?? '');
   const [submitted, setSubmitted] = useState(false);
+  const notesKey = useNotesKey();
+  const unlockedKey = notesKey.status === 'unlocked' ? notesKey.key : null;
+  // Observações cifradas: com a chave, decifra para editar; sem ela, o campo fica trancado e a
+  // observação existente é mantida como está.
+  const notesProtected = notesKey.status !== 'off';
+  const notesLocked = notesProtected && !unlockedKey;
+  const [baseNotes, setBaseNotes] = useState<string | null>(transaction?.notes ?? null);
+  const [notesError, setNotesError] = useState<string | null>(null);
+  const encryptedNote = transaction?.notes_enc ?? null;
+  useEffect(() => {
+    if (!unlockedKey || !encryptedNote) return;
+    let alive = true;
+    void readNote(unlockedKey, encryptedNote).then((text) => {
+      if (!alive || text === null) return;
+      setNotes(text);
+      setBaseNotes(text);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [unlockedKey, encryptedNote]);
 
   const usable = useMemo(
     () => sortForPicking((categories.data ?? []).filter((c) => kindMatchesType(c.kind, type))),
@@ -180,6 +204,25 @@ function TransactionForm({
     e.preventDefault();
     setSubmitted(true);
     if (amount <= 0 || !validDate) return;
+    setNotesError(null);
+    let notesEnc: string | null | undefined;
+    if (notesProtected) {
+      const text = notes.trim().slice(0, 500);
+      if (!unlockedKey || text === (baseNotes ?? '').trim()) {
+        notesEnc = encryptedNote;
+      } else {
+        try {
+          notesEnc = text ? await encryptText(unlockedKey, text) : null;
+        } catch (err) {
+          setNotesError(
+            err instanceof TooLongError
+              ? 'Observação longa demais para proteger. Encurte o texto.'
+              : 'Não foi possível proteger a observação.',
+          );
+          return;
+        }
+      }
+    }
     try {
       const result = await save.mutateAsync({
         base: transaction,
@@ -190,6 +233,7 @@ function TransactionForm({
         date,
         merchant,
         notes,
+        ...(notesEnc !== undefined ? { notesEnc } : {}),
         categoryId: type === 'transfer' ? null : categoryId,
         paymentMethod: payment || null,
         personId: personId || null,
@@ -354,12 +398,26 @@ function TransactionForm({
         />
       ) : null}
 
-      <TextField
-        label="Observação (opcional)"
-        value={notes}
-        maxLength={500}
-        onChange={(e) => setNotes(e.target.value)}
-      />
+      {notesLocked ? (
+        <p className={styles.lockedNote}>
+          <Lock size={14} aria-hidden="true" />
+          <span>
+            {encryptedNote ? 'Há uma observação protegida. ' : 'Observações protegidas. '}
+            <Link to="/domicilio">Desbloqueie neste aparelho</Link> para ver ou escrever.
+          </span>
+        </p>
+      ) : (
+        <TextField
+          label="Observação (opcional)"
+          hint={
+            notesProtected ? 'Protegida: cifrada neste aparelho antes de ser enviada.' : undefined
+          }
+          error={notesError}
+          value={notes}
+          maxLength={500}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      )}
 
       {save.isError ? (
         <Banner tone="negative">

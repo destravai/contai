@@ -248,6 +248,42 @@ describe('lançamentos', () => {
     }
   });
 
+  it('com a proteção ligada e desbloqueada, a observação vai cifrada', async () => {
+    const { generateHouseholdKey, decryptText } = await import('@contai/crypto');
+    const { keystore } = await import('../household/keystore');
+    const key = await generateHouseholdKey();
+    fake.db.household_crypto = [{ key_id: 'k1', check_value: 'v1.x' }];
+    await keystore.save('u1', 'h1', { keyId: 'k1', key });
+    const user = userEvent.setup();
+    renderAt('/lancamentos');
+    await user.click(await screen.findByRole('button', { name: 'Novo lançamento' }));
+    await user.type(screen.getByLabelText('Valor'), '1000');
+    await user.type(await screen.findByLabelText('Observação (opcional)'), 'Presente da vó');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(fake.calls.some((c) => c.table === 'transactions' && c.method === 'insert')).toBe(
+        true,
+      ),
+    );
+    const insert = fake.calls.find((c) => c.table === 'transactions' && c.method === 'insert')!
+      .args[0] as Record<string, unknown>;
+    expect(insert.notes).toBeNull();
+    expect(insert.notes_enc).toMatch(/^v1\./);
+    expect(await decryptText(key, insert.notes_enc as string)).toBe('Presente da vó');
+    await keystore.forget('u1', 'h1');
+  });
+
+  it('com a proteção ligada e trancada, o campo de observação fica bloqueado', async () => {
+    fake.db.household_crypto = [{ key_id: 'k1', check_value: 'v1.x' }];
+    const user = userEvent.setup();
+    renderAt('/lancamentos');
+    await user.click(await screen.findByRole('button', { name: 'Novo lançamento' }));
+    expect(
+      await screen.findByRole('link', { name: 'Desbloqueie neste aparelho' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Observação (opcional)')).not.toBeInTheDocument();
+  });
+
   it('sem valor não grava', async () => {
     const user = userEvent.setup();
     renderAt('/lancamentos');

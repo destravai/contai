@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './AuthProvider';
 import { SplashScreen } from '../welcome/SplashScreen';
+import { readPendingInvite } from '../household/pendingInvite';
 
 /** Rotas que exigem login. */
 export function RequireAuth() {
@@ -8,6 +9,8 @@ export function RequireAuth() {
   const location = useLocation();
   if (session === undefined) return <SplashScreen />;
   if (!session) return <Navigate to="/bem-vindo" replace state={{ from: location.pathname }} />;
+  // Convite aberto antes do login: retoma assim que a pessoa entra.
+  if (readPendingInvite()) return <Navigate to="/convite" replace />;
   return <Outlet />;
 }
 

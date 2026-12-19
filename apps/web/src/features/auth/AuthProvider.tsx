@@ -3,6 +3,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import { forgetUserCache } from '../../sync/persist';
 import { syncEngine } from '../../sync/SyncProvider';
+import { keystore } from '../household/keystore';
 
 interface AuthState {
   /** `undefined` enquanto a sessão salva ainda está sendo lida. */
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const userId = session?.user.id;
         if (userId) {
           await forgetUserCache(userId);
+          await keystore.forgetUser(userId);
           await syncEngine.discardAll().catch(() => undefined);
         }
         const { error } = await supabase.auth.signOut();

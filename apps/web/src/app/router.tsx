@@ -24,6 +24,8 @@ import { RulesPage } from '../features/transactions/RulesPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AlertsPage } from '../features/alerts/AlertsPage';
 import { ClosingPage } from '../features/closing/ClosingPage';
+import { HouseholdPage } from '../features/household/HouseholdPage';
+import { InvitePage } from '../features/household/InvitePage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -38,6 +40,8 @@ export const routes = [
     ],
   },
   { path: '/redefinir-senha', element: <ResetPasswordPage /> },
+  // Público: o link chega antes do login; a página guarda o convite e pede para entrar.
+  { path: '/convite', element: <InvitePage /> },
   {
     element: <RequireAuth />,
     children: [
@@ -63,6 +67,7 @@ export const routes = [
           { path: 'assistente', element: <AssistantPage /> },
           { path: 'metas', element: <GoalsPage /> },
           { path: 'simular', element: <SimulatePage /> },
+          { path: 'domicilio', element: <HouseholdPage /> },
         ],
       },
     ],

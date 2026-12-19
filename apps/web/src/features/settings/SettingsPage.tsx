@@ -12,6 +12,7 @@ import {
   Moon,
   RefreshCw,
   Sun,
+  Users,
   Wand2,
 } from 'lucide-react';
 import { Link } from 'react-router';
@@ -146,6 +147,12 @@ export function SettingsPage() {
         )}
         <p className={styles.muted}>Versão {__APP_VERSION__}</p>
       </Card>
+
+      <Link to="/domicilio" className={styles.linkRow}>
+        <Users size={18} aria-hidden="true" />
+        <span>Domicílio, pessoas e proteção das observações</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
 
       <Link to="/configuracoes/regras" className={styles.linkRow}>
         <Wand2 size={18} aria-hidden="true" />

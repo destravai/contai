@@ -110,6 +110,8 @@ export interface TransactionRow extends TransactionLiteRow {
   categorization_confidence: number | null;
   possible_duplicate_of: string | null;
   notes: string | null;
+  /** Observação cifrada no aparelho (proteção das observações ligada). */
+  notes_enc?: string | null;
   import_batch_id: string | null;
   created_at: string;
   /** Versão vista pelo usuário (para avisar edição concorrente ao sincronizar). */
@@ -120,7 +122,7 @@ export const TRANSACTION_COLUMNS =
   'id, type, amount_cents, category_id, occurred_on, occurred_at, occurred_at_precision, confirmation_status, ' +
   'deleted_at, planned_item_id, merchant_raw, merchant_normalized, description, payment_method, person_id, ' +
   'institution_id, ' +
-  'source, source_app, categorization_status, categorization_confidence, possible_duplicate_of, notes, ' +
+  'source, source_app, categorization_status, categorization_confidence, possible_duplicate_of, notes, notes_enc, ' +
   'import_batch_id, created_at, updated_at';
 
 export interface CategoryRuleRow {

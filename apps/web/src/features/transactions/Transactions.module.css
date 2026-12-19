@@ -521,3 +521,18 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.lockedNote {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-md, 12px);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.lockedNote svg {
+  flex: none;
+  margin-top: 2px;
+}

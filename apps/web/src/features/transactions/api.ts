@@ -236,6 +236,11 @@ export interface TransactionInput {
   date: LocalDate;
   merchant: string;
   notes: string;
+  /**
+   * Com a proteção das observações ligada: texto cifrado a gravar (ou `null`). Nesse modo a coluna
+   * `notes` em texto claro fica vazia.
+   */
+  notesEnc?: string | null;
   categoryId: string | null;
   paymentMethod: PaymentMethod | null;
   personId: string | null;
@@ -256,7 +261,9 @@ export function toTransactionRow(input: TransactionInput, now: Date = new Date()
     occurred_at_precision: isToday ? ('exact' as const) : ('date_only' as const),
     merchant_raw: merchant ? merchant.slice(0, 120) : null,
     merchant_normalized: normalizeMerchant(merchant),
-    notes: input.notes.trim() ? input.notes.trim().slice(0, 500) : null,
+    ...(input.notesEnc !== undefined
+      ? { notes: null, notes_enc: input.notesEnc }
+      : { notes: input.notes.trim() ? input.notes.trim().slice(0, 500) : null }),
     category_id: input.type === 'transfer' ? null : input.categoryId,
     payment_method: input.paymentMethod,
     person_id: input.personId,
@@ -281,6 +288,7 @@ function editableFields(t: TransactionRow): Record<string, unknown> {
     merchant_raw: t.merchant_raw,
     merchant_normalized: t.merchant_normalized,
     notes: t.notes,
+    notes_enc: t.notes_enc ?? null,
     category_id: t.category_id,
     payment_method: t.payment_method,
     person_id: t.person_id,

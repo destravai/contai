@@ -82,4 +82,24 @@ describe('buildSave', () => {
       },
     });
   });
+
+  it('com proteção, grava só o texto cifrado e apaga o texto claro', () => {
+    const r = buildSave(
+      input({ id: undefined, notes: 'segredo', notesEnc: 'v1.abc' }),
+      null,
+      'h1',
+      NOW,
+    );
+    expect(r).toMatchObject({ kind: 'create', row: { notes: null, notes_enc: 'v1.abc' } });
+  });
+
+  it('com proteção e observação igual, não reenvia nada', () => {
+    const r = buildSave(input({ notesEnc: 'v1.old' }), { ...base, notes_enc: 'v1.old' }, 'h1', NOW);
+    expect(r).toMatchObject({ patch: {} });
+  });
+
+  it('sem proteção não mexe em notes_enc', () => {
+    const r = buildSave(input({ notes: 'oi' }), base, 'h1', NOW);
+    expect(r).toEqual({ kind: 'update', id: 't1', patch: { notes: 'oi' } });
+  });
 });
