@@ -174,3 +174,39 @@ Implementação (Etapa 5, `packages/finance-engine/src/closing.ts`):
 - O job grava o fechamento de M−1 se ainda não existir (`source = 'job'`); o usuário pode refazer a qualquer
   momento (`source = 'user'`). A confirmação usa `confirm_closing_proposal`, aceita só categorias variáveis,
   e limite 0 remove o orçamento da categoria em M+1.
+
+## 4.8 Projeções (Etapa 9)
+
+### Sugestão de despesa fixa (`suggestRecurringFixed`)
+
+- Mesma regra de recorrência do fechamento: mesmo estabelecimento normalizado em ≥ 3 meses dos últimos 6,
+  com o total de cada mês a ± 10% da mediana.
+- Além disso: apareceu no mês atual ou no anterior; nenhum lançamento dele é de conta prevista; não foi
+  ignorado; o nome não coincide com uma despesa fixa cadastrada (comparação sem acento e pontuação).
+- Valor sugerido = média mensal; dia = mediana do primeiro lançamento de cada mês; categoria = a mais usada
+  (se não for de despesa fixa, cai em "Outros compromissos fixos").
+- Se a cobrança do mês atual já foi lançada, a despesa começa no mês seguinte, para não contar em dobro.
+- A sugestão só preenche o formulário; a despesa fixa existe depois que o usuário salva.
+
+### Metas de economia (`goalProgress`, `goalsFitPlan`)
+
+- Guardado = soma dos depósitos menos retiradas com data até hoje (nunca abaixo de zero).
+- Meses restantes = do mês atual ao mês do prazo, inclusive. Guardar por mês = falta ÷ meses restantes,
+  arredondado para cima ao centavo.
+- Ritmo: esperado até hoje = alvo × dias decorridos ÷ dias totais (início → prazo). "No ritmo" se guardado ≥
+  esperado; senão "abaixo do ritmo". Prazo passado sem concluir = "prazo vencido". Sem prazo = sem ritmo.
+- Encaixe: soma do "guardar por mês" das metas com prazo × sobra planejada do mês (renda prevista − fixas −
+  orçamento variável).
+
+### Simulação de compra (`simulatePurchase`)
+
+- A compra entra como gasto hipotético confirmado de hoje no mesmo `computeMonthSummary`; o "antes" e o
+  "depois" saem das mesmas fórmulas de §4.2. Nada é gravado.
+- Consequência das fórmulas: gasto dentro do orçamento restante de uma categoria variável não muda o
+  disponível (já estava comprometido), só o limite diário; o que passa do orçamento reduz o disponível.
+- Parcelas: divisão inteira; os centavos que sobram vão na primeira. Opção "primeira parcela no mês seguinte".
+- Meses seguintes: sobra planejada do mês atual − parcela (supõe que o plano se repete).
+- Resultado: "não cabe" se algum mês com parcela fica negativo; "aperta" se algum fica abaixo de 10% da renda
+  prevista; senão "cabe". Só vale para o mês atual.
+- O assistente usa a mesma função (`simular_compra`); o valor vem da pergunta da pessoa e volta no
+  resultado, então passa pela conferência de valores (§4.5.1).

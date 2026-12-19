@@ -198,8 +198,8 @@ Implementada na Etapa 8 (`packages/agent`, empacotado em `supabase/functions/age
 - **Ações da função:** `status` (chave configurada?), `chat` e `categorize`. Antes de chamar a IA:
   autenticação, validação da entrada e `consume_ai_quota()` (exige consentimento de IA e aplica o limite diário).
   Depois: `record_ai_tokens()` guarda só as contagens de tokens.
-- **Chat "Converse com seu dinheiro":** 5 ferramentas estritas — `resumo_do_mes`, `gastos_por_categoria`,
-  `buscar_lancamentos`, `contas_previstas`, `comparar_meses`. Todas calculam com o `finance-engine` e devolvem
+- **Chat "Converse com seu dinheiro":** 6 ferramentas estritas — `resumo_do_mes`, `gastos_por_categoria`,
+  `buscar_lancamentos`, `contas_previstas`, `comparar_meses` e `simular_compra` (Etapa 9). Todas calculam com o `finance-engine` e devolvem
   cada valor como `{centavos, texto}` já formatado; o modelo só redige e é instruído a copiar o `texto`.
   No máximo 8 rodadas de ferramentas; histórico enviado: as últimas 10 mensagens que o próprio app mantém em
   memória.

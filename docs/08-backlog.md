@@ -115,10 +115,22 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - Sugestão de categoria nunca é aplicada sem o clique do usuário.
 - Falta: o usuário cadastrar `ANTHROPIC_API_KEY` nos secrets das Edge Functions; teste com login real.
 
-### Etapa 9 — Projeções avançadas e evolução
+### Etapa 9 — Projeções ✅
 
-- Recorrências detectadas automaticamente, metas de economia, simulação de compra, comparação multi-mês,
-  multiusuário no mesmo domicílio, cifragem de campos livres.
+- Entregue: sugestões de despesa fixa a partir de gastos recorrentes (Planejamento → Fixas), metas de economia
+  (`/metas`), simulação de compra à vista ou parcelada (`/simular`) e a ferramenta `simular_compra` no
+  assistente; migração 13; testes do motor, pgTAP e de tela. Regras em 04 §4.8.
+- Decisões tomadas na implementação:
+  - A simulação reaproveita o motor do mês com um gasto hipotético, em vez de fórmulas novas.
+  - Meses seguintes usam a sobra planejada do mês atual (o previsto de meses futuros ainda não existe no banco).
+  - Depósitos em metas ficam fora das transações (o app não move dinheiro nem lê saldo de banco).
+  - Metas e sugestões exigem conexão (não entram na fila offline).
+- Comparação multi-mês já existia (painel e `comparar_meses`).
+
+### Etapa 10 — Domicílio compartilhado e cifragem
+
+- Convidar outra pessoa para o mesmo domicílio (papéis, convite por link, saída do domicílio).
+- Cifragem de campos livres (`notes`, `description`) com Vault/pgsodium.
 
 ## Dependências externas a resolver
 

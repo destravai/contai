@@ -162,6 +162,17 @@ Funções de IA (Etapa 8):
 | `consume_ai_quota() → int`         | Usada pela Edge Function antes de cada chamada: erro `ai_consent_required` sem consentimento, `ai_quota_exceeded` acima do limite; devolve o restante. |
 | `record_ai_tokens(input, output)`  | Soma as contagens de tokens do dia (valores limitados).                                                                                                |
 
+### Metas e recorrências (Etapa 9)
+
+| Tabela                  | Campos principais                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `savings_goals`         | `household_id`, `name`, `target_cents` (> 0), `target_date` (opcional, ≥ `started_on`), `started_on`, `archived_at` — depois de criada, só nome, alvo, prazo e arquivamento mudam |
+| `goal_contributions`    | `household_id`, `goal_id` (chave composta com o domicílio da meta), `amount_cents` (≠ 0; negativo = retirada), `occurred_on`, `note`, `created_by`                                |
+| `recurrence_dismissals` | `household_id`, `merchant` — recorrências que o usuário mandou não sugerir de novo                                                                                                |
+
+Todas com a política padrão do domicílio. Depósitos em metas não são transações: não entram em
+receitas nem despesas do mês.
+
 ## 3.3 Retenção e exclusão
 
 - `captures`: metadados por 180 dias; texto bruto **nunca** chega ao servidor (fica no dispositivo, cifrado, por no máximo 72 h para reprocessamento — doc 06).

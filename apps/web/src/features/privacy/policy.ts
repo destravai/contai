@@ -2,14 +2,14 @@
  * Política de privacidade — RASCUNHO, pendente de revisão jurídica.
  * Fonte única do texto exibido em /privacidade.
  */
-export const POLICY_VERSION = '2026-12-rascunho-2';
+export const POLICY_VERSION = '2026-12-rascunho-3';
 
 export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
     title: 'O que coletamos',
     items: [
       'Dados de conta: nome, e-mail e senha (guardada pelo provedor de autenticação, nunca em texto puro).',
-      'Dados que você informa: idade, composição familiar, receitas, despesas, orçamentos e lançamentos.',
+      'Dados que você informa: idade, composição familiar, receitas, despesas, orçamentos, lançamentos e metas de economia (valores que você registra como guardados).',
       'Dados técnicos mínimos para o app funcionar e ficar seguro (ex.: sessão de login).',
     ],
   },
