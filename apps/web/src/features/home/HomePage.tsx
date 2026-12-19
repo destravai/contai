@@ -113,6 +113,12 @@ function MonthOverview() {
           <Link to="/assistente" className={styles.more}>
             Perguntar ao assistente <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          <Link to="/simular" className={styles.more}>
+            Simular uma compra <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <Link to="/metas" className={styles.more}>
+            Metas de economia <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </Card>
 

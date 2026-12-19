@@ -1,0 +1,207 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 720px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-inline-end: var(--bell-clear, 0px);
+}
+.header h1 {
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.section h2 {
+  margin: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sugestões de despesa fixa (aba Fixas) */
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+  padding: var(--sp-4);
+  border: 1px dashed var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+.suggestions h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-body);
+}
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--c-border);
+}
+.suggestionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.suggestionText small {
+  color: var(--c-text-2);
+}
+.suggestionActions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Metas */
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.goalHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.goalHead h2 {
+  margin: 0;
+  font-size: var(--fs-h3, 1.125rem);
+}
+.goalNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
+}
+.status {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.statusPositive {
+  color: var(--c-positive);
+}
+.statusWarning {
+  color: var(--c-warning);
+}
+.statusNegative {
+  color: var(--c-negative);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+.history li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  border-top: 1px solid var(--c-border);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.formActions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+/* Simulação */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.table th,
+.table td {
+  padding: var(--sp-2) var(--sp-1);
+  border-top: 1px solid var(--c-border);
+  text-align: right;
+}
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+.table thead th {
+  border-top: none;
+  color: var(--c-text-2);
+  font-weight: 600;
+}
+.negative {
+  color: var(--c-negative);
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--sp-1) var(--sp-3);
+  align-items: baseline;
+  font-size: var(--fs-small);
+}
+.compare dt {
+  color: var(--c-text-2);
+}
+.compare dd {
+  margin: 0;
+  text-align: right;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+}
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-brand-500);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  cursor: pointer;
+}

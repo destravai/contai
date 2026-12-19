@@ -5,6 +5,8 @@ import {
   Download,
   Lock,
   MessageCircleQuestion,
+  PiggyBank,
+  Calculator,
   LogOut,
   Monitor,
   Moon,
@@ -154,6 +156,18 @@ export function SettingsPage() {
       <Link to="/privacidade" className={styles.linkRow}>
         <Lock size={18} aria-hidden="true" />
         <span>Privacidade e permissões</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+
+      <Link to="/metas" className={styles.linkRow}>
+        <PiggyBank size={18} aria-hidden="true" />
+        <span>Metas de economia</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+
+      <Link to="/simular" className={styles.linkRow}>
+        <Calculator size={18} aria-hidden="true" />
+        <span>Simular compra</span>
         <ChevronRight size={18} aria-hidden="true" />
       </Link>
 

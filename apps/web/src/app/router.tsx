@@ -14,6 +14,8 @@ import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import { SyncCenterPage } from '../features/sync/SyncCenterPage';
 import { ConnectedAppsPage } from '../features/capture/ConnectedAppsPage';
 import { CaptureReviewPage } from '../features/capture/CaptureReviewPage';
+import { GoalsPage } from '../features/projections/GoalsPage';
+import { SimulatePage } from '../features/projections/SimulatePage';
 import { AssistantPage } from '../features/assistant/AssistantPage';
 import { TransactionsPage } from '../features/transactions/TransactionsPage';
 import { ReviewPage } from '../features/transactions/ReviewPage';
@@ -59,6 +61,8 @@ export const routes = [
           { path: 'captura', element: <ConnectedAppsPage /> },
           { path: 'capturas', element: <CaptureReviewPage /> },
           { path: 'assistente', element: <AssistantPage /> },
+          { path: 'metas', element: <GoalsPage /> },
+          { path: 'simular', element: <SimulatePage /> },
         ],
       },
     ],

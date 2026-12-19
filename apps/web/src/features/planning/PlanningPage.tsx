@@ -47,6 +47,8 @@ import {
   type IncomeInput,
 } from './api';
 import { usePendingFor } from '../../sync/SyncProvider';
+import { RecurringSuggestions, type FixedDraft } from '../projections/RecurringSuggestions';
+import { useDismissRecurrence } from '../projections/api';
 import styles from './Planning.module.css';
 
 const TABS = [
@@ -576,7 +578,8 @@ function FixedTab() {
   const { data: fixed, isLoading, error } = useFixedExpenses();
   const { data: categories } = useCategories();
   const planned = usePlannedBySource();
-  const [editing, setEditing] = useState<FixedExpenseRow | 'new' | null>(null);
+  const [editing, setEditing] = useState<FixedExpenseRow | 'new' | FixedDraft | null>(null);
+  const dismiss = useDismissRecurrence();
 
   if (error) return <Banner tone="negative">Não foi possível carregar as despesas fixas.</Banner>;
   if (isLoading || !fixed || !categories) return <p aria-busy="true">Carregando…</p>;
@@ -652,7 +655,16 @@ function FixedTab() {
         <span>Fixas previstas neste mês</span>
         <Money cents={monthTotal} />
       </div>
-      <FixedSheet value={editing} categories={fixedCats} onClose={() => setEditing(null)} />
+      <RecurringSuggestions fixedCategories={fixedCats} onUse={setEditing} />
+      <FixedSheet
+        value={editing}
+        categories={fixedCats}
+        onClose={() => setEditing(null)}
+        onSaved={(v) => {
+          // Salva a partir de uma sugestão: não sugerir o mesmo estabelecimento de novo.
+          if (v && typeof v === 'object' && 'draft' in v) dismiss.mutate(v.merchant);
+        }}
+      />
     </Card>
   );
 }
@@ -661,10 +673,12 @@ function FixedSheet({
   value,
   categories,
   onClose,
+  onSaved,
 }: {
-  value: FixedExpenseRow | 'new' | null;
+  value: FixedExpenseRow | 'new' | FixedDraft | null;
   categories: CategoryRow[];
   onClose: () => void;
+  onSaved?: (value: FixedExpenseRow | 'new' | FixedDraft | null) => void;
 }) {
   const save = useSaveFixed();
   const remove = useDeleteSource('fixed_expenses');
@@ -685,6 +699,8 @@ function FixedSheet({
         payment_method: null,
         starts_on: `${monthOf(today())}-01`,
       });
+    } else if (value && 'draft' in value) {
+      setForm(value.draft);
     } else if (value) {
       const { active: _a, ...rest } = value;
       setForm(rest);
@@ -701,11 +717,19 @@ function FixedSheet({
     e.preventDefault();
     if (!form || !valid) return;
     await save.mutateAsync({ ...form, name: form.name.trim() });
+    onSaved?.(value);
     onClose();
   }
 
+  const isNew = value === 'new' || (value !== null && 'draft' in value);
+
   async function del() {
-    if (value && value !== 'new' && window.confirm(`Excluir a despesa "${value.name}"?`)) {
+    if (
+      value &&
+      value !== 'new' &&
+      !('draft' in value) &&
+      window.confirm(`Excluir a despesa "${value.name}"?`)
+    ) {
       await remove.mutateAsync(value.id);
       onClose();
     }
@@ -715,10 +739,16 @@ function FixedSheet({
     <Sheet
       open={value !== null}
       onClose={onClose}
-      title={value === 'new' ? 'Nova despesa fixa' : 'Editar despesa fixa'}
+      title={isNew ? 'Nova despesa fixa' : 'Editar despesa fixa'}
     >
       {form ? (
         <form className={styles.form} onSubmit={submit}>
+          {value && typeof value === 'object' && 'draft' in value ? (
+            <Banner tone="info">
+              Preenchido com base em {value.merchant}. Confira os dados antes de salvar.
+              {value.note ? ` ${value.note}` : ''}
+            </Banner>
+          ) : null}
           <TextField
             label="Nome"
             placeholder="Ex.: Aluguel, escola"
@@ -798,7 +828,7 @@ function FixedSheet({
           ) : null}
           {save.isError || remove.isError ? <Banner tone="negative">{errorText}</Banner> : null}
           <div className={styles.formActions}>
-            {value !== 'new' ? (
+            {!isNew ? (
               <Button variant="danger" onClick={() => void del()} loading={remove.isPending}>
                 Excluir
               </Button>
