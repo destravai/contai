@@ -11,7 +11,7 @@ Captura autorizada de notificações financeiras via módulo nativo Android mín
 > calculam pelo motor financeiro, conferência automática dos valores, sugestão de categoria confirmada pelo
 > usuário, consentimento e limite diário); falta cadastrar a chave da Claude API nos secrets do Supabase.
 > **Etapa 7 — Captura de notificações no Android** com código pronto; falta testar e calibrar num aparelho real.
-> Fase A (MVP PWA) completa.
+> Fase A (MVP PWA) completa. Próxima: Etapa 12 — Preparação para lançamento.
 > Ver [backlog](docs/08-backlog.md).
 
 ## Desenvolvimento

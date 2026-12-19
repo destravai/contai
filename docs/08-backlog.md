@@ -155,6 +155,83 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
     também. A única dona precisa passar a posse antes.
   - Observações protegidas saem abertas na exportação só se a chave estiver no aparelho; senão vão cifradas.
 
+## Fase D — Lançamento
+
+### Etapa 12 — Preparação para lançamento
+
+Objetivo: publicar o PWA num endereço definitivo, com segurança de produção, cadastro com aceite da política,
+e-mails de acesso em pt-BR e meios de saber quando algo quebra, antes de convidar pessoas de fora.
+
+Ponto de partida (levantado em 19/12/2026):
+
+- Não há configuração de hospedagem. O build publica os _source maps_ junto.
+- A CSP prometida em 07 §7.5 ainda não existe.
+- A Edge Function `agent` responde a qualquer origem (`Access-Control-Allow-Origin: *`).
+- O Supabase Auth ainda aponta para `127.0.0.1` e usa o envio de e-mail padrão, que tem limite baixo e texto
+  em inglês.
+- O cadastro não mostra nem registra o aceite da política, apesar de o escopo `terms` existir em `consents`.
+- A política só abre depois do login.
+- Não há registro de erros do app nem monitoramento de disponibilidade.
+
+Entregas:
+
+1. **Publicação do PWA**
+   - `netlify.toml` com build do workspace, rota única (`/* → /index.html 200`) e cache longo e imutável para
+     `assets/`.
+   - `sw.js` e `manifest` sem cache, para atualizações chegarem na hora.
+   - As variáveis públicas (`VITE_SUPABASE_URL`, chave publicável, VAPID público) ficam no painel da hospedagem.
+   - _Deploy previews_ por branch. Domínio próprio é opcional; até lá, o subdomínio da hospedagem.
+2. **Segurança do front e das funções**
+   - Cabeçalhos:
+     - CSP sem `unsafe-eval` e sem `unsafe-inline` em scripts;
+     - `connect-src` só para o Supabase (https e wss) e os serviços de push;
+     - `frame-ancestors 'none'`;
+     - HSTS, `X-Content-Type-Options`, `Referrer-Policy: no-referrer` e `Permissions-Policy` mínima.
+   - Teste automatizado que lê o `netlify.toml` e confere as diretivas.
+   - _Source maps_ gerados mas não publicados.
+   - Funções `agent` e `daily-check`: origens permitidas por variável (`ALLOWED_ORIGINS`), com testes.
+3. **Cadastro, termos e política**
+   - `/privacidade` e `/termos` abertas sem login.
+   - Rascunho dos Termos de uso, para revisão jurídica.
+   - No cadastro, uma caixa "Li e aceito" com links. O aceite é gravado em `consents` (`terms` + versão) no
+     primeiro acesso.
+   - Quando a versão da política mudar, o app pede um novo aceite antes de continuar.
+4. **E-mails de acesso**
+   - Modelos em pt-BR versionados em `supabase/templates/`: confirmação de cadastro, redefinição de senha,
+     troca de e-mail e convite. Visual do design system, sem dados financeiros.
+   - SMTP próprio (ex.: Resend com domínio verificado). URL do site e redirecionamentos de produção no
+     Supabase Auth.
+   - Revisão dos limites de envio e da proteção contra senhas vazadas.
+5. **Erros e disponibilidade**
+   - Registro de erros do próprio app, sem terceiros:
+     - tabela `client_errors` gravada por RPC com limite por usuário;
+     - só tipo, mensagem saneada (sem números, e-mails ou textos digitados), rota, versão e navegador;
+     - retenção de 30 dias, com testes do saneamento.
+   - Endpoint de saúde nas Edge Functions.
+   - Monitor de disponibilidade do site e das funções (ex.: UptimeRobot), com alerta por e-mail.
+   - Conferir se o agendamento diário (`pg_cron`) roda no projeto remoto.
+6. **Qualidade antes de convidar pessoas**
+   - Lighthouse (PWA, desempenho e acessibilidade) e axe nas telas principais, com correções.
+   - Roteiro de teste manual em `docs/09-roteiro-de-testes.md`: duas contas, convite, proteção das observações,
+     modo avião, exportação e exclusão de conta.
+   - Teste de fumaça (Playwright) contra o _deploy preview_ com uma conta de teste dedicada.
+7. **Versão e entrega**
+   - Versão e commit visíveis em Ajustes. `CHANGELOG.md` desde a Etapa 1.
+   - Marca `v0.1.0`. PR para `main` só quando você pedir.
+
+Fica para depois:
+
+- Domínio próprio e loja de apps.
+- Planos pagos e cópias de segurança contínuas (PITR) do Supabase. É decisão de custo; fica registrada em 07.
+
+Decisões que dependem de você:
+
+- Hospedagem: Netlify é a recomendada, e há conector disponível.
+- Domínio: próprio ou subdomínio da hospedagem por enquanto.
+- Provedor de SMTP e domínio remetente.
+- Registro de erros: próprio, como proposto, ou serviço externo com filtro de dados.
+- Monitor de disponibilidade.
+
 ## Dependências externas a resolver
 
 | Item                                                            | Quem                   | Quando                     |
@@ -165,3 +242,6 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 | Celular Android físico com os 3 apps para calibração            | usuário                | Etapa 7                    |
 | Conta Google Play Console (opcional)                            | usuário                | Etapa 7                    |
 | Revisão jurídica da política de privacidade                     | usuário                | antes de usuários externos |
+| Revisão jurídica dos Termos de uso                              | usuário                | Etapa 12                   |
+| URL do site e redirecionamentos no Supabase Auth                | usuário                | Etapa 12                   |
+| SMTP próprio (ex.: Resend) com domínio remetente verificado     | usuário                | Etapa 12                   |
