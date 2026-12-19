@@ -101,6 +101,7 @@ contai/
 │  │  │  │  ├─ connected-apps/
 │  │  │  │  ├─ sync-center/
 │  │  │  │  ├─ household/         # pessoas, convites, proteção das observações (Etapa 10)
+│  │  │  │  ├─ privacy/           # política, exportação JSON/CSV e exclusão da conta (Etapa 11)
 │  │  │  │  └─ settings/
 │  │  │  ├─ lib/                   # supabase client, formatadores, hooks genéricos
 │  │  │  ├─ sync/                  # fila offline (Dexie), reconciliação

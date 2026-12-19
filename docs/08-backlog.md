@@ -141,11 +141,19 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - Dois papéis (dono e membro). Papel "só leitura" ficou de fora: exigiria esconder edição em todas as telas.
   - A chave das observações viaja embrulhada pelo segredo do link (fragmento `#`, nunca enviado ao servidor).
 
-### Etapa 11 — Direitos do titular (LGPD)
+### Etapa 11 — Direitos do titular (LGPD) ✅
 
-- Exportar todos os dados do domicílio (JSON/CSV) pelo app.
-- Excluir a conta pelo app (`delete_my_account`), apagando o domicílio quando a pessoa for a única nele.
-- Excluir dados por origem (`purge_source`) na tela de captura.
+- Entregue: em Privacidade › Seus dados, exportação completa (JSON) e planilha de lançamentos (CSV pt-BR:
+  `;`, vírgula decimal, DD/MM/AAAA, proteção contra fórmulas), geradas no aparelho; exclusão da conta com frase
+  de confirmação, limpando o aparelho em seguida; em Captura de notificações, "Apagar dados da captura" por app
+  ou de todos. Migração 15 (`export_my_data`, `purge_capture_data`, `delete_my_account`), testes pgTAP, de
+  funções puras e de tela.
+- Decisões tomadas na implementação:
+  - A limpeza da captura vale só para os aparelhos da própria pessoa; num domicílio compartilhado, cada um
+    apaga o que coletou.
+  - Excluir a conta num domicílio compartilhado não apaga os dados do domicílio: eles são das outras pessoas
+    também. A única dona precisa passar a posse antes.
+  - Observações protegidas saem abertas na exportação só se a chave estiver no aparelho; senão vão cifradas.
 
 ## Dependências externas a resolver
 

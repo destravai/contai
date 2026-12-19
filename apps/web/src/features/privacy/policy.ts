@@ -2,7 +2,7 @@
  * Política de privacidade — RASCUNHO, pendente de revisão jurídica.
  * Fonte única do texto exibido em /privacidade.
  */
-export const POLICY_VERSION = '2026-12-rascunho-4';
+export const POLICY_VERSION = '2026-12-rascunho-5';
 
 export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
   {
@@ -76,7 +76,10 @@ export const POLICY_SECTIONS: { title: string; items: string[] }[] = [
     title: 'Seus direitos (LGPD)',
     items: [
       'Você pode ver e corrigir seus dados a qualquer momento no próprio app.',
-      'Exportação dos dados e exclusão completa da conta pelo app estão em desenvolvimento; até lá, solicite pelo canal de suporte.',
+      'Exportar: em Privacidade › Seus dados, baixe tudo o que o domicílio guarda (JSON) ou só os lançamentos em planilha (CSV). O arquivo é gerado no seu aparelho.',
+      'Apagar por origem: em Captura de notificações, apague as capturas de um app (ou de todos) e os lançamentos criados a partir delas.',
+      'Excluir a conta: em Privacidade › Seus dados. Seus dados pessoais são apagados na hora; se você estava só no domicílio, os dados financeiros dele também. Num domicílio compartilhado, os dados continuam com as outras pessoas, sem o seu nome nos lançamentos.',
+      'Cópias de segurança do provedor do banco de dados podem guardar dados excluídos por até alguns dias, até serem substituídas.',
     ],
   },
 ];

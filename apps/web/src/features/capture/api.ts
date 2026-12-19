@@ -305,3 +305,40 @@ export function useDiscardCapture() {
     onSettled: () => qc.invalidateQueries({ queryKey: [NATIVE_KEY] }),
   });
 }
+
+export interface PurgeResult {
+  capturas: number;
+  lancamentos: number;
+  /** Capturas ainda não enviadas, apagadas do armazenamento do Android. */
+  noAparelho: number;
+}
+
+/**
+ * Apaga os dados da captura dos aparelhos da própria pessoa: o registro das capturas no servidor,
+ * os lançamentos criados a partir delas (os confirmados ficam, se pedido) e, no Android, as
+ * capturas que ainda esperam revisão.
+ */
+export function usePurgeCaptureData() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { packageName: string | null; keepConfirmed: boolean }) => {
+      const server = await must<{ capturas: number; lancamentos: number }>(
+        supabase.rpc('purge_capture_data', {
+          p_package: v.packageName,
+          p_keep_confirmed: v.keepConfirmed,
+        }),
+      );
+      let noAparelho = 0;
+      if (isCaptureAvailable()) {
+        const { captures } = await NotificationCapture.listCaptures();
+        const ids = captures
+          .filter((c) => v.packageName === null || c.packageName === v.packageName)
+          .map((c) => c.id);
+        if (ids.length > 0)
+          noAparelho = (await NotificationCapture.removeCaptures({ ids })).removed;
+      }
+      return { ...server, noAparelho } satisfies PurgeResult;
+    },
+    onSettled: () => qc.invalidateQueries(),
+  });
+}

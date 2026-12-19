@@ -200,12 +200,24 @@ inscrições de push passam para o novo domicílio.
 ## 3.3 Retenção e exclusão
 
 - `captures`: metadados por 180 dias; texto bruto **nunca** chega ao servidor (fica no dispositivo, cifrado, por no máximo 72 h para reprocessamento — doc 06).
-- "Excluir dados de uma origem": função `purge_source(household, package_name)` remove `captures` e as
-  transações com `source='capture' and source_app=...` (com confirmação e opção de manter as já confirmadas).
-- "Excluir minha conta": função `delete_my_account()` apaga todos os dados do domicílio e o usuário do Auth.
+- "Apagar dados da captura" (Etapa 11): `purge_capture_data(p_package text default null, p_keep_confirmed
+boolean default true)` apaga as `captures` dos **aparelhos da própria pessoa** (de um app ou de todos) e as
+  transações `source='capture'` ligadas a elas; com `p_keep_confirmed`, as já confirmadas ficam. Devolve
+  `{capturas, lancamentos}`. Capturas de aparelhos de outras pessoas do domicílio não são tocadas. No Android, o
+  app também apaga as capturas ainda guardadas no aparelho.
+- "Exportar meus dados": `export_my_data()` (security invoker — a RLS decide o que entra) devolve um JSON
+  `contai-exportacao-v1` com todas as tabelas do domicílio, as categorias padrão, as instituições usadas e os
+  dados só da pessoa (perfil, aparelhos, apps conectados, consentimentos, uso da IA, inscrições de push sem
+  endereço nem chaves). Ficam de fora segredos técnicos: `member_keys`, `household_invites` e as chaves de push.
+  O CSV de lançamentos é montado no aparelho a partir desse JSON.
+- "Excluir minha conta": `delete_my_account()`. Se a pessoa é a única dona e há outras pessoas, recusa com
+  `last_owner`. Se está sozinha, apaga o domicílio inteiro. Depois apaga o usuário do Auth; perfil, vínculo,
+  aparelhos, consentimentos, push, uso de IA e cópia da chave caem em cascata, e os lançamentos que registrou
+  num domicílio compartilhado ficam sem autor (`created_by` nulo).
 
 ## 3.4 Testes do banco
 
 `supabase/tests/*.sql` com pgTAP: para cada tabela, um usuário A não lê/escreve linhas do usuário B;
 `connected_apps` revogado impede ingestão; `ensure_month` é idempotente; convites são de uso único e só donos
-convidam, removem ou mudam papéis; observação em texto claro é recusada com a proteção ligada.
+convidam, removem ou mudam papéis; observação em texto claro é recusada com a proteção ligada; exportação, limpeza da captura e exclusão da
+conta respeitam o domicílio e os aparelhos de cada pessoa.

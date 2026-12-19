@@ -170,7 +170,7 @@ describe('captura no app Android', () => {
       p_app_version: '0.7.0',
     });
 
-    const toggle = screen.getByRole('checkbox');
+    const toggle = screen.getByRole('checkbox', { name: 'Desligado' });
     expect(toggle).not.toBeChecked();
     await waitFor(() => expect(toggle).toBeEnabled());
     await user.click(toggle);

@@ -17,6 +17,7 @@ import {
   type SupportedAppRow,
 } from './api';
 import { appName } from './model';
+import { PurgeCaptureCard } from './PurgeCaptureCard';
 import styles from './Capture.module.css';
 
 const STATUS_LABEL: Record<SupportedAppRow['status'], string> = {
@@ -130,6 +131,8 @@ function DeviceList({ devices, currentId }: { devices: DeviceRow[]; currentId: s
 function BrowserView() {
   const catalog = useSupportedApps();
   const devices = useDevices();
+  // O servidor só apaga capturas dos aparelhos da própria pessoa.
+  const hasDevice = (devices.data ?? []).length > 0;
   return (
     <>
       <Banner tone="warning">
@@ -161,6 +164,7 @@ function BrowserView() {
         {devices.isPending ? <p className={styles.muted}>Carregando…</p> : null}
         {devices.data ? <DeviceList devices={devices.data} currentId={null} /> : null}
       </Card>
+      {hasDevice && catalog.data ? <PurgeCaptureCard apps={catalog.data} /> : null}
     </>
   );
 }
@@ -314,6 +318,8 @@ function NativeView() {
           )}
         </div>
       </Card>
+
+      {catalog.data ? <PurgeCaptureCard apps={catalog.data} /> : null}
 
       <Card className={styles.section}>
         <h2 className={styles.cardTitle}>

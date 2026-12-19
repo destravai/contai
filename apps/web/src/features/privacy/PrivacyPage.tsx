@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react';
 import { Banner, Card } from '../../design-system';
 import { POLICY_SECTIONS, POLICY_VERSION } from './policy';
+import { DeleteAccountCard, ExportCard } from './DataRightsCards';
 
 export function PrivacyPage() {
   return (
@@ -34,6 +35,11 @@ export function PrivacyPage() {
           </ul>
         </Card>
       ))}
+      <h2 id="seus-dados" style={{ marginTop: 'var(--sp-3)' }}>
+        Seus dados
+      </h2>
+      <ExportCard />
+      <DeleteAccountCard />
     </div>
   );
 }

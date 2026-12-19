@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Banner, Button, TextField } from '../../design-system';
 import { supabase } from '../../lib/supabase';
 import { authErrorMessage, validateEmail } from '../../lib/auth-errors';
@@ -11,6 +11,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [params] = useSearchParams();
+  const accountDeleted = params.get('conta') === 'excluida';
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -31,6 +33,11 @@ export function LoginPage() {
   return (
     <AuthLayout title="Entrar" subtitle="Que bom te ver de novo.">
       <form className={styles.form} onSubmit={onSubmit} noValidate>
+        {accountDeleted && !error ? (
+          <Banner tone="positive">
+            Sua conta foi excluída e os dados deste aparelho foram apagados.
+          </Banner>
+        ) : null}
         {error ? <Banner tone="negative">{error}</Banner> : null}
         <TextField
           label="E-mail"

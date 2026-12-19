@@ -7,7 +7,9 @@
   publicidade baseada nos dados.
 - Minimização: não pedimos CPF, senha bancária, número de conta/cartão, nem acesso a internet banking.
   Sem scraping. Sem Open Finance no MVP.
-- Direitos do titular dentro do app: ver, exportar (JSON/CSV), corrigir, excluir por origem, excluir conta.
+- Direitos do titular dentro do app (Etapa 11): ver, exportar (JSON completo ou CSV de lançamentos, gerados no
+  aparelho), corrigir, apagar dados da captura por app e excluir a conta. A exclusão é imediata no banco;
+  cópias de segurança do provedor podem guardar os dados por alguns dias até serem substituídas.
 
 ## 7.2 Jornada de consentimento da captura
 
@@ -17,7 +19,7 @@
    - **O que não** fazemos: ler mensagens, conversas, e-mails, notificações de outros apps; pedir senha; acessar seu banco.
    - **Onde** fica: o texto da notificação é lido e interpretado no seu celular; ao servidor vão só os campos extraídos.
    - **Como desligar:** aqui em Aplicativos conectados ou nas configurações do Android, a qualquer momento.
-   - **Como apagar:** "Excluir dados desta origem" remove o que foi coletado.
+   - **Como apagar:** "Apagar dados da captura" remove o que foi coletado (por app ou de todos).
 2. Seleção individual (todos desmarcados).
 3. Botão "Abrir configurações do Android" → concessão do sistema (+ passo de configurações restritas, se necessário).
 4. Confirmação do estado real (`getListenerPermissionStatus`) — a UI nunca afirma "ativo" sem verificar.
