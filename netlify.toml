@@ -10,6 +10,9 @@
   VITE_SUPABASE_URL = "https://idbnwmoyvtfkvtugolfr.supabase.co"
   VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LB8YrIZ22M7KV4lhhdcOWQ_kRd-Z62v"
   VITE_VAPID_PUBLIC_KEY = "BPL9WpdsEa1L-D5Iv-JahhpjZGCllIdZqC6gq8gtfYS1TASjiz34je24GnHjAEeviEZWBxT0MhnOVMvrAK4Hn0w"
+  # As três acima são públicas por natureza e vão no JavaScript do app; o verificador de segredos do
+  # Netlify ignora só estas chaves (segue ativo para todo o resto).
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY,VITE_VAPID_PUBLIC_KEY"
 
 # Rotas do app (React Router): qualquer caminho sem arquivo abre o index.html.
 [[redirects]]

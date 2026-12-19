@@ -88,3 +88,12 @@ no app. Ainda são rascunhos: revisão jurídica obrigatória antes de abrir par
 | Supabase › Authentication › Senhas  | Proteção contra senhas vazadas e tamanho mínimo de 8                                                                            |
 | Supabase › Edge Functions › Secrets | `ALLOWED_ORIGINS` = endereço do site e `https://localhost` (app Android). A `ANTHROPIC_API_KEY` também fica aqui                |
 | Monitor (ex.: UptimeRobot)          | `GET` no site e nas funções `agent` e `daily-check`, com alerta por e-mail                                                      |
+
+Valores escolhidos (dezembro/2026):
+
+- Endereço do app: `https://app.contaiapp.online` (domínio na GoDaddy, registro `CNAME app` apontando para o
+  site do Netlify).
+- E-mails do login: Resend, região São Paulo, remetente `ContAI <nao-responda@contaiapp.online>`. SMTP
+  `smtp.resend.com`, porta 465, usuário `resend`; a senha é uma chave de API do Resend, colada direto no
+  painel do Supabase, nunca no repositório nem em conversa.
+- `ALLOWED_ORIGINS` = `https://app.contaiapp.online,https://localhost`.

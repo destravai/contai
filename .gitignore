@@ -11,3 +11,6 @@ supabase/.branches/
 playwright-report/
 test-results/
 .DS_Store
+
+# Netlify CLI (vínculo local do site)
+.netlify
