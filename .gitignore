@@ -6,11 +6,12 @@ coverage/
 .env
 .env.*
 !.env.example
+!apps/web/.env.production
 supabase/.temp/
 supabase/.branches/
 playwright-report/
 test-results/
 .DS_Store
 
-# Netlify CLI (vínculo local do site)
-.netlify
+# Vercel CLI (vínculo local do projeto)
+.vercel

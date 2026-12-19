@@ -74,10 +74,10 @@ describe('origens permitidas (CORS)', () => {
   });
 
   it('com lista, só ecoa origens da lista', () => {
-    const allowed = 'https://contai.netlify.app, https://localhost/';
-    expect(corsHeaders('https://contai.netlify.app', allowed)['Access-Control-Allow-Origin']).toBe(
-      'https://contai.netlify.app',
-    );
+    const allowed = 'https://app.contaiapp.online, https://localhost/';
+    expect(
+      corsHeaders('https://app.contaiapp.online', allowed)['Access-Control-Allow-Origin'],
+    ).toBe('https://app.contaiapp.online');
     expect(corsHeaders('https://localhost', allowed)['Access-Control-Allow-Origin']).toBe(
       'https://localhost',
     );
@@ -90,17 +90,17 @@ describe('origens permitidas (CORS)', () => {
   it('a resposta leva os cabeçalhos da origem de cada requisição', async () => {
     const { db } = fakeDb();
     const d = deps(db, null);
-    d.env.ALLOWED_ORIGINS = 'https://contai.netlify.app';
+    d.env.ALLOWED_ORIGINS = 'https://app.contaiapp.online';
     const ok = await handleAgent(
       new Request('https://x', {
         method: 'GET',
-        headers: { Origin: 'https://contai.netlify.app' },
+        headers: { Origin: 'https://app.contaiapp.online' },
       }),
       d,
     );
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ ok: true });
-    expect(ok.headers.get('Access-Control-Allow-Origin')).toBe('https://contai.netlify.app');
+    expect(ok.headers.get('Access-Control-Allow-Origin')).toBe('https://app.contaiapp.online');
     const blocked = await handleAgent(
       new Request('https://x', { method: 'GET', headers: { Origin: 'https://outro.example' } }),
       d,

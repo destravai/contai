@@ -4,9 +4,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-/** Commit do build: o Netlify informa em COMMIT_REF; localmente, o git. */
+/** Commit do build: a Vercel informa em VERCEL_GIT_COMMIT_SHA; localmente, o git. */
 function commit(): string {
-  const fromEnv = process.env.COMMIT_REF;
+  const fromEnv = process.env.VERCEL_GIT_COMMIT_SHA;
   if (fromEnv) return fromEnv.slice(0, 7);
   try {
     return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })

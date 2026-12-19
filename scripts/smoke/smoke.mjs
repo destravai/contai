@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const base = (process.env.BASE_URL ?? '').replace(/\/$/, '');
 if (!/^https?:\/\//.test(base)) {
-  console.error('Defina BASE_URL, ex.: BASE_URL=https://contai.netlify.app');
+  console.error('Defina BASE_URL, ex.: BASE_URL=https://app.contaiapp.online');
   process.exit(2);
 }
 const email = process.env.SMOKE_EMAIL;

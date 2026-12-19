@@ -160,7 +160,7 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
 ### Etapa 12 — Preparação para lançamento 🟡 (código pronto; falta publicar)
 
 - Entregue no código:
-  - `netlify.toml` com cabeçalhos de segurança, testados no navegador e por teste automatizado;
+  - publicação na Vercel (`vercel.json`) com cabeçalhos de segurança, testados no navegador e por teste automatizado;
   - origens e endpoint de saúde nas funções;
   - Termos de uso, `/termos` e `/politica` públicos, aceite no cadastro e novo aceite quando a versão muda;
   - modelos de e-mail em pt-BR;
@@ -172,7 +172,7 @@ nenhuma tela sem funcionamento real. Telas de etapas futuras não são criadas a
   - roteiro de testes (doc 09) e teste de fumaça;
   - versão e commit em Ajustes, e `CHANGELOG.md`.
   - Migração 16 e testes pgTAP.
-- Falta, nos painéis (checklist em 07 §7.6): criar o site no Netlify, URLs e SMTP do Supabase Auth, colar os
+- Falta, nos painéis (checklist em 07 §7.6): ligar o domínio na Vercel, URLs e SMTP do Supabase Auth, colar os
   modelos de e-mail, `ALLOWED_ORIGINS` e o monitor de disponibilidade. Depois, rodar o roteiro do doc 09.
 
 Ponto de partida (levantado em 19/12/2026):
@@ -189,7 +189,7 @@ Ponto de partida (levantado em 19/12/2026):
 Entregas:
 
 1. **Publicação do PWA**
-   - `netlify.toml` com build do workspace, rota única (`/* → /index.html 200`) e cache longo e imutável para
+   - `vercel.json` (antes `netlify.toml`) com build do workspace, rota única (`/(.*) → /index.html`) e cache longo e imutável para
      `assets/`.
    - `sw.js` e `manifest` sem cache, para atualizações chegarem na hora.
    - As variáveis públicas (`VITE_SUPABASE_URL`, chave publicável, VAPID público) ficam no painel da hospedagem.
@@ -200,7 +200,7 @@ Entregas:
      - `connect-src` só para o Supabase (https e wss) e os serviços de push;
      - `frame-ancestors 'none'`;
      - HSTS, `X-Content-Type-Options`, `Referrer-Policy: no-referrer` e `Permissions-Policy` mínima.
-   - Teste automatizado que lê o `netlify.toml` e confere as diretivas.
+   - Teste automatizado que lê o `vercel.json` e confere as diretivas.
    - _Source maps_ gerados mas não publicados.
    - Funções `agent` e `daily-check`: origens permitidas por variável (`ALLOWED_ORIGINS`), com testes.
 3. **Cadastro, termos e política**
@@ -239,7 +239,7 @@ Fica para depois:
 
 Decisões que dependem de você:
 
-- Hospedagem: Netlify é a recomendada, e há conector disponível.
+- Hospedagem: Vercel (escolha do usuário em dezembro/2026; a Netlify foi descartada).
 - Domínio: próprio ou subdomínio da hospedagem por enquanto.
 - Provedor de SMTP e domínio remetente.
 - Registro de erros: próprio, como proposto, ou serviço externo com filtro de dados.
@@ -250,7 +250,7 @@ Decisões que dependem de você:
 | Item                                                            | Quem                   | Quando                     |
 | --------------------------------------------------------------- | ---------------------- | -------------------------- |
 | Projeto Supabase dedicado (região sa-east-1 recomendada)        | usuário aprova criação | Etapa 1                    |
-| Domínio/hosting do PWA (ex.: Netlify)                           | usuário                | Etapa 1–2                  |
+| Domínio/hosting do PWA (Vercel, `app.contaiapp.online`)         | usuário                | Etapa 1–2                  |
 | Chave da Claude API em secret do Supabase (`ANTHROPIC_API_KEY`) | usuário                | Etapa 8                    |
 | Celular Android físico com os 3 apps para calibração            | usuário                | Etapa 7                    |
 | Conta Google Play Console (opcional)                            | usuário                | Etapa 7                    |

@@ -5,7 +5,7 @@ sempre calculados por código testado, nunca pela IA.
 
 ## [Não publicado] — Etapa 12: preparação para lançamento
 
-- `netlify.toml` com build, roteamento da SPA, cache e cabeçalhos de segurança, incluindo CSP sem
+- Publicação na Vercel (`vercel.json`, valores públicos em `apps/web/.env.production`): build, roteamento da SPA, cache e cabeçalhos de segurança, incluindo CSP sem
   `unsafe-inline`. O script de tema saiu do HTML para `theme-init.js`.
 - Funções do Supabase: origens permitidas por `ALLOWED_ORIGINS` no agente, e `GET` como verificação de
   saúde.

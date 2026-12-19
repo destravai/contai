@@ -49,7 +49,7 @@ Sem ele, o produto funciona com regras determinísticas e textos-modelo.
 | Convites                | Link de uso único, 7 dias, só donos criam (até 5 em aberto). Token e segredo vão no fragmento (`#`), que não é enviado a servidores; o app tira o fragmento da barra de endereço ao abrir. O banco guarda só o hash do token; o segredo, que embrulha a chave das observações, nunca sai dos aparelhos                                                                                                                                                                                                                           |
 | Dispositivos            | Cada APK registrado em `devices`; revogar dispositivo invalida ingestão dele                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Abuso                   | Rate limit nas Edge Functions; validação Zod de todo payload; tamanho máximo                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Cabeçalhos (Etapa 12)   | No `netlify.toml`, com teste automatizado das diretivas: CSP sem `unsafe-inline`/`unsafe-eval` (o script do tema virou arquivo próprio), `connect-src` só o site e o projeto Supabase, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` mínima. Conferido num navegador real: nenhuma tela é bloqueada. Source maps não são publicados                                                                                                                                            |
+| Cabeçalhos (Etapa 12)   | No `vercel.json`, com teste automatizado das diretivas: CSP sem `unsafe-inline`/`unsafe-eval` (o script do tema virou arquivo próprio), `connect-src` só o site e o projeto Supabase, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` mínima. Conferido num navegador real: nenhuma tela é bloqueada. Source maps não são publicados                                                                                                                                             |
 | Origens (Etapa 12)      | A função `agent` só libera as origens da variável `ALLOWED_ORIGINS` quando ela existe (o token do usuário é exigido de todo jeito). As duas funções respondem `GET` com `{"ok":true}` para o monitor, sem tocar no banco                                                                                                                                                                                                                                                                                                         |
 | Erros do app (Etapa 12) | `client_errors` no próprio banco, sem serviço de terceiros e sem leitura pela API. Mensagem saneada no aparelho e de novo no banco (sem números, e-mails ou trechos entre aspas); rota sem consulta nem fragmento; navegador só com família e versão. Até 10 por sessão e 30 por hora por pessoa; apagados depois de 30 dias                                                                                                                                                                                                     |
 
@@ -80,19 +80,19 @@ no app. Ainda são rascunhos: revisão jurídica obrigatória antes de abrir par
 
 ## 7.6 Checklist de publicação (o que só se faz nos painéis)
 
-| Onde                                | O quê                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Netlify                             | Criar o site ligado ao repositório. Build e cabeçalhos já vêm do `netlify.toml`                                                 |
-| Supabase › Authentication › URL     | `Site URL` = endereço do site; `Redirect URLs` = endereço do site, `/redefinir-senha` e o endereço das prévias, se usadas       |
-| Supabase › Authentication › Emails  | SMTP próprio (ex.: Resend, domínio remetente verificado) e os modelos de `supabase/templates/` com os assuntos do `config.toml` |
-| Supabase › Authentication › Senhas  | Proteção contra senhas vazadas e tamanho mínimo de 8                                                                            |
-| Supabase › Edge Functions › Secrets | `ALLOWED_ORIGINS` = endereço do site e `https://localhost` (app Android). A `ANTHROPIC_API_KEY` também fica aqui                |
-| Monitor (ex.: UptimeRobot)          | `GET` no site e nas funções `agent` e `daily-check`, com alerta por e-mail                                                      |
+| Onde                                | O quê                                                                                                                                    |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                              | Projeto ligado ao repositório, sem diretório raiz. Build, saída e cabeçalhos vêm do `vercel.json`; valores públicos do `.env.production` |
+| Supabase › Authentication › URL     | `Site URL` = endereço do site; `Redirect URLs` = endereço do site, `/redefinir-senha` e o endereço das prévias, se usadas                |
+| Supabase › Authentication › Emails  | SMTP próprio (ex.: Resend, domínio remetente verificado) e os modelos de `supabase/templates/` com os assuntos do `config.toml`          |
+| Supabase › Authentication › Senhas  | Proteção contra senhas vazadas e tamanho mínimo de 8                                                                                     |
+| Supabase › Edge Functions › Secrets | `ALLOWED_ORIGINS` = endereço do site e `https://localhost` (app Android). A `ANTHROPIC_API_KEY` também fica aqui                         |
+| Monitor (ex.: UptimeRobot)          | `GET` no site e nas funções `agent` e `daily-check`, com alerta por e-mail                                                               |
 
 Valores escolhidos (dezembro/2026):
 
 - Endereço do app: `https://app.contaiapp.online` (domínio na GoDaddy, registro `CNAME app` apontando para o
-  site do Netlify).
+  projeto na Vercel).
 - E-mails do login: Resend, região São Paulo, remetente `ContAI <nao-responda@contaiapp.online>`. SMTP
   `smtp.resend.com`, porta 465, usuário `resend`; a senha é uma chave de API do Resend, colada direto no
   painel do Supabase, nunca no repositório nem em conversa.

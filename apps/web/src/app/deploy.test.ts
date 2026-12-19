@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const root = new URL('../../../../', import.meta.url);
-const toml = readFileSync(new URL('netlify.toml', root), 'utf8');
+const raw = readFileSync(new URL('vercel.json', root), 'utf8');
+const config = JSON.parse(raw) as {
+  rewrites: { source: string; destination: string }[];
+  headers: { source: string; headers: { key: string; value: string }[] }[];
+};
 const indexHtml = readFileSync(new URL('apps/web/index.html', root), 'utf8');
 
 function header(name: string): string {
-  const m = toml.match(new RegExp(`^\\s*${name} = "([^"]+)"`, 'm'));
-  if (!m) throw new Error(`cabeçalho ausente: ${name}`);
-  return m[1]!;
+  const all = config.headers.find((h) => h.source === '/(.*)')?.headers ?? [];
+  const found = all.find((h) => h.key === name);
+  if (!found) throw new Error(`cabeçalho ausente: ${name}`);
+  return found.value;
 }
 
 const csp = new Map(
@@ -58,7 +63,21 @@ describe('cabeçalhos de segurança do site', () => {
     expect(inline).toEqual([]);
   });
 
-  it('o arquivo publicado não leva segredos', () => {
-    expect(toml).not.toMatch(/service_role|sb_secret_|ANTHROPIC|PRIVATE/i);
+  it('rotas do app caem no index.html e só arquivos com hash ficam em cache longo', () => {
+    expect(config.rewrites).toEqual([{ source: '/(.*)', destination: '/index.html' }]);
+    const cached = config.headers.filter((h) =>
+      h.headers.some((x) => x.key === 'Cache-Control' && x.value.includes('immutable')),
+    );
+    expect(cached.map((h) => h.source)).toEqual(['/assets/(.*)']);
+  });
+
+  it('os arquivos de publicação não levam segredos', () => {
+    const envProd = readFileSync(new URL('apps/web/.env.production', root), 'utf8');
+    for (const text of [raw, envProd]) {
+      expect(text).not.toMatch(/service_role|sb_secret_|ANTHROPIC|PRIVATE/i);
+    }
+    for (const line of envProd.split('\n').filter((l) => /^[A-Z]/.test(l))) {
+      expect(line).toMatch(/^VITE_(SUPABASE_URL|SUPABASE_PUBLISHABLE_KEY|VAPID_PUBLIC_KEY)=/);
+    }
   });
 });

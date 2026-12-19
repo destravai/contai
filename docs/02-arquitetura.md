@@ -133,7 +133,7 @@ contai/
 │  ├─ db/                          # testes pgTAP locais
 │  └─ smoke/                       # teste de fumaça do site publicado (Etapa 12)
 ├─ docs/
-├─ netlify.toml                    # build, cabeçalhos de segurança (CSP) e cache (Etapa 12)
+├─ vercel.json                     # publicação na Vercel: build, cabeçalhos de segurança (CSP) e cache
 ├─ CHANGELOG.md
 └─ .github/workflows/
 ```
