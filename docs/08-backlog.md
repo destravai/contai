@@ -250,7 +250,7 @@ Decisões que dependem de você:
 | Item                                                            | Quem                   | Quando                     |
 | --------------------------------------------------------------- | ---------------------- | -------------------------- |
 | Projeto Supabase dedicado (região sa-east-1 recomendada)        | usuário aprova criação | Etapa 1                    |
-| Domínio/hosting do PWA (Vercel, `app.contaiapp.online`)         | usuário                | Etapa 1–2                  |
+| Domínio/hosting do PWA (Vercel, `contaiapp.online`)             | usuário                | Etapa 1–2                  |
 | Chave da Claude API em secret do Supabase (`ANTHROPIC_API_KEY`) | usuário                | Etapa 8                    |
 | Celular Android físico com os 3 apps para calibração            | usuário                | Etapa 7                    |
 | Conta Google Play Console (opcional)                            | usuário                | Etapa 7                    |

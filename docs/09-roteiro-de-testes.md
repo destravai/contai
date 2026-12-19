@@ -64,7 +64,7 @@ públicas, o `robots.txt` e a ausência de erros e bloqueios de CSP no console. 
 dedicada (nunca uma conta com dados reais), também entra no app e abre as telas principais:
 
 ```bash
-BASE_URL=https://app.contaiapp.online node scripts/smoke/smoke.mjs
+BASE_URL=https://contaiapp.online node scripts/smoke/smoke.mjs
 # com login (a senha fica só na variável de ambiente local):
 BASE_URL=... SMOKE_EMAIL=teste@... SMOKE_PASSWORD=... node scripts/smoke/smoke.mjs
 ```

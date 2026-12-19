@@ -91,9 +91,9 @@ no app. Ainda são rascunhos: revisão jurídica obrigatória antes de abrir par
 
 Valores escolhidos (dezembro/2026):
 
-- Endereço do app: `https://app.contaiapp.online` (domínio na GoDaddy, registro `CNAME app` apontando para o
+- Endereço do app: `https://contaiapp.online` (domínio na GoDaddy, registro `A` do domínio sem prefixo apontando para o
   projeto na Vercel).
 - E-mails do login: Resend, região São Paulo, remetente `ContAI <nao-responda@contaiapp.online>`. SMTP
   `smtp.resend.com`, porta 465, usuário `resend`; a senha é uma chave de API do Resend, colada direto no
   painel do Supabase, nunca no repositório nem em conversa.
-- `ALLOWED_ORIGINS` = `https://app.contaiapp.online,https://localhost`.
+- `ALLOWED_ORIGINS` = `https://contaiapp.online,https://localhost`.
