@@ -5,3 +5,6 @@ export * from './planning-insights';
 export * from './dashboard';
 export * from './alerts';
 export * from './closing';
+export * from './recurring';
+export * from './goals';
+export * from './purchase';
