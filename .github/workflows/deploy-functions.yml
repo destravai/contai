@@ -53,9 +53,10 @@ jobs:
       - name: Testes
         run: npm test
 
+      # Versão fixa: "latest" consulta a API do GitHub a cada execução e já falhou por limite de uso.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.122.0
 
       - name: Publicar
         env:
