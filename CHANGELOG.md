@@ -8,7 +8,7 @@ sempre calculados por código testado, nunca pela IA.
 - Publicação na Vercel (`vercel.json`, valores públicos em `apps/web/.env.production`): build, roteamento da SPA, cache e cabeçalhos de segurança, incluindo CSP sem
   `unsafe-inline`. O script de tema saiu do HTML para `theme-init.js`.
 - Funções do Supabase: origens permitidas por `ALLOWED_ORIGINS` no agente, e `GET` como verificação de
-  saúde.
+  saúde. Publicação pelo workflow manual "Publicar funções do Supabase" (GitHub Actions).
 - Termos de uso (rascunho) e páginas públicas `/termos` e `/politica`. Aceite no cadastro e novo aceite
   quando a versão muda (migração 16).
 - Registro próprio de erros do app (`client_errors`): texto sem e-mails nem números, até 30 por hora por

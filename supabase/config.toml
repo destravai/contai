@@ -436,3 +436,8 @@ enabled = true
 # x-cron-secret; não usa JWT de usuário.
 [functions.daily-check]
 verify_jwt = false
+
+# Assistente (IA). Valida o JWT do usuário dentro da função (auth.getUser) e trata CORS
+# e o GET de saúde antes disso; por isso a verificação no gateway fica desligada.
+[functions.agent]
+verify_jwt = false
