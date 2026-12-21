@@ -13,6 +13,8 @@ sempre calculados por código testado, nunca pela IA.
   quando a versão muda (migração 16).
 - Registro próprio de erros do app (`client_errors`): texto sem e-mails nem números, até 30 por hora por
   pessoa, guardado 30 dias. Nova tela "Algo deu errado".
+- Assistente: erro da IA não conta no limite diário (migração 17). Correções no esquema das ferramentas
+  enviado à API e no registro de erros da função.
 - Modelos de e-mail do login em pt-BR (`supabase/templates/`).
 - Acessibilidade: auditoria axe sem violações nos temas claro e escuro. Tons de cor ajustados para contraste
   AA.

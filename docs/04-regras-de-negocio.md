@@ -126,6 +126,8 @@ confirmação manual (inclusive o aprendizado de regra).
 - Falha na conferência → uma tentativa de correção → mensagem neutra ("Não consegui conferir os valores…").
 - Sem dado nas ferramentas, a resposta diz que não há informação. Sem conselho de investimento e sem pedir senha.
 - Limite: 50 pedidos por dia por usuário (chat e categorização somados), contados no fuso de Brasília.
+- Pedido em que a IA falha (erro da API, sem créditos, indisponível) é devolvido e não conta no limite
+  (`refund_ai_quota`, migração 17, só pela chave de serviço dentro da função).
 
 ## 4.6 Alertas e insights
 

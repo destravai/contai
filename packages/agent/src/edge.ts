@@ -211,6 +211,8 @@ async function handle(req: Request, deps: AgentEdgeDeps): Promise<Response> {
     const detail = requestErrorDetail(e);
     if (detail) console.error('agent_error', status, detail);
     else console.error('agent_error', typeof status === 'number' ? status : 'internal');
+    // Erro da IA não conta no limite diário: devolve o pedido reservado acima.
+    await refundQuota(deps, url, userData.user.id);
     return json(502, { error: 'ai_unavailable' });
   }
 }
@@ -227,4 +229,22 @@ export function requestErrorDetail(e: unknown): string | null {
   const type = typeof body?.type === 'string' ? body.type : 'unknown';
   const message = typeof body?.message === 'string' ? body.message : '';
   return `${type}: ${message}`.replace(/\d{5,}/g, '#').slice(0, 200);
+}
+
+/**
+ * Devolve um pedido do limite diário. Usa a chave de serviço (a pessoa não pode chamar
+ * refund_ai_quota). Sem a chave ou com falha, segue em frente: o pedido só fica contado.
+ */
+async function refundQuota(deps: AgentEdgeDeps, url: string, userId: string): Promise<void> {
+  const key = deps.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return;
+  try {
+    const admin = deps.createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await admin.rpc('refund_ai_quota', { p_user: userId });
+    if (error) console.error('quota_refund_failed');
+  } catch {
+    console.error('quota_refund_failed');
+  }
 }

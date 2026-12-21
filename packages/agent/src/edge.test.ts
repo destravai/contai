@@ -181,6 +181,67 @@ describe('Edge Function agent', () => {
     spy.mockRestore();
   });
 
+  it('erro da IA devolve o pedido ao limite diário, com a chave de serviço', async () => {
+    const { db, rpc } = fakeDb();
+    const admin = { rpc: vi.fn(async () => ({ data: null, error: null })) };
+    const createClient = vi.fn((_url: string, key: string) =>
+      key === 'service' ? (admin as unknown as SupabaseClient) : db,
+    );
+    const client = {
+      beta: {
+        messages: {
+          create: vi.fn(async () => Promise.reject(Object.assign(new Error('x'), { status: 529 }))),
+        },
+      },
+    } as unknown as Client;
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const r = await handleAgent(req({ action: 'categorize', ids: [ID] }), {
+      createClient,
+      env: {
+        SUPABASE_URL: 'https://x.supabase.co',
+        SUPABASE_ANON_KEY: 'anon',
+        SUPABASE_SERVICE_ROLE_KEY: 'service',
+      },
+      anthropic: client,
+    });
+    expect(r.status).toBe(502);
+    expect(rpc).toHaveBeenCalledWith('consume_ai_quota');
+    expect(admin.rpc).toHaveBeenCalledWith('refund_ai_quota', { p_user: 'u1' });
+    // A devolução nunca passa pelo cliente com o token da pessoa.
+    expect(rpc).not.toHaveBeenCalledWith('refund_ai_quota', expect.anything());
+    spy.mockRestore();
+  });
+
+  it('resposta da IA com sucesso não devolve o pedido', async () => {
+    const { db } = fakeDb();
+    const admin = { rpc: vi.fn(async () => ({ data: null, error: null })) };
+    const client = {
+      beta: {
+        messages: {
+          create: vi.fn(async () => ({
+            stop_reason: 'end_turn',
+            content: [
+              { type: 'text', text: '{"sugestoes":[{"item":"i0","categoria":"cat-pad"}]}' },
+            ],
+            usage: { input_tokens: 50, output_tokens: 10 },
+          })),
+        },
+      },
+    } as unknown as Client;
+    const r = await handleAgent(req({ action: 'categorize', ids: [ID] }), {
+      createClient: (_u: string, key: string) =>
+        key === 'service' ? (admin as unknown as SupabaseClient) : db,
+      env: {
+        SUPABASE_URL: 'https://x.supabase.co',
+        SUPABASE_ANON_KEY: 'anon',
+        SUPABASE_SERVICE_ROLE_KEY: 'service',
+      },
+      anthropic: client,
+    });
+    expect(r.status).toBe(200);
+    expect(admin.rpc).not.toHaveBeenCalled();
+  });
+
   it('pedido recusado pela API registra tipo e mensagem do erro, sem a conversa', async () => {
     const { db } = fakeDb();
     const apiError = Object.assign(new Error('400'), {
