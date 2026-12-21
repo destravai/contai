@@ -53,10 +53,29 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+/* Cartão principal do Início: bloco jabuticaba, como na direção "Feira". */
+.heroCard {
+  background: var(--c-brand-900);
+  color: var(--c-on-brand);
+  border-color: var(--c-ink);
+  --c-text: var(--c-on-brand);
+  --c-text-2: #e9ddf5;
+  --c-text-3: #e9ddf5;
+  --c-brand-500: var(--c-accent);
+  --c-positive: #b8f0c9;
+  --c-negative: #ffc2b8;
+  --c-warning: var(--c-accent);
+  --c-comp-1: #b99ad6;
+  --c-comp-2: #ffc83d;
+  --c-comp-3: #c9f27a;
+}
+.heroCard a {
+  color: var(--c-accent);
+}
 .heroLabel {
   color: var(--c-text-2);
   font-size: var(--fs-small);
-  font-weight: 560;
+  font-weight: 600;
 }
 .more {
   display: inline-flex;

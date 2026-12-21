@@ -19,19 +19,19 @@ export function IncomeComposition({ s }: { s: MonthSummary }) {
         role="img"
         aria-label={`Da renda: ${pct(fixed / income)} em despesas fixas, ${pct(variable / income)} em orçamento variável e ${pct(free / income)} livre.`}
       >
-        <span style={{ width: w(fixed), background: 'var(--c-brand-900)' }} />
-        <span style={{ width: w(variable), background: 'var(--c-brand-500)' }} />
-        <span style={{ width: w(free), background: 'var(--c-accent)' }} />
+        <span style={{ width: w(fixed), background: 'var(--c-comp-1)' }} />
+        <span style={{ width: w(variable), background: 'var(--c-comp-2)' }} />
+        <span style={{ width: w(free), background: 'var(--c-comp-3)' }} />
       </div>
       <div className={styles.legend} aria-hidden="true">
         <span>
-          <i style={{ background: 'var(--c-brand-900)' }} /> Fixas {pct(fixed / income)}
+          <i style={{ background: 'var(--c-comp-1)' }} /> Fixas {pct(fixed / income)}
         </span>
         <span>
-          <i style={{ background: 'var(--c-brand-500)' }} /> Dia a dia {pct(variable / income)}
+          <i style={{ background: 'var(--c-comp-2)' }} /> Dia a dia {pct(variable / income)}
         </span>
         <span>
-          <i style={{ background: 'var(--c-accent)' }} /> Livre {pct(free / income)}
+          <i style={{ background: 'var(--c-comp-3)' }} /> Livre {pct(free / income)}
         </span>
       </div>
     </div>

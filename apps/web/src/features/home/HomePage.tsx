@@ -95,7 +95,7 @@ function MonthOverview() {
 
   return (
     <>
-      <Card className={styles.hero}>
+      <Card className={`${styles.hero} ${styles.heroCard}`}>
         <span className={styles.heroLabel}>Saldo planejado do mês</span>
         <Money cents={summary.balances.plannedCents} size="display" tone="auto" />
         <IncomeComposition s={summary} />

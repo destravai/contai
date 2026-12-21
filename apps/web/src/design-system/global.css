@@ -1,4 +1,5 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
 @import './tokens.css';
 
 *,
@@ -31,17 +32,23 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
 h1 {
   font-size: var(--fs-h1);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 800;
 }
 
 h2 {
   font-size: var(--fs-h2);
   line-height: 1.3;
-  font-weight: 620;
+  font-weight: 700;
 }
 
 a {

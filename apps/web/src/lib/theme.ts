@@ -15,7 +15,7 @@ export function applyTheme(pref: ThemePreference): void {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', dark ? '#0E1413' : '#0B3B3C');
+    ?.setAttribute('content', dark ? '#150E22' : '#4B1D6B');
 }
 
 /** Mantém o tema "automático" sincronizado com o sistema operacional. */

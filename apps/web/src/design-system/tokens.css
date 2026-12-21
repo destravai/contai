@@ -1,29 +1,39 @@
 :root {
-  /* Marca */
-  --c-brand-900: #0b3b3c;
-  --c-brand-700: #0f5c5d;
-  --c-brand-500: #117071; /* ≥ 4,5:1 sobre todos os fundos claros (WCAG AA) */
-  --c-brand-100: #ddf1ef;
-  --c-accent: #e8b04a;
-  --c-on-brand: #f6f5f1;
+  /* Marca — direção "Feira": jabuticaba, manga e limão, contornos em tinta */
+  --c-brand-900: #4b1d6b; /* jabuticaba */
+  --c-brand-700: #3a1454;
+  --c-brand-500: #5e2a84; /* ≥ 4,5:1 sobre todos os fundos claros (WCAG AA) */
+  --c-brand-100: #ede4f6;
+  --c-accent: #ffc83d; /* manga */
+  --c-lime: #c9f27a; /* limão */
+  --c-on-brand: #ffffff;
+  --c-on-accent: #1e1433;
+  --c-ink: #1e1433; /* contorno dos cartões e botões */
+  --c-nav-bg: #1e1433;
+  --c-nav-text: #cfc4e0;
+  --c-nav-active: #ffc83d;
+  /* Composição da renda (fixas, dia a dia, livre): claridades bem diferentes entre si */
+  --c-comp-1: #4b1d6b;
+  --c-comp-2: #ffc83d;
+  --c-comp-3: #3fae6a;
 
   /* Superfícies */
-  --c-bg: #f6f5f1;
+  --c-bg: #f6f3ff;
   --c-surface: #ffffff;
-  --c-surface-2: #efede7;
-  --c-border: #e2dfd6;
-  --c-text: #1b1f1e;
-  --c-text-2: #5c6360;
-  --c-text-3: #636a66;
+  --c-surface-2: #eee8f7;
+  --c-border: #dcd3ea;
+  --c-text: #1e1433;
+  --c-text-2: #5b4e70;
+  --c-text-3: #5f5374;
 
   /* Semânticas */
-  --c-positive: #17734b;
+  --c-positive: #11703f;
   --c-warning: #8a5c05;
-  --c-negative: #b03a32;
+  --c-negative: #b42318;
   --c-info: #28609b;
-  --c-positive-bg: #e3f3ea;
-  --c-warning-bg: #fbf0d9;
-  --c-negative-bg: #f9e4e2;
+  --c-positive-bg: #e2f5e9;
+  --c-warning-bg: #fff1cc;
+  --c-negative-bg: #fde6e3;
   --c-info-bg: #e2ecf7;
 
   /* Gráficos — ordem categórica fixa, validada (daltonismo e contraste) na superfície do app */
@@ -31,11 +41,12 @@
   --chart-2: #f47230;
   --chart-3: #00b894;
   --chart-critical: #dc3c3d;
-  --chart-grid: #ebe8e0;
-  --chart-axis: #c4c0b5;
+  --chart-grid: #e9e3f3;
+  --chart-axis: #c5bbd6;
 
   /* Tipografia */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
   --fs-display: clamp(2rem, 7vw, 2.75rem);
   --fs-h1: 1.5rem;
   --fs-h2: 1.125rem;
@@ -52,11 +63,13 @@
   --sp-6: 32px;
   --sp-7: 48px;
   --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 20px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --outline: 2px solid var(--c-ink);
   --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(11 59 60 / 0.06), 0 2px 8px rgb(11 59 60 / 0.05);
-  --shadow-2: 0 8px 28px rgb(11 59 60 / 0.12);
+  --shadow-1: none;
+  --shadow-2: 0 10px 32px rgb(30 20 51 / 0.18);
+  --shadow-pop: 4px 4px 0 var(--c-ink); /* sombra “adesivo” */
 
   /* Movimento */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -70,31 +83,36 @@
 }
 
 [data-theme='dark'] {
-  --c-bg: #0e1413;
-  --c-surface: #151d1c;
-  --c-surface-2: #1c2625;
-  --c-border: #263230;
-  --c-text: #eef2f0;
-  --c-text-2: #a6b0ac;
-  --c-text-3: #8a948f;
-  --c-brand-500: #3fb6b3;
-  --c-brand-100: #123536;
-  --c-positive: #4cc28a;
-  --c-warning: #e0a83a;
-  --c-negative: #ef7a70;
-  --c-info: #6fa3dd;
-  --c-positive-bg: #12301f;
-  --c-warning-bg: #33280f;
-  --c-negative-bg: #3a1a17;
-  --c-info-bg: #132538;
+  --c-bg: #150e22;
+  --c-surface: #1f1631;
+  --c-surface-2: #2a1f40;
+  --c-border: #3b2d55;
+  --c-text: #f3eefa;
+  --c-text-2: #c2b6d6;
+  --c-text-3: #ab9ec2;
+  --c-brand-500: #ffc83d;
+  --c-brand-100: #33224a;
+  --c-ink: #7a68a0; /* ≥ 3:1 sobre fundo e superfície (contorno de controles) */
+  --c-nav-bg: #0f0919;
+  --c-comp-1: #b99ad6;
+  --c-comp-3: #6fd394;
+  --c-positive: #6fd394;
+  --c-warning: #f0b44a;
+  --c-negative: #ff8a7a;
+  --c-info: #8db8f0;
+  --c-positive-bg: #143522;
+  --c-warning-bg: #3a2c0c;
+  --c-negative-bg: #3d1a1a;
+  --c-info-bg: #16263d;
   --chart-1: #338ced;
   --chart-2: #e76624;
   --chart-3: #00a888;
   --chart-critical: #eb6263;
-  --chart-grid: #222c2b;
-  --chart-axis: #3b4846;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 8px 28px rgb(0 0 0 / 0.5);
+  --chart-grid: #2a1f40;
+  --chart-axis: #5a4a78;
+  --shadow-1: none;
+  --shadow-2: 0 10px 32px rgb(0 0 0 / 0.55);
+  --shadow-pop: 4px 4px 0 #0b0614;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -18,9 +18,7 @@
   justify-content: space-around;
   height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--c-border);
+  background: var(--c-nav-bg);
 }
 .bottomLink {
   flex: 1 1 0;
@@ -31,12 +29,13 @@
   justify-content: center;
   gap: 2px;
   font-size: var(--fs-micro);
-  font-weight: 560;
-  color: var(--c-text-3);
+  font-weight: 600;
+  color: var(--c-nav-text);
   text-decoration: none;
 }
 .bottomLink.active {
-  color: var(--c-brand-500);
+  color: var(--c-nav-active);
+  font-weight: 800;
 }
 
 /* Desktop/tablet: navegação lateral */
@@ -87,11 +86,13 @@
     background: var(--c-surface-2);
   }
   .sideLink.active {
-    background: var(--c-brand-100);
-    color: var(--c-brand-700);
+    background: var(--c-brand-900);
+    color: var(--c-on-brand);
+    font-weight: 700;
   }
   [data-theme='dark'] .sideLink.active {
-    color: var(--c-brand-500);
+    background: var(--c-accent);
+    color: var(--c-on-accent);
   }
   .main {
     padding: var(--sp-6) var(--sp-6) var(--sp-7);
@@ -108,8 +109,9 @@
     align-items: center;
     gap: var(--sp-3);
     padding: 0 var(--sp-3);
-    font-weight: 700;
-    font-size: 20px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
     letter-spacing: -0.02em;
   }
   .brandText {
@@ -133,12 +135,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
-  backdrop-filter: blur(12px);
+  border: var(--outline);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
   color: var(--c-text);
-  box-shadow: var(--shadow-1);
 }
 .bell.active {
   color: var(--c-brand-500);

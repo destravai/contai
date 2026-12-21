@@ -16,7 +16,8 @@ export function Money({ cents, size = 'inline', tone = 'neutral', withCents = tr
       style={{
         color,
         fontSize: size === 'display' ? 'var(--fs-display)' : undefined,
-        fontWeight: size === 'display' ? 700 : undefined,
+        fontFamily: size === 'display' ? 'var(--font-display)' : undefined,
+        fontWeight: size === 'display' ? 800 : undefined,
         letterSpacing: size === 'display' ? '-0.02em' : undefined,
         whiteSpace: 'nowrap',
       }}

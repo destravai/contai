@@ -1,77 +1,35 @@
 # 5. Design system
 
-Direção: **calmo, preciso, premium.** Fundo claro levemente quente, números grandes em fonte tabular,
-uma cor de marca profunda (verde-petróleo) que transmite segurança, e cores semânticas usadas só quando
-significam algo (estouro, atenção, ok). Nada de grade de planilha: listas espaçadas, cards com raio generoso.
+Direção: **"Feira"** (escolhida em 21/12/2026). Brasileira, alegre e confiante: blocos de cor de feira,
+números grandes e contornos marcados em tinta, para que cuidar do dinheiro pareça leve. As cores
+semânticas continuam usadas só quando significam algo (estouro, atenção, ok), sempre com ícone ou texto.
 
 ## 5.1 Tokens (CSS custom properties)
 
-```css
-:root {
-  /* Marca */
-  --c-brand-900: #0b3b3c;
-  --c-brand-700: #0f5c5d;
-  --c-brand-500: #168a8b;
-  --c-brand-100: #ddf1ef;
-  --c-accent: #e8b04a; /* destaque pontual (metas) */
+A fonte da verdade é `apps/web/src/design-system/tokens.css`. Resumo:
 
-  /* Superfícies (claro) */
-  --c-bg: #f6f5f1;
-  --c-surface: #ffffff;
-  --c-surface-2: #efede7;
-  --c-border: #e2dfd6;
-  --c-text: #1b1f1e;
-  --c-text-2: #5c6360;
-  --c-text-3: #8a918d;
+| Papel                            | Claro                                      | Escuro                                     |
+| -------------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Marca (`--c-brand-900`)          | jabuticaba `#4b1d6b`                       | igual (cartão principal, tela de abertura) |
+| Links e ativos (`--c-brand-500`) | `#5e2a84`                                  | manga `#ffc83d`                            |
+| Destaque (`--c-accent`)          | manga `#ffc83d` (texto em tinta)           | igual                                      |
+| Apoio (`--c-lime`)               | limão `#c9f27a` (botão de novo lançamento) | igual                                      |
+| Contorno (`--c-ink`)             | tinta `#1e1433`, 2 px (`--outline`)        | `#7a68a0` (≥ 3:1 sobre fundo e superfície) |
+| Fundo / superfície               | `#f6f3ff` / `#ffffff`                      | `#150e22` / `#1f1631`                      |
+| Navegação inferior               | tinta, item ativo em manga                 | `#0f0919`, item ativo em manga             |
+| Composição da renda              | jabuticaba, manga, verde `#3fae6a`         | lilás `#b99ad6`, manga, verde `#6fd394`    |
 
-  /* Semânticas */
-  --c-positive: #1e8a5a;
-  --c-warning: #c98a12;
-  --c-negative: #c8463d;
-  --c-info: #2f6fb3;
-
-  /* Tipografia */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-num: 'Inter', system-ui; /* font-variant-numeric: tabular-nums */
-  --fs-display: clamp(2rem, 6vw, 2.75rem); /* saldo principal */
-  --fs-h1: 1.5rem;
-  --fs-h2: 1.125rem;
-  --fs-body: 1rem;
-  --fs-small: 0.875rem;
-  --fs-micro: 0.75rem;
-
-  /* Espaço, raio, sombra */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 24px;
-  --sp-6: 32px;
-  --sp-7: 48px;
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(11 59 60 / 0.06), 0 2px 8px rgb(11 59 60 / 0.05);
-  --shadow-2: 0 8px 28px rgb(11 59 60 / 0.12);
-
-  /* Movimento */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-1: 120ms;
-  --dur-2: 220ms;
-}
-[data-theme='dark'] {
-  --c-bg: #0e1413;
-  --c-surface: #151d1c;
-  --c-surface-2: #1c2625;
-  --c-border: #263230;
-  --c-text: #eef2f0;
-  --c-text-2: #a6b0ac;
-  --c-text-3: #74807b;
-  --c-brand-500: #3fb6b3;
-  --c-brand-100: #123536;
-}
-```
+- **Tipografia:** títulos, valores em destaque e botões em Bricolage Grotesque (`--font-display`); texto
+  corrido em Inter (`--font-sans`), com números tabulares. As duas são servidas pelo próprio app.
+- **Forma:** cartões, chips, botões secundários e o sino com contorno de 2 px; raios `--r-md` 16 px e
+  `--r-lg` 22 px; sem sombras difusas nos cartões. O botão de novo lançamento usa a sombra "adesivo"
+  (`--shadow-pop`).
+- **Cartão principal do Início:** bloco jabuticaba; dentro dele as cores de texto, links e composição são
+  trocadas localmente para manter o contraste.
+- **Logo:** mesmo desenho (C com barras e ponto) em jabuticaba, branco, limão e manga. Ícones do app
+  gerados de `apps/web/public/favicon.svg` com `npm run icons -w @contai/web`.
+- **E-mails do login** (`supabase/templates/`): mesma paleta; depois de mudar, colar de novo no painel do
+  Supabase.
 
 Contraste: todo texto ≥ 4,5:1 (AA); cores semânticas nunca são o único sinal (sempre ícone/texto).
 

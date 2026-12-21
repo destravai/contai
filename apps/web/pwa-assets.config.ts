@@ -7,9 +7,9 @@ export default defineConfig({
     maskable: {
       ...minimal2023Preset.maskable,
       padding: 0.3,
-      resizeOptions: { background: '#0B3B3C' },
+      resizeOptions: { background: '#4B1D6B' },
     },
-    apple: { ...minimal2023Preset.apple, padding: 0.3, resizeOptions: { background: '#0B3B3C' } },
+    apple: { ...minimal2023Preset.apple, padding: 0.3, resizeOptions: { background: '#4B1D6B' } },
   },
   images: ['public/favicon.svg'],
 });

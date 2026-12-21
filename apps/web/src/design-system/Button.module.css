@@ -5,9 +5,10 @@
   gap: var(--sp-2);
   min-height: 48px;
   padding: 0 var(--sp-5);
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  font-weight: 600;
+  border-radius: var(--r-md);
+  border: 2px solid transparent;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: var(--fs-body);
   cursor: pointer;
   text-decoration: none;
@@ -31,15 +32,18 @@
   color: var(--c-on-brand);
 }
 [data-theme='dark'] .primary {
-  background: var(--c-brand-500);
-  color: #071a1a;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+[data-theme='dark'] .primary:hover:not(:disabled) {
+  background: #ffd76b;
 }
 .primary:hover:not(:disabled) {
   background: var(--c-brand-700);
 }
 .secondary {
   background: var(--c-surface);
-  border-color: var(--c-border);
+  border-color: var(--c-ink);
   color: var(--c-text);
 }
 .secondary:hover:not(:disabled) {

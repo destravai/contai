@@ -18,13 +18,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-rows: 1fr auto;
-  background:
-    radial-gradient(
-      120% 80% at 100% 0%,
-      color-mix(in srgb, var(--c-brand-500) 28%, transparent),
-      transparent 60%
-    ),
-    var(--c-brand-900);
+  background: var(--c-brand-900);
   color: var(--c-on-brand);
   padding: max(var(--sp-6), env(safe-area-inset-top)) var(--sp-5)
     max(var(--sp-5), env(safe-area-inset-bottom));
@@ -48,7 +42,7 @@
 }
 .brand em {
   font-style: normal;
-  color: #3fb6b3;
+  color: var(--c-accent);
 }
 .headline {
   font-size: clamp(2rem, 8vw, 3rem);

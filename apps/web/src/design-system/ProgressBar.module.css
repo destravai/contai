@@ -1,6 +1,6 @@
 .track {
   position: relative;
-  height: 8px;
+  height: 10px;
   border-radius: var(--r-pill);
   background: var(--c-surface-2);
   overflow: hidden;

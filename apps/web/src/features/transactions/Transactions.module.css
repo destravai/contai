@@ -257,10 +257,10 @@
   width: 58px;
   height: 58px;
   border-radius: 20px;
-  border: none;
-  background: var(--c-brand-700);
-  color: var(--c-on-brand);
-  box-shadow: var(--shadow-2);
+  border: 2px solid #1e1433;
+  background: var(--c-lime);
+  color: #1e1433;
+  box-shadow: 4px 4px 0 #1e1433;
   display: grid;
   place-items: center;
   cursor: pointer;

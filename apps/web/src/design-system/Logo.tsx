@@ -8,20 +8,20 @@ export function LogoMark({ size = 40, onDark = false }: { size?: number; onDark?
         width="496"
         height="496"
         rx="108"
-        fill={onDark ? '#0F5C5D' : '#0B3B3C'}
+        fill={onDark ? '#5E2A84' : '#4B1D6B'}
         stroke={onDark ? 'rgba(246,245,241,0.25)' : 'none'}
         strokeWidth="16"
       />
       <path
         d="M352 170a120 120 0 1 0 0 172"
         fill="none"
-        stroke="#F6F5F1"
+        stroke="#FFFFFF"
         strokeWidth="44"
         strokeLinecap="round"
       />
-      <rect x="226" y="262" width="28" height="56" rx="10" fill="#3FB6B3" />
-      <rect x="270" y="226" width="28" height="92" rx="10" fill="#3FB6B3" />
-      <circle cx="368" cy="256" r="22" fill="#E8B04A" />
+      <rect x="226" y="262" width="28" height="56" rx="10" fill="#C9F27A" />
+      <rect x="270" y="226" width="28" height="92" rx="10" fill="#C9F27A" />
+      <circle cx="368" cy="256" r="22" fill="#FFC83D" />
     </svg>
   );
 }
