@@ -95,10 +95,10 @@ Valores escolhidos (dezembro/2026):
   Vercel, publicado a cada envio para a branch de produção. DNS na GoDaddy: `A @` para `216.198.79.1` e
   `64.29.17.1`, e `CNAME www` para o endereço da Vercel; `www` redireciona (308) para o domínio sem prefixo.
 - Monitor: UptimeRobot, a cada 5 minutos, conferindo `<title>ContAI` na página inicial, com alerta por e-mail.
-  As funções do Supabase ainda não são monitoradas (falta publicar a resposta de saúde).
+  Desde 21/12/2026 também confere `"ok":true` no `GET` das funções `agent` e `daily-check`.
 - Publicação das funções do Supabase: à mão, pelo workflow "Publicar funções do Supabase" do GitHub Actions
   (`.github/workflows/deploy-functions.yml`). Ele confere os bundles, roda os testes, publica com
-  `--no-verify-jwt` e testa o `GET` de saúde. Usa o segredo de repositório `SUPABASE_ACCESS_TOKEN`, um token
+  `--no-verify-jwt --yes` e testa o `GET` de saúde. Primeira publicação: 21/12/2026. Usa o segredo de repositório `SUPABASE_ACCESS_TOKEN`, um token
   pessoal do Supabase que só fica no GitHub.
 - E-mails do login: Resend, região São Paulo, remetente `ContAI <nao-responda@contaiapp.online>`. SMTP
   `smtp.resend.com`, porta 465, usuário `resend`; a senha é uma chave de API do Resend, colada direto no
