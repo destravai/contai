@@ -69,7 +69,7 @@ jobs:
           if [ "$FUNCAO" = "todas" ]; then fns="agent daily-check"; else fns="$FUNCAO"; fi
           for fn in $fns; do
             echo "Publicando $fn…"
-            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
           done
 
       - name: Conferir saúde
