@@ -208,7 +208,23 @@ async function handle(req: Request, deps: AgentEdgeDeps): Promise<Response> {
   } catch (e) {
     // Só o código do erro vai para o log: nunca o conteúdo da conversa.
     const status = (e as { status?: number })?.status;
-    console.error('agent_error', typeof status === 'number' ? status : 'internal');
+    const detail = requestErrorDetail(e);
+    if (detail) console.error('agent_error', status, detail);
+    else console.error('agent_error', typeof status === 'number' ? status : 'internal');
     return json(502, { error: 'ai_unavailable' });
   }
+}
+
+/**
+ * Para erros 4xx da API da Anthropic (pedido recusado: sem créditos, parâmetro inválido…), o tipo e
+ * a mensagem do erro, que descrevem o pedido e nunca trazem o texto da conversa. Cortada em 200
+ * caracteres e sem sequências longas de dígitos, por garantia.
+ */
+export function requestErrorDetail(e: unknown): string | null {
+  const status = (e as { status?: number })?.status;
+  if (typeof status !== 'number' || status < 400 || status >= 500) return null;
+  const body = (e as { error?: { error?: { type?: unknown; message?: unknown } } })?.error?.error;
+  const type = typeof body?.type === 'string' ? body.type : 'unknown';
+  const message = typeof body?.message === 'string' ? body.message : '';
+  return `${type}: ${message}`.replace(/\d{5,}/g, '#').slice(0, 200);
 }

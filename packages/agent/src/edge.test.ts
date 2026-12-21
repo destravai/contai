@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { corsHeaders, handleAgent, type AgentEdgeDeps } from './edge';
+import { corsHeaders, handleAgent, requestErrorDetail, type AgentEdgeDeps } from './edge';
 import type { Client } from './chat';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -179,5 +179,39 @@ describe('Edge Function agent', () => {
     expect([r.status, await r.json()]).toEqual([502, { error: 'ai_unavailable' }]);
     expect(spy).toHaveBeenCalledWith('agent_error', 529);
     spy.mockRestore();
+  });
+
+  it('pedido recusado pela API registra tipo e mensagem do erro, sem a conversa', async () => {
+    const { db } = fakeDb();
+    const apiError = Object.assign(new Error('400'), {
+      status: 400,
+      error: {
+        type: 'error',
+        error: { type: 'invalid_request_error', message: 'Your credit balance is too low.' },
+      },
+    });
+    const client = {
+      beta: { messages: { create: vi.fn(async () => Promise.reject(apiError)) } },
+    } as unknown as Client;
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const r = await handleAgent(req({ action: 'categorize', ids: [ID] }), deps(db, client));
+    expect(r.status).toBe(502);
+    expect(spy).toHaveBeenCalledWith(
+      'agent_error',
+      400,
+      'invalid_request_error: Your credit balance is too low.',
+    );
+    spy.mockRestore();
+  });
+
+  it('detalhe do erro: só 4xx, cortado e sem números longos', () => {
+    const mk = (status: number, message: string) => ({
+      status,
+      error: { error: { type: 'invalid_request_error', message } },
+    });
+    expect(requestErrorDetail(mk(529, 'overloaded'))).toBeNull();
+    expect(requestErrorDetail(new Error('x'))).toBeNull();
+    expect(requestErrorDetail(mk(400, 'conta 1234567890'))).toBe('invalid_request_error: conta #');
+    expect(requestErrorDetail(mk(400, 'a'.repeat(500)))!.length).toBe(200);
   });
 });
