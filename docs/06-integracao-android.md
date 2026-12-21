@@ -154,3 +154,15 @@ Diferenças em relação ao desenho original, por decisão desta etapa:
 
 Pendente: testar num aparelho real, coletar amostras anonimizadas com o usuário para calibrar cada app,
 distribuir o APK (teste interno) e pedir exclusão da otimização de bateria.
+
+## 6.9 Ícones e APK de teste
+
+- Ícone, ícone adaptável (Android 8+) e tela de abertura saem do logo do PWA
+  (`apps/web/public/favicon.svg`): `npm run icons -w @contai/mobile` regrava os PNGs em
+  `apps/mobile/android/app/src/main/res`. O fundo do ícone adaptável é jabuticaba (`#4B1D6B`).
+- APK de teste: `npm run build -w @contai/web && npm run build:debug -w @contai/mobile` gera
+  `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`. A CI guarda o mesmo arquivo como
+  artefato `contai-debug-apk` por 14 dias.
+- O APK de debug é assinado com a chave de desenvolvimento: serve para instalar em aparelhos de teste, não
+  para a Play Store. A versão de loja precisa de uma chave de assinatura própria, guardada fora do
+  repositório.

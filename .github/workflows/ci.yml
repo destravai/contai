@@ -60,6 +60,12 @@ jobs:
       - name: Testes JUnit e APK de debug
         working-directory: apps/mobile/android
         run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - name: Guardar o APK de debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: contai-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
 
   database:
     name: Migrações e RLS (pgTAP)
