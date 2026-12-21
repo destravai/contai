@@ -64,7 +64,7 @@ export const AGENT_TOOLS = [
           description: 'Trecho do nome do estabelecimento (sem diferenciar acentos/maiúsculas).',
         },
         categoria: { type: ['string', 'null'], description: 'Trecho do nome da categoria.' },
-        tipo: { type: ['string', 'null'], enum: ['gasto', 'entrada', null] },
+        tipo: { anyOf: [{ type: 'string', enum: ['gasto', 'entrada'] }, { type: 'null' }] },
         sem_categoria: {
           type: ['boolean', 'null'],
           description: 'true para só lançamentos sem categoria.',

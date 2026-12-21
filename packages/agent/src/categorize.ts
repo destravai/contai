@@ -40,7 +40,9 @@ export function categorizeSchema(items: CategorizeItem[], categories: CategoryOp
           type: 'object',
           properties: {
             item: { type: 'string', enum: items.map((_, i) => `i${i}`) },
-            categoria: { type: ['string', 'null'], enum: [...categories.map((c) => c.id), null] },
+            categoria: {
+              anyOf: [{ type: 'string', enum: categories.map((c) => c.id) }, { type: 'null' }],
+            },
           },
           required: ['item', 'categoria'],
           additionalProperties: false,
