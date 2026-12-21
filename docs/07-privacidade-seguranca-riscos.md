@@ -91,8 +91,11 @@ no app. Ainda são rascunhos: revisão jurídica obrigatória antes de abrir par
 
 Valores escolhidos (dezembro/2026):
 
-- Endereço do app: `https://contaiapp.online` (domínio na GoDaddy, registro `A` do domínio sem prefixo apontando para o
-  projeto na Vercel).
+- Endereço do app: `https://contaiapp.online`, no ar desde 21/12/2026. Projeto `contai` no time DestravAI da
+  Vercel, publicado a cada envio para a branch de produção. DNS na GoDaddy: `A @` para `216.198.79.1` e
+  `64.29.17.1`, e `CNAME www` para o endereço da Vercel; `www` redireciona (308) para o domínio sem prefixo.
+- Monitor: UptimeRobot, a cada 5 minutos, conferindo `<title>ContAI` na página inicial, com alerta por e-mail.
+  As funções do Supabase ainda não são monitoradas (falta publicar a resposta de saúde).
 - E-mails do login: Resend, região São Paulo, remetente `ContAI <nao-responda@contaiapp.online>`. SMTP
   `smtp.resend.com`, porta 465, usuário `resend`; a senha é uma chave de API do Resend, colada direto no
   painel do Supabase, nunca no repositório nem em conversa.
