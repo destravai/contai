@@ -172,3 +172,18 @@ describe('aceite dos Termos e da Política', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('acceptTermsOnce', () => {
+  it('pedidos repetidos enquanto o primeiro está a caminho gravam um aceite só', async () => {
+    const { acceptTermsOnce } = await import('./acceptance');
+    await Promise.all([
+      acceptTermsOnce('u1', POLICY_VERSION),
+      acceptTermsOnce('u1', POLICY_VERSION),
+      acceptTermsOnce('u1', POLICY_VERSION),
+    ]);
+    expect(rpcCalls('accept_terms')).toHaveLength(1);
+    // Terminado o pedido, um novo aceite (ex.: depois de um erro) volta a ser enviado.
+    await acceptTermsOnce('u1', POLICY_VERSION);
+    expect(rpcCalls('accept_terms')).toHaveLength(2);
+  });
+});
