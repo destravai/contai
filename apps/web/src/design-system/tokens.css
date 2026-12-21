@@ -77,7 +77,8 @@
   --dur-2: 220ms;
 
   /* Layout */
-  --bottom-nav-h: 64px;
+  /* Espaço reservado para o menu inferior flutuante: 64 px de menu + 12 px de folga até a borda. */
+  --bottom-nav-h: 76px;
   --side-nav-w: 248px;
   --content-max: 1120px;
 }

@@ -28,6 +28,8 @@ A fonte da verdade é `apps/web/src/design-system/tokens.css`. Resumo:
   trocadas localmente para manter o contraste (na barra, "Fixas" usa coral `#ff8a6b`, para não sumir no
   fundo roxo). Os atalhos do mês ficam em blocos translúcidos com ícone manga, em grade de 2 colunas
   (3 a partir de 560 px).
+- **Menu inferior (celular):** pílula flutuante em tinta, 12 px acima da borda, com o item ativo em
+  fundo translúcido e texto manga. `--bottom-nav-h` (76 px) é o espaço total reservado: menu + folga.
 - **Logo:** mesmo desenho (C com barras e ponto) em jabuticaba, branco, limão e manga. Ícones do app
   gerados de `apps/web/public/favicon.svg` com `npm run icons -w @contai/web`.
 - **E-mails do login** (`supabase/templates/`): mesma paleta; depois de mudar, colar de novo no painel do

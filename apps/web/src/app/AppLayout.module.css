@@ -9,16 +9,23 @@
   max-width: var(--content-max);
   margin: 0 auto;
 }
-/* Mobile: navegação inferior */
+/* Mobile: navegação inferior flutuante (pílula solta da borda) */
 .bottomNav {
   position: fixed;
-  inset: auto 0 0 0;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
   z-index: 30;
   display: flex;
-  justify-content: space-around;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  gap: 2px;
+  height: calc(var(--bottom-nav-h) - var(--sp-3));
+  padding: 6px;
+  border-radius: var(--r-pill);
   background: var(--c-nav-bg);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    0 10px 30px rgb(30 20 51 / 0.28),
+    0 2px 6px rgb(30 20 51 / 0.18);
 }
 .bottomLink {
   flex: 1 1 0;
@@ -27,15 +34,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
+  border-radius: var(--r-pill);
   font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--c-nav-text);
   text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 .bottomLink.active {
+  background: rgb(255 255 255 / 0.1);
   color: var(--c-nav-active);
   font-weight: 800;
+}
+.bottomLink:focus-visible {
+  outline: 2px solid var(--c-nav-active);
+  outline-offset: -2px;
 }
 
 /* Desktop/tablet: navegação lateral */
@@ -169,4 +183,8 @@
   .shell {
     --bell-clear: 0px;
   }
+}
+[data-theme='dark'] .bottomNav {
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
 }

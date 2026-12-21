@@ -17,6 +17,7 @@ sempre calculados por código testado, nunca pela IA.
   Grotesque) nos temas claro e escuro, com logo, ícones do app e e-mails na mesma paleta.
 - Início: atalhos do mês em blocos com ícone dentro do cartão principal; "Fixas" em coral na barra de
   composição.
+- Menu inferior flutuante (pílula solta da borda, item ativo destacado) no celular.
 - Assistente: erro da IA não conta no limite diário (migração 17). Correções no esquema das ferramentas
   enviado à API e no registro de erros da função.
 - Modelos de e-mail do login em pt-BR (`supabase/templates/`).
