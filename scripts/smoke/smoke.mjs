@@ -53,10 +53,12 @@ for (const [path, heading] of [
   ['/entrar', 'Entrar'],
 ]) {
   await page.goto(base + path);
+  // As telas públicas carregam sob demanda: espera o título aparecer (isVisible não espera).
   const ok = await page
     .getByRole('heading', { name: heading })
     .first()
-    .isVisible({ timeout: 10000 })
+    .waitFor({ state: 'visible', timeout: 15000 })
+    .then(() => true)
     .catch(() => false);
   check(ok, `${path} abre sem login`);
 }
