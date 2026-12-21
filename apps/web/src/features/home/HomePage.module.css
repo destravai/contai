@@ -65,7 +65,7 @@
   --c-positive: #b8f0c9;
   --c-negative: #ffc2b8;
   --c-warning: var(--c-accent);
-  --c-comp-1: #b99ad6;
+  --c-comp-1: #ff8a6b; /* coral: se destaca do roxo do cartão */
   --c-comp-2: #ffc83d;
   --c-comp-3: #c9f27a;
 }
@@ -142,7 +142,49 @@
 }
 
 .heroLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+@media (min-width: 560px) {
+  .heroLinks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Atalhos em blocos dentro do cartão jabuticaba */
+.tile {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-5);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 76px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: #ffffff;
+  font-size: var(--fs-small);
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    background var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.heroCard a.tile {
+  color: #ffffff;
+}
+.tile svg {
+  color: var(--c-accent);
+}
+.tile:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.tile:active {
+  transform: scale(0.98);
+}
+.heroCard .tile:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
 }

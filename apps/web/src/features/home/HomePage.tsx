@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
-import { ArrowRight, CalendarClock, Inbox, PiggyBank, Plus, Wallet } from 'lucide-react';
+import {
+  ArrowRight,
+  BarChart3,
+  Calculator,
+  CalendarCheck,
+  CalendarClock,
+  Camera,
+  Inbox,
+  MessageCircleQuestion,
+  PiggyBank,
+  Plus,
+  Target,
+  Wallet,
+} from 'lucide-react';
 import { addMonths, formatBRL, formatDateBR, formatMonthBR, monthOf, today } from '@contai/shared';
 import { Banner, Button, Card, Money, ProgressBar, buttonClass } from '../../design-system';
 import { useProfile } from '../settings/profile';
@@ -99,27 +112,32 @@ function MonthOverview() {
         <span className={styles.heroLabel}>Saldo planejado do mês</span>
         <Money cents={summary.balances.plannedCents} size="display" tone="auto" />
         <IncomeComposition s={summary} />
-        <div className={styles.heroLinks}>
-          <Link to="/painel" className={styles.more}>
-            Ver painel do mês <ArrowRight size={16} aria-hidden="true" />
+        <nav className={styles.heroLinks} aria-label="Atalhos do mês">
+          <Link to="/painel" className={styles.tile}>
+            <BarChart3 size={20} aria-hidden="true" />
+            <span>Painel do mês</span>
           </Link>
-          <Link to="/fotografia" className={styles.more}>
-            Fotografia completa <ArrowRight size={16} aria-hidden="true" />
+          <Link to="/fotografia" className={styles.tile}>
+            <Camera size={20} aria-hidden="true" />
+            <span>Fotografia completa</span>
           </Link>
-          <Link to="/fechamento" className={styles.more}>
-            Fechamento de {formatMonthBR(addMonths(monthOf(today()), -1))}{' '}
-            <ArrowRight size={16} aria-hidden="true" />
+          <Link to="/fechamento" className={styles.tile}>
+            <CalendarCheck size={20} aria-hidden="true" />
+            <span>Fechamento de {formatMonthBR(addMonths(monthOf(today()), -1))}</span>
           </Link>
-          <Link to="/assistente" className={styles.more}>
-            Perguntar ao assistente <ArrowRight size={16} aria-hidden="true" />
+          <Link to="/assistente" className={styles.tile}>
+            <MessageCircleQuestion size={20} aria-hidden="true" />
+            <span>Perguntar ao assistente</span>
           </Link>
-          <Link to="/simular" className={styles.more}>
-            Simular uma compra <ArrowRight size={16} aria-hidden="true" />
+          <Link to="/simular" className={styles.tile}>
+            <Calculator size={20} aria-hidden="true" />
+            <span>Simular uma compra</span>
           </Link>
-          <Link to="/metas" className={styles.more}>
-            Metas de economia <ArrowRight size={16} aria-hidden="true" />
+          <Link to="/metas" className={styles.tile}>
+            <Target size={20} aria-hidden="true" />
+            <span>Metas de economia</span>
           </Link>
-        </div>
+        </nav>
       </Card>
 
       <InsightsCard />

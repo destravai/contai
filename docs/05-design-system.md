@@ -24,8 +24,10 @@ A fonte da verdade é `apps/web/src/design-system/tokens.css`. Resumo:
 - **Forma:** cartões, chips, botões secundários e o sino com contorno de 2 px; raios `--r-md` 16 px e
   `--r-lg` 22 px; sem sombras difusas nos cartões. O botão de novo lançamento usa a sombra "adesivo"
   (`--shadow-pop`).
-- **Cartão principal do Início:** bloco jabuticaba; dentro dele as cores de texto, links e composição são
-  trocadas localmente para manter o contraste.
+- **Cartão principal do Início:** bloco jabuticaba; dentro dele as cores de texto e composição são
+  trocadas localmente para manter o contraste (na barra, "Fixas" usa coral `#ff8a6b`, para não sumir no
+  fundo roxo). Os atalhos do mês ficam em blocos translúcidos com ícone manga, em grade de 2 colunas
+  (3 a partir de 560 px).
 - **Logo:** mesmo desenho (C com barras e ponto) em jabuticaba, branco, limão e manga. Ícones do app
   gerados de `apps/web/public/favicon.svg` com `npm run icons -w @contai/web`.
 - **E-mails do login** (`supabase/templates/`): mesma paleta; depois de mudar, colar de novo no painel do
