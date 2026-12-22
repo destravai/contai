@@ -22,7 +22,23 @@ export function Money({ cents, size = 'inline', tone = 'neutral', withCents = tr
         whiteSpace: 'nowrap',
       }}
     >
-      {formatBRL(cents, { withCents })}
+      {size === 'display' ? (
+        <DisplayValue text={formatBRL(cents, { withCents })} />
+      ) : (
+        formatBRL(cents, { withCents })
+      )}
     </span>
+  );
+}
+
+/** No tamanho grande, os centavos ficam menores (",90"), como num preço de feira. */
+function DisplayValue({ text }: { text: string }) {
+  const i = text.lastIndexOf(',');
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span style={{ fontSize: '0.55em', letterSpacing: 0 }}>{text.slice(i)}</span>
+    </>
   );
 }

@@ -22,9 +22,13 @@ A fonte da verdade é `apps/web/src/design-system/tokens.css`. Resumo:
 - **Tipografia:** títulos, valores em destaque e botões em Bricolage Grotesque (`--font-display`); texto
   corrido em Inter (`--font-sans`), com números tabulares. As duas são servidas pelo próprio app.
 - **Forma:** cartões, chips, botões secundários e o sino com contorno de 2 px; raios `--r-md` 16 px e
-  `--r-lg` 22 px; sem sombras difusas nos cartões. O botão de novo lançamento usa a sombra "adesivo"
-  (`--shadow-pop`).
-- **Cartão principal do Início:** bloco jabuticaba; dentro dele as cores de texto e composição são
+  `--r-lg` 22 px; sem sombras difusas nos cartões.
+- **Botões de destaque ("adesivo"):** o botão principal (`variant="primary"`) é manga com contorno e
+  sombra sólida em tinta (`--shadow-pop`, 4 px; 3 px no tamanho pequeno). Ao passar o mouse ele sobe 1 px e
+  ao tocar "afunda" 2 px. O botão de novo lançamento usa o mesmo efeito em limão. No tema escuro a
+  sombra é lilás (`--c-ink`) para aparecer no fundo.
+- **Cartão principal do Início:** bloco jabuticaba, saldo grande com centavos menores e a etiqueta manga
+  torta com o limite por dia; dentro dele as cores de texto e composição são
   trocadas localmente para manter o contraste (na barra, "Fixas" usa coral `#ff8a6b`, para não sumir no
   fundo roxo). Os atalhos do mês ficam em blocos translúcidos com ícone manga, em grade de 2 colunas
   (3 a partir de 560 px).

@@ -113,7 +113,7 @@
   --chart-axis: #5a4a78;
   --shadow-1: none;
   --shadow-2: 0 10px 32px rgb(0 0 0 / 0.55);
-  --shadow-pop: 4px 4px 0 #0b0614;
+  --shadow-pop: 4px 4px 0 var(--c-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

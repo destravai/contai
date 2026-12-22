@@ -15,6 +15,7 @@
   transition:
     background var(--dur-1) var(--ease),
     transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
     opacity var(--dur-1);
 }
 .button:active:not(:disabled) {
@@ -28,18 +29,26 @@
   width: 100%;
 }
 .primary {
-  background: var(--c-brand-900);
-  color: var(--c-on-brand);
-}
-[data-theme='dark'] .primary {
+  /* Botão de destaque no estilo "adesivo" da direção Feira: manga, contorno e sombra em tinta. */
   background: var(--c-accent);
   color: var(--c-on-accent);
-}
-[data-theme='dark'] .primary:hover:not(:disabled) {
-  background: #ffd76b;
+  border-color: var(--c-ink);
+  box-shadow: var(--shadow-pop);
 }
 .primary:hover:not(:disabled) {
-  background: var(--c-brand-700);
+  background: #ffd25e;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--c-ink);
+}
+.primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--c-ink);
+}
+.primary:disabled {
+  box-shadow: none;
+}
+.small.primary {
+  box-shadow: 3px 3px 0 var(--c-ink);
 }
 .secondary {
   background: var(--c-surface);

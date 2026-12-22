@@ -7,10 +7,11 @@ import {
   CalendarCheck,
   CalendarClock,
   Camera,
+  FileUp,
   Inbox,
-  MessageCircleQuestion,
   PiggyBank,
   Plus,
+  Sparkles,
   Target,
   Wallet,
 } from 'lucide-react';
@@ -111,6 +112,11 @@ function MonthOverview() {
       <Card className={`${styles.hero} ${styles.heroCard}`}>
         <span className={styles.heroLabel}>Saldo planejado do mês</span>
         <Money cents={summary.balances.plannedCents} size="display" tone="auto" />
+        {summary.dailyLimitCents > 0 ? (
+          <p className={styles.sticker}>
+            {formatBRL(summary.dailyLimitCents)} por dia até o fim do mês
+          </p>
+        ) : null}
         <IncomeComposition s={summary} />
         <nav className={styles.heroLinks} aria-label="Atalhos do mês">
           <Link to="/painel" className={styles.tile}>
@@ -125,9 +131,9 @@ function MonthOverview() {
             <CalendarCheck size={20} aria-hidden="true" />
             <span>Fechamento de {formatMonthBR(addMonths(monthOf(today()), -1))}</span>
           </Link>
-          <Link to="/assistente" className={styles.tile}>
-            <MessageCircleQuestion size={20} aria-hidden="true" />
-            <span>Perguntar ao assistente</span>
+          <Link to="/importar" className={styles.tile}>
+            <FileUp size={20} aria-hidden="true" />
+            <span>Importar extrato</span>
           </Link>
           <Link to="/simular" className={styles.tile}>
             <Calculator size={20} aria-hidden="true" />
@@ -180,6 +186,11 @@ function MonthOverview() {
           </ul>
         )}
       </Card>
+
+      <Link to="/assistente" className={buttonClass({ block: true })}>
+        <Sparkles size={20} aria-hidden="true" />
+        Perguntar ao assistente
+      </Link>
     </>
   );
 }

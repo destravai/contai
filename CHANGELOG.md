@@ -18,6 +18,8 @@ sempre calculados por código testado, nunca pela IA.
 - Início: atalhos do mês em blocos com ícone dentro do cartão principal; "Fixas" em coral na barra de
   composição.
 - Menu inferior flutuante (pílula solta da borda, item ativo destacado) no celular.
+- Botões principais no estilo "adesivo" (manga, contorno e sombra em tinta). Início: saldo maior com
+  centavos menores, etiqueta com o limite por dia e botão "Perguntar ao assistente" no fim da página.
 - Android: ícone, ícone adaptável e tela de abertura com o novo logo (`npm run icons -w @contai/mobile`).
   A CI guarda o APK de debug como artefato por 14 dias.
 - Assistente: erro da IA não conta no limite diário (migração 17). Correções no esquema das ferramentas
